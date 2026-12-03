@@ -1,0 +1,10 @@
+/**
+ * @defgroup Sample_Group Sample Group
+ * @brief Sample Group Brief
+ * @{
+ *   @defgroup Sample_Group_Feat1 Feature 1
+ *   @defgroup Sample_Group_Feat2 Feature 2
+ *   @defgroup Sample_Group_Feat3 Feature 3
+ * @}
+ *
+ */
