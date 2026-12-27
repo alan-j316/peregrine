@@ -149,7 +149,7 @@ namespace pmm
         // The offset to header acts as a way for bidirectional access to header. From the base address,
         // as well as from the pointer handed over to the user.
 
-        const auto metadataSize = sizeof(Header) + sizeof(HeaderOffset_t);
+        const auto metadataSize = sizeof(Header) + sizeof(HeaderOffsetType);
         // We need to allocate space for the metadata, size and for the worst case alignment of alignment - 1
         const auto requiredSize = metadataSize + (alignment - 1) + size;
 
@@ -245,8 +245,8 @@ namespace pmm
         // <------- OFFSET AMOUNT ------->
         // Add the offset after adding the padding
         const auto offsetAmount = metadataSize + padding;
-        const auto offset       = reinterpret_cast<HeaderOffset_t*>(pBase + sizeof(Header) + padding);
-        *offset                 = static_cast<HeaderOffset_t>(offsetAmount);
+        const auto offset       = reinterpret_cast<HeaderOffsetType*>(pBase + sizeof(Header) + padding);
+        *offset                 = static_cast<HeaderOffsetType>(offsetAmount);
         // We only need to offset the memory by the size of header offset and padding as header is prepopulated before
         // the "freeBlock".
         const auto memoryStart = pBase + metadataSize + padding;
@@ -277,8 +277,8 @@ namespace pmm
         //       pointer to the value, since the insert block can change the block structure.
         //       A similar case applies to the header as value, requiring us to store the header structure itself
         //       since the merging can coalesce the block, corrupting the original request size.
-        const HeaderOffset_t headerOffset =
-            *reinterpret_cast<HeaderOffset_t*>(static_cast<uint8_t*>(pBlock) - sizeof(HeaderOffset_t));
+        const HeaderOffsetType headerOffset =
+            *reinterpret_cast<HeaderOffsetType*>(static_cast<uint8_t*>(pBlock) - sizeof(HeaderOffsetType));
 
         pBlock = static_cast<uint8_t*>(pBlock) - headerOffset;
         // ONLY USED FOR TELEMETRY
@@ -328,7 +328,7 @@ namespace pmm
         //            memmove taking O(n) like memcpy, we have decided to fallback to new allocation
         //            if the resize requires a new alignment.
         const auto startAddress       = static_cast<uint8_t*>(pBlock);
-        const auto currentOffset      = *reinterpret_cast<HeaderOffset_t*>(startAddress - sizeof(HeaderOffset_t));
+        const auto currentOffset      = *reinterpret_cast<HeaderOffsetType*>(startAddress - sizeof(HeaderOffsetType));
         const auto baseAddress        = startAddress - currentOffset;
         const auto currentBlockHeader = reinterpret_cast<Header*>(startAddress - currentOffset);
         const auto sizeDiff           = oldSize > newSize ? oldSize - newSize : newSize - oldSize;
@@ -437,7 +437,7 @@ namespace pmm
         // NOTE: Internal variant of free and malloc is used to prevent deadlocks
         // [Block][Another Used Block]...[Free Memory]
         auto index              = _mappingSearch(newSize);
-        const auto metadataSize = sizeof(Header) + sizeof(HeaderOffset_t);
+        const auto metadataSize = sizeof(Header) + sizeof(HeaderOffsetType);
         const auto newMemory    = _mallocInternal(index, newSize, alignment, metadataSize);
         if constexpr (SafeMode == SafeModePolicy::Safe)
         {
@@ -579,7 +579,7 @@ namespace pmm
     {
         // Clear the FL and SL bitmask
         _flBitmap = 0;
-        std::memset(_slBitmap.data(), 0, _slBitmap.size() * sizeof(Bitmask_t));
+        std::memset(_slBitmap.data(), 0, _slBitmap.size() * sizeof(BitmaskType));
         // Clear the freelist
         std::memset(_freeList, 0, sizeof(_freeList));
         // Clear the buffer

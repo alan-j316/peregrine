@@ -308,7 +308,7 @@ namespace pmm
         uint8_t* _buffer;
         uint64_t _arenaSize, _offset, _prevOffset;
         PMM_NO_UNIQUE_ADDR ArenaTelemetryType<TelemetryPolicy> _telemetry{ 0 };
-        PMM_NO_UNIQUE_ADDR mt::Mutex_t<MultithreadingPolicy> _mutex;
+        PMM_NO_UNIQUE_ADDR mt::MutexType<MultithreadingPolicy> _mutex;
 
         /**
          * @brief Align the internal buffer to @p alignment.

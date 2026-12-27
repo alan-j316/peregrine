@@ -242,7 +242,7 @@ TEST_F(InternallyManagedTLSFTests, Malloc_HeaderIsPreservedInAddressBeforeGivenA
     // and the OffsetToHeader is not itself corrupted.
     constexpr auto allocSize = 64;
     auto bytes               = static_cast<uint8_t*>(tlsf.malloc(allocSize));
-    using Offset_t           = pmm::TLSF<>::HeaderOffset_t;
+    using Offset_t           = pmm::TLSF<>::HeaderOffsetType;
     using Header_t           = pmm::TLSF<>::Header;
 
     const auto offset = reinterpret_cast<Offset_t*>(bytes - sizeof(Offset_t));
@@ -1269,7 +1269,7 @@ namespace pmm
     TEST_F(InternallyManagedTLSFTests, Malloc_WritesAppropriateHeaderToBuffer_AfterFirstAllocation)
     {
         using Header_t             = TLSF<>::Header;
-        using Offset_t             = TLSF<>::HeaderOffset_t;
+        using Offset_t             = TLSF<>::HeaderOffsetType;
         constexpr size_t allocSize = 128;
 
         // Allocate some buffer and query the header for its size by walking backwards

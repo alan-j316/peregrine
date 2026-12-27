@@ -24,7 +24,6 @@ Ensure the following tools are installed and available in your system `PATH`:
 
 - **PMM_ASAN**: Enables AddressSanitizer in Debug mode.
 - **PMM_STRICT_MODE**: Enables Strict Mode, treating warnings as errors.
-- **PMM_DEMO**: Enables the Peregrine Demo application. _TO BE REMOVED_
 - **PMM_DOCS**: Enables Peregrine Doxygen generation.
 - **PMM_BENCHMARK**: Enables Peregrine benchmarks.
 - **PMM_TESTS**: Enables Peregrine unit tests.

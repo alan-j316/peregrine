@@ -51,13 +51,14 @@ namespace
         namespace telemetry_helpers
         {
             /// @test Verify that getTelemetryInstance returns a real TLSF when the telemetry policy is Managed.
-            [[maybe_unused]] constexpr auto TLSF_TEL_MANAGED = pmm::getTelemetryInstance<pmm::TelPolicy::Enabled>(512);
+            [[maybe_unused]] constexpr auto TLSF_TEL_MANAGED =
+                pmm::getTLSFTelemetryInstance<pmm::TelPolicy::Enabled>(512);
             static_assert(std::is_same_v<decltype(TLSF_TEL_MANAGED), const pmm::TLSFTelemetry> == true);
 
 
             /// @test Verify that getTelemetryInstance returns a real TLSF when the telemetry policy is Disabled.
             [[maybe_unused]] constexpr auto TLSF_TEL_DISABLED =
-                pmm::getTelemetryInstance<pmm::TelPolicy::Disabled>(512);
+                pmm::getTLSFTelemetryInstance<pmm::TelPolicy::Disabled>(512);
             static_assert(std::is_same_v<decltype(TLSF_TEL_DISABLED), const pmm::DummyTLSFTelemetry> == true);
 
         } // namespace telemetry_helpers
@@ -357,5 +358,3 @@ TEST_F(TLSFTelemetryTests, UpdateLargestFreeBlockSize_UpdatesMemberVariable)
     telemetry.updateLargestFreeBlockSize(746);
     EXPECT_EQ(746, telemetry.getLargestFreeBlockSize());
 }
-
-

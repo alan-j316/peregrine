@@ -39,7 +39,7 @@ namespace
         static constexpr size_t tlsfSize{ 2_MB };
         uint8_t* buffer = new uint8_t[tlsfSize];
         pmm::TLSF<pmm::MemPolicy::External, pmm::TelPolicy::Enabled> tlsf{ buffer, tlsfSize };
-        using Offset_t = pmm::TLSF<pmm::MemPolicy::External, pmm::TelPolicy::Enabled>::HeaderOffset_t;
+        using Offset_t = pmm::TLSF<pmm::MemPolicy::External, pmm::TelPolicy::Enabled>::HeaderOffsetType;
         using Header   = pmm::TLSF<pmm::MemPolicy::External, pmm::TelPolicy::Enabled>::Header;
 
     protected:

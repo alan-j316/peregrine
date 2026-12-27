@@ -140,8 +140,8 @@ namespace pmm
             TLSFFreeNode* next{ nullptr };
         };
 
-        using Bitmask_t      = uint64_t; /// Data type used for bitmasks
-        using HeaderOffset_t = uint32_t; /// Offset used for headers.
+        using BitmaskType      = uint64_t; /// Data type used for bitmasks
+        using HeaderOffsetType = uint32_t; /// Offset used for headers.
         /// The offset used for LSB(Least Significant Bit) of FL.
         /// Since we are using an offset of 64, which means that our initial SL indices start
         /// at [64, 128) rather than [1, 2).
@@ -150,9 +150,9 @@ namespace pmm
         /// SL bucket.
         static constexpr size_t L = 6;
 
-        static constexpr size_t FL_SIZE              = sizeof(Bitmask_t) * 8; // 64-bytes
-        static constexpr size_t SL_SIZE              = 1u << L;               // 2^L = 64 slots per FL
-        static constexpr size_t SPLIT_SIZE_THRESHOLD = 1ULL << FL_OFFSET;     // 64-bytes
+        static constexpr size_t FL_SIZE              = sizeof(BitmaskType) * 8; // 64-bytes
+        static constexpr size_t SL_SIZE              = 1u << L;                 // 2^L = 64 slots per FL
+        static constexpr size_t SPLIT_SIZE_THRESHOLD = 1ULL << FL_OFFSET;       // 64-bytes
 
 
         /**
@@ -392,15 +392,16 @@ namespace pmm
 
 
     private:
-        std::array<Bitmask_t, FL_SIZE> _slBitmap; /// Second Level Bitmaps
+        std::array<BitmaskType, FL_SIZE> _slBitmap; /// Second Level Bitmaps
         size_t _size, _usedSize;
-        Bitmask_t _flBitmap; /// First level bitmap
+        BitmaskType _flBitmap; /// First level bitmap
         uint8_t* _buffer;
 
+        // NOLINTNEXTLINE
         TLSFFreeNode* _freeList[FL_SIZE][SL_SIZE]; /// Free-list
 
         PMM_NO_UNIQUE_ADDR TLSFTelemetryType<TelemetryPolicy> _telemetry;
-        PMM_NO_UNIQUE_ADDR mt::Mutex_t<MultithreadingPolicy> _mutex;
+        PMM_NO_UNIQUE_ADDR mt::MutexType<MultithreadingPolicy> _mutex;
 
         // For freeing the allocators from memory manager
         template <TelPolicy, MemPolicy>
@@ -408,7 +409,7 @@ namespace pmm
 
         /// Structure used for exchanging bit mask indices internally.
         struct BitmapIndices
-        { Bitmask_t flIndex{}, slIndex{}; };
+        { BitmaskType flIndex{}, slIndex{}; };
 
 
         /**

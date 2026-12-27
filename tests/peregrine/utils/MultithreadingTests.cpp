@@ -32,11 +32,11 @@ namespace
     namespace static_tests
     {
         using namespace pmm::mt;
-        /// @test Verify that @ref Mutex_t returns a @ref SpinLock type with an MTPolicy of SpinLock.
-        static_assert(std::is_same_v<Mutex_t<MTPolicy::SpinLock>, SpinLock>);
+        /// @test Verify that @ref MutexType returns a @ref SpinLock type with an MTPolicy of SpinLock.
+        static_assert(std::is_same_v<MutexType<MTPolicy::SpinLock>, SpinLock>);
 
-        /// @test Verify that @ref Mutex_t returns a @ref DummySpinLock type with an MTPolicy of NoMT.
-        static_assert(std::is_same_v<Mutex_t<MTPolicy::NoMT>, DummySpinLock>);
+        /// @test Verify that @ref MutexType returns a @ref DummySpinLock type with an MTPolicy of NoMT.
+        static_assert(std::is_same_v<MutexType<MTPolicy::NoMT>, DummySpinLock>);
 
     } // namespace static_tests
 } // namespace

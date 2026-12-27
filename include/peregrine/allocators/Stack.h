@@ -548,7 +548,7 @@ namespace pmm
         size_t _stackSize, _offset{ 0 };
         PMM_NO_UNIQUE_ADDR PreviousOffsetType _prevOffset;
         PMM_NO_UNIQUE_ADDR StackTelemetryType<TelemetryPolicy> _telemetry;
-        PMM_NO_UNIQUE_ADDR mt::Mutex_t<MultithreadingPolicy> _mutex;
+        PMM_NO_UNIQUE_ADDR mt::MutexType<MultithreadingPolicy> _mutex;
 
         // For freeing the allocators from memory manager
         template <TelPolicy, MemPolicy>

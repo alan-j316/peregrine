@@ -29,7 +29,7 @@ public:
     static constexpr size_t tlsfSize{ 2_MB };
     pmm::TLSF<pmm::MemPolicy::Internal> tlsf{ tlsfSize };
     using Header   = pmm::TLSF<pmm::MemPolicy::Internal>::Header;
-    using Offset_t = pmm::TLSF<pmm::MemPolicy::Internal>::HeaderOffset_t;
+    using Offset_t = pmm::TLSF<pmm::MemPolicy::Internal>::HeaderOffsetType;
 };
 
 
@@ -43,7 +43,7 @@ public:
     uint8_t* buffer = new uint8_t[tlsfSize]();
     pmm::TLSF<pmm::MemPolicy::External> tlsf{ buffer, tlsfSize };
     using Header   = pmm::TLSF<pmm::MemPolicy::External>::Header;
-    using Offset_t = pmm::TLSF<pmm::MemPolicy::External>::HeaderOffset_t;
+    using Offset_t = pmm::TLSF<pmm::MemPolicy::External>::HeaderOffsetType;
 
 protected:
     ~ExternallyManagedTLSFTests() override { delete[] buffer; }
