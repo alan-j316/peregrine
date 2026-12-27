@@ -14,13 +14,9 @@
 namespace pmm
 {
     /**
-     * @addtogroup PMM_Policy
+     * @addtogroup Peregrine_Policy
      * @{
      */
-
-    /**************************************
-     *            STACK TYPES             *
-     **************************************/
 
     /// @brief Stack allocator type.
     enum class StackPolicy : uint8_t

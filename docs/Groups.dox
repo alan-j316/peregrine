@@ -1,10 +1,16 @@
 /**
- * @defgroup Sample_Group Sample Group
- * @brief Sample Group Brief
+ * @defgroup Peregrine Peregrine Memory Manager
+ * @brief Peregrine Memory Manager
  * @{
- *   @defgroup Sample_Group_Feat1 Feature 1
- *   @defgroup Sample_Group_Feat2 Feature 2
- *   @defgroup Sample_Group_Feat3 Feature 3
+ *   @defgroup Peregrine_Allocators    Memory Allocators
+ *   @defgroup Peregrine_Alias         Allocator Aliases
+ *   @defgroup Peregrine_Telemetry     Allocator Telemetry
+ *   @defgroup Peregrine_Core          Allocator Core
+ *   @defgroup Peregrine_Policy        Memory Allocation Policies
+ *   @defgroup Peregrine_Constants     Constants & User Defined Literals
+ *   @defgroup Peregrine_Preprocessors Preprocessor Macros
+ *   @defgroup Peregrine_MT            Multithreading Helpers
+ *   @defgroup Peregrine_Utils         Utilities
  * @}
  *
  */

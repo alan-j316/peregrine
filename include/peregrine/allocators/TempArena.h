@@ -18,11 +18,8 @@ namespace pmm
 {
 
     /**
-     * @addtogroup PMM_TArena
-     * @{
-     */
-
-    /**
+     * @ingroup Peregrine_Allocators
+     * 
      * @brief A lightweight, RAII-based scratch pad for temporary allocations.
      *        TempArena does NOT allocate OS memory. It acts as a bookmark for an existing
      *        Arena. When the TempArena goes out of scope, it automatically rewinds the

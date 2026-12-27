@@ -15,7 +15,7 @@ namespace pmm
 {
 
     /**
-     * @addtogroup PMM_Helpers
+     * @addtogroup Peregrine_Utils
      * @{
      */
 

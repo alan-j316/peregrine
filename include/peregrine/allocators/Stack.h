@@ -22,11 +22,6 @@
 namespace pmm
 {
     /**
-     * @addtogroup PMM_Stack
-     * @{
-     */
-
-    /**
      * @brief Header for storing *minimal* information about a stack entry.
      *
      * @details Minimizes footprint only allocating space for padding.
@@ -55,6 +50,8 @@ namespace pmm
 
 
     /**
+     * @ingroup Peregrine_Allocators
+     *
      * @brief Linear memory allocator following LIFO principle.
      *
      * @tparam Type                 The type of stack.

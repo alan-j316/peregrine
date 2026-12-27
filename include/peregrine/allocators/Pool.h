@@ -29,7 +29,8 @@ namespace pmm
 
 
     /**
-     *  @brief Pool/Chunk memory allocator.
+     * @ingroup Peregrine_Allocators
+     * @brief Pool/Chunk memory allocator.
      *
      * @tparam MemoryPolicy         Memory management type. See @ref pmm::MemPolicy.
      * @tparam TelemetryPolicy      Policy indicating whether telemetry is enabled for this allocator.

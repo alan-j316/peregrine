@@ -16,7 +16,7 @@ namespace pmm::constants
 {
 
     /**
-     * @addtogroup PMM_Constants
+     * @addtogroup Peregrine_Constants
      * @{
      */
 

@@ -18,11 +18,9 @@
 namespace pmm
 {
 
-    /**
-     * @addtogroup PMM_Telemetry
-     * @{
-     */
 
+    /// @ingroup Peregrine_Telemetry
+    /// Telemetry for @ref Stack allocator.
     struct StackTelemetry
     {
 
@@ -223,7 +221,8 @@ namespace pmm
 
 
     /**
-     * @brief Dummy telemetry used when telemetry policy is set to @p pmm::telemetry::Disabled.
+     * @ingroup Peregrine_Telemetry
+     * @brief Stack telemetry used when telemetry policy is set to @p pmm::TelPolicy::Disabled.
      */
     struct DummyStackTelemetry
     {
@@ -250,6 +249,7 @@ namespace pmm
     };
 
     /**
+     * @ingroup Peregrine_Telemetry
      * @brief Define the type of stack telemetry based on the current telemetry policy.
      *
      * @tparam Policy Telemetry Policy used by the stack.
@@ -260,6 +260,7 @@ namespace pmm
 
 
     /**
+     * @ingroup Peregrine_Telemetry
      * @brief Get a telemetry instance depending on the telemetry policy in use by the target stack.
      *
      * @tparam Policy The Telemetry policy in use by the target stack.

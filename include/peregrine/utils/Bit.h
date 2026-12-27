@@ -14,6 +14,8 @@
 
 namespace pmm::utils
 {
+    /// @addtogroup Peregrine_Utils
+    /// @{
 
     /**
      * Find Last Set.
@@ -94,4 +96,7 @@ namespace pmm::utils
             return static_cast<size_t>(std::countr_zero(num));
         }
     }
+
+    /// @} Peregrine_Utils
+
 } // namespace pmm::utils

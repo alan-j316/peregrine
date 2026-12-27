@@ -18,11 +18,9 @@
 namespace pmm
 {
 
-    /**
-     * @addtogroup PMM_Telemetry
-     * @{
-     */
 
+    /// @ingroup Peregrine_Telemetry
+    /// Telemetry for @ref TLSF allocator.
     struct TLSFTelemetry
     {
 
@@ -157,7 +155,8 @@ namespace pmm
 
 
     /**
-     * @brief Dummy telemetry used when telemetry policy is set to @p pmm::telemetry::Disabled.
+     * @ingroup Peregrine_Telemetry
+     * @brief TLSF telemetry used when telemetry policy is set to @p pmm::TelPolicy::Disabled.
      */
     struct DummyTLSFTelemetry
     {
@@ -195,16 +194,18 @@ namespace pmm
     };
 
     /**
-     * @brief Define the type of tlsf telemetry based on the current telemetry policy.
+     * @ingroup Peregrine_Telemetry
+     * @brief Define the type of TLSF telemetry based on the current telemetry policy.
      *
      * @tparam Policy Telemetry Policy used by the TLSF.
      */
     template <TelPolicy Policy>
-    using TLSFTelemetry_t = std::conditional_t<Policy == TelPolicy::Enabled, TLSFTelemetry, DummyTLSFTelemetry>;
+    using TLSFTelemetryType = std::conditional_t<Policy == TelPolicy::Enabled, TLSFTelemetry, DummyTLSFTelemetry>;
 
 
 
     /**
+     * @ingroup Peregrine_Telemetry
      * @brief Get a telemetry instance depending on the telemetry policy in use by the target tlsf.
      *
      * @tparam Policy The Telemetry policy in use by the target tlsf.
@@ -214,7 +215,7 @@ namespace pmm
      * @return A tlsf telemetry instance suited for the telemetry policy.
      */
     template <TelPolicy Policy>
-    constexpr TLSFTelemetry_t<Policy> getTelemetryInstance(const size_t tlsfSize) noexcept
+    constexpr TLSFTelemetryType<Policy> getTLSFTelemetryInstance(const size_t tlsfSize) noexcept
     {
         if constexpr (Policy == TelPolicy::Enabled)
         {
@@ -225,8 +226,6 @@ namespace pmm
             return DummyTLSFTelemetry(tlsfSize);
         }
     }
-
-    /** @} */
 
 } // namespace pmm
 

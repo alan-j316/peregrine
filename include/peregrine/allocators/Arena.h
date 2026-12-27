@@ -21,19 +21,14 @@
 
 namespace pmm
 {
-
-    /**
-     * @addtogroup PMM_Arena
-     * @{
-     */
-
-    // Forward Declaration
+    /// Forward Declaration
     template <MemPolicy MemoryPolicy, TelPolicy TelemetryPolicy, SafeModePolicy SafeMode,
               mt::MTPolicy MultithreadingPolicy>
-    struct TempArena;
+    struct TempArena; // NOLINT
 
 
     /**
+     * @ingroup Peregrine_Allocators
      * @brief Linear memory allocator.
      *
      * @tparam MemoryPolicy         Memory management type. See @ref pmm::MemPolicy.
@@ -382,8 +377,6 @@ namespace pmm
         FRIEND_TEST(UnmanagedArenaTests, Clear_ResetsOffsetToZero);
 #endif
     };
-
-    /** @} */
 
 } // namespace pmm
 

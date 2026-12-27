@@ -26,6 +26,8 @@ namespace pmm
 {
 
     /**
+     * @ingroup Peregrine_Allocators
+     *
      * @brief Constant time dynamic memory allocator(Two Level Segregated Fit).
      *
      * @tparam MemoryPolicy         Memory management type. See @ref pmm::MemPolicy.

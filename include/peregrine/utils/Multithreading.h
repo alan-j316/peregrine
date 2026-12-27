@@ -13,10 +13,6 @@
 #include <cstdint>
 
 
-/**
- * @addtogroup PMM_MT
- * @{
- */
 
 #if defined(__i386__) || defined(__x86_64__) || defined(_M_IX86) || defined(_M_X64)
     #include <immintrin.h>
@@ -29,6 +25,11 @@
 
 namespace pmm::mt
 {
+    /**
+     * @addtogroup Peregrine_MT
+     * @{
+     */
+
     /// @brief Multithreading policy.
     enum class MTPolicy : uint8_t
     {
@@ -38,7 +39,7 @@ namespace pmm::mt
 
 
     /// @brief Standard SpinLock with a spin-wait loop hint on supported platforms.
-    /// @note Direct use discouraged. Use @ref Mutex_t to switch based on the current MT Policy.
+    /// @note Direct use discouraged. Use @ref MutexType to switch based on the current MT Policy.
     class SpinLock
     {
     public:
@@ -63,8 +64,8 @@ namespace pmm::mt
     };
 
 
-    /// @brief Dummy SpinLock used when MTPolicy is disable.
-    /// @note Direct use discouraged. Use @ref Mutex_t to switch based on the current MT Policy.
+    /// @brief SpinLock used when MTPolicy is disabled.
+    /// @note Direct use discouraged. Use @ref MutexType to switch based on the current MT Policy.
     class DummySpinLock
     {
     public:
@@ -81,7 +82,7 @@ namespace pmm::mt
 
     /// @brief Type of Mutex available based on @ref MTPolicy.
     template <MTPolicy Policy>
-    using Mutex_t = std::conditional_t<Policy == MTPolicy::SpinLock, SpinLock, DummySpinLock>;
+    using MutexType = std::conditional_t<Policy == MTPolicy::SpinLock, SpinLock, DummySpinLock>;
 
 
     /// @brief Concept defining a simple mutex with functionalities for locking and unlocking.
@@ -109,7 +110,6 @@ namespace pmm::mt
         T& _mutex;
     };
 
+    /** @} */
+
 } // namespace pmm::mt
-
-
-/** @} */

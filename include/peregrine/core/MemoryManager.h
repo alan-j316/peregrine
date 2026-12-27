@@ -21,16 +21,14 @@
 
 // TODO: #define PMM_ENFORCE_NO_OUT_OF_BOUNDS_FREE: Perform checks to ensure that the memory is not freed out-of-bounds
 
-/**
- * @addtogroup PMM_Core
- * @{
- */
-
 namespace pmm
 {
-    /// Multithreadable memory manager.
+    /// @ingroup Peregrine_Core
+    ///
+    /// @brief Multithreadable memory manager.
     /// @tparam TelemetryPolicy Telemetry policy used by the memory manager. Enabled by default.
-    ///                         Enabling Telemetry can consume more memory and can have a mild impact on performance.
+    ///                         Enabling Telemetry has more memory overhead for storing telemetry as well as a slight
+    ///                         performance overhead.
     /// @tparam MemoryPolicy    Dictates whether the buffer is supplied externally or owned internally.
     ///                         Internally managed by default.
     template <TelPolicy TelemetryPolicy = TelPolicy::Enabled, MemPolicy MemoryPolicy = MemPolicy::Internal>

@@ -15,8 +15,39 @@
 #include <iostream>
 
 
+
+namespace pmm::internal
+{
+    /**
+     * @brief An internal function used for triggering compile time error with assertions.
+     *        Since all the functions are marked as noexcept, throwing inside `std::is_constant_evaluated`
+     *        will not work. So by calling a non constexpr function inside a constexpr function, it will trigger
+     *        a no-compile error.
+     */
+    inline void compileTimeErrorTrap() {}
+
+    /**
+     * @brief Log the assertion message and status to console.
+     *
+     * @param pCondition The condition that triggered the assertion.
+     * @param pMessage   An optional message, stating the reason behind assertion failure.
+     * @param pFilename  The name of the file that triggered the assertion.
+     * @param line       The line number of hte code that triggered the assertion.
+     */
+    inline void logAssertion(const char* pCondition, const char* pMessage, const char* pFilename, const int line)
+    {
+        std::cerr << "[PMM ASSERTION FAILED]\n"
+                  << "Condition: " << pCondition << '\n'
+                  << "Message:   " << (pMessage ? pMessage : "None") << '\n'
+                  << "Location:  " << pFilename << ":" << line << '\n';
+    }
+
+
+} // namespace pmm::internal
+
+
 /**
- * @addtogroup PMM_Macro
+ * @addtogroup Peregrine_Preprocessors
  * @{
  */
 
@@ -32,35 +63,6 @@
     #define PMM_DEBUG_BREAK() raise(SIGTRAP)
 #endif
 
-
-namespace pmm::internal
-{
-    /**
-     * @brief An internal function used for triggering compile time error with assertions.
-     *        Since all the functions are marked as noexcept, throwing inside `std::is_constant_evaluated`
-     *        will not work. So by calling a non constexpr function inside a constexpr function, it will trigger
-     *        a no-compile error.
-     */
-    inline void compileTimeErrorTrap() {}
-
-} // namespace pmm::internal
-
-
-/**
- * @brief Log the assertion message and status to console.
- *
- * @param pCondition The condition that triggered the assertion.
- * @param pMessage   An optional message, stating the reason behind assertion failure.
- * @param pFilename  The name of the file that triggered the assertion.
- * @param line       The line number of hte code that triggered the assertion.
- */
-inline void logAssertion(const char* pCondition, const char* pMessage, const char* pFilename, const int line)
-{
-    std::cerr << "[PMM ASSERTION FAILED]\n"
-              << "Condition: " << pCondition << '\n'
-              << "Message:   " << (pMessage ? pMessage : "None") << '\n'
-              << "Location:  " << pFilename << ":" << line << '\n';
-}
 
 
 /**
@@ -88,7 +90,7 @@ inline void logAssertion(const char* pCondition, const char* pMessage, const cha
             {                                                                                                          \
                 if (!(condition))                                                                                      \
                 {                                                                                                      \
-                    logAssertion(#condition, message, __FILE__, __LINE__);                                             \
+                    pmm::internal::logAssertion(#condition, message, __FILE__, __LINE__);                              \
                     PMM_DEBUG_BREAK();                                                                                 \
                 }                                                                                                      \
             }                                                                                                          \
@@ -121,7 +123,7 @@ inline void logAssertion(const char* pCondition, const char* pMessage, const cha
             {                                                                                                          \
                 if (!(condition))                                                                                      \
                 {                                                                                                      \
-                    logAssertion(#condition, "", __FILE__, __LINE__);                                                  \
+                    pmm::internal::logAssertion(#condition, "", __FILE__, __LINE__);                                   \
                     PMM_DEBUG_BREAK();                                                                                 \
                 }                                                                                                      \
             }                                                                                                          \

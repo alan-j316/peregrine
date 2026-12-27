@@ -14,14 +14,16 @@
 #include <new>
 
 
-/**
- * @addtogroup PMM_Core
- * @{
- */
 
 namespace pmm
 {
-    using RegistryBitset_t = uint64_t; ///< Type used for allocator registry's bitset.
+    /**
+     * @addtogroup Peregrine_Core
+     * @{
+     */
+
+    using RegistryBitset = uint64_t; ///< Type used for allocator registry's bitset.
+
 
     /**
      * @brief Fixed size container for storing objects with minimal fragmentation and near O(1) lookups.
@@ -44,7 +46,7 @@ namespace pmm
             // indicating all the "slots" are free.
             for (size_t i = 0; i < BITSET_ARRAY_SIZE; ++i)
             {
-                _bitset[i] = static_cast<RegistryBitset_t>(~0ULL);
+                _bitset[i] = static_cast<RegistryBitset>(~0ULL);
                 std::memset(_data.data(), 0, sizeof(Klass) * Count);
             }
         }
@@ -117,7 +119,7 @@ namespace pmm
                 bitsetIdx = trueIdx / sizeof(Klass);
             }
             // Since size of bitset type is always a power of 2 we can use shifting for division and modulo arithmetic
-            constexpr auto typeSizeInBits = sizeof(RegistryBitset_t) * 8;
+            constexpr auto typeSizeInBits = sizeof(RegistryBitset) * 8;
             // To divide by power of 2, we need to get the n(typeSizeBitPosition) from 2^n.
             constexpr auto typeSizeBitPosition = std::countr_zero(typeSizeInBits);
             const auto arrIdx                  = bitsetIdx >> typeSizeBitPosition; // NOLINT
@@ -141,7 +143,7 @@ namespace pmm
             {
                 // sizeof(Bitset in bits) - Number of ones in the current bitset
                 // gives the number of 0s or used spaces.
-                size += sizeof(RegistryBitset_t) * 8 - std::popcount(bits);
+                size += sizeof(RegistryBitset) * 8 - std::popcount(bits);
             }
             return size;
         }
@@ -162,7 +164,7 @@ namespace pmm
             PEREGRINE_LOOP_UNROLL()
             for (size_t i = 0; i < BITSET_ARRAY_SIZE; ++i)
             {
-                isEmpty = isEmpty && _bitset[i] == static_cast<RegistryBitset_t>(~0ULL);
+                isEmpty = isEmpty && _bitset[i] == static_cast<RegistryBitset>(~0ULL);
             }
             return isEmpty;
         }
@@ -190,7 +192,7 @@ namespace pmm
          */
         [[nodiscard]] constexpr size_t _getNextIndex() noexcept
         {
-            constexpr size_t fullZero = sizeof(RegistryBitset_t) * 8; // 64 for a 64-bit integral indicating full zeros;
+            constexpr size_t fullZero = sizeof(RegistryBitset) * 8; // 64 for a 64-bit integral indicating full zeros;
             size_t idx                = fullZero;
 
             // NOTE: Add idx as a iteration pass can create unpredictability and the compiler may not unroll
@@ -207,21 +209,21 @@ namespace pmm
             }
 
             // Offset the index by the block size.
-            idx += sizeof(RegistryBitset_t) * 8 * (i - 1);
+            idx += sizeof(RegistryBitset) * 8 * (i - 1);
 
             return idx;
         }
 
     private:
-        static constexpr size_t BIT = sizeof(RegistryBitset_t) * 8;
+        static constexpr size_t BIT = sizeof(RegistryBitset) * 8;
         /// Count clamped to a minimum of 1 to prevent zero-sized array in struct/union error.
         static constexpr size_t MIN_COUNT = (Count == 0) ? 1 : Count;
         /// Array size for storing the bitsets.
         static constexpr size_t BITSET_ARRAY_SIZE = (MIN_COUNT + BIT - 1) / BIT;
 
         alignas(Klass) std::array<uint8_t, sizeof(Klass) * MIN_COUNT> _data{}; /// Storage
-        std::array<RegistryBitset_t, BITSET_ARRAY_SIZE> _bitset{};             /// Bitset
+        std::array<RegistryBitset, BITSET_ARRAY_SIZE> _bitset{};               /// Bitset
     };
-} // namespace pmm
+    /** @} */
 
-/** @} */
+} // namespace pmm

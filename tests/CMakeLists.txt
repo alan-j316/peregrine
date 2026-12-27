@@ -5,7 +5,6 @@ add_executable(PeregrineDeathTests)
 set(PEREGRINE_TEST_ROOT_DIR ${CMAKE_CURRENT_SOURCE_DIR})
 
 add_library(PeregrineTestSetup INTERFACE
-        include/DoxygenGroups.h
         include/Mocks.h
         include/Types.h
         include/Utils.h

@@ -14,31 +14,26 @@
 #include "peregrine/allocators/Stack.h"
 #include "peregrine/allocators/TLSF.h"
 
-/**
- * @addtogroup PMM_Core
- * @{
- */
 
 namespace pmm
 {
+    /// @addtogroup Peregrine_Alias
+    /// @{
 
-    /// +-----------------------------------------------------------------------------------------------------------+
-    /// |                                    ALLOCATOR ALIASES                                                      |
-    /// +-----------------------------------------------------------------------------------------------------------+
-
-    /// Aliases (MT - Multithreaded)
-    /// MT<Allocator>        - Guarantees safety in a multithreaded environment.
-    /// SafeMT<Allocator>    - Multithreading support and performs safety checks such as for `nullptr` in Release Mode.
-    /// Local<Allocator>     - Not suited for multi-threaded access as the allocations are not synchronized.
-    /// SafeLocal<Allocator> - No MT support but has safety catches in Release Mode.
+    /// @brief Allocator Aliases
+    /// @details
+    /// * MT<Allocator>        - Guarantees safety in a multithreaded environment.
+    /// * SafeMT<Allocator>    - Multithreading support and performs safety checks such as
+    ///                          for `nullptr` in Release Mode.
+    /// * Local<Allocator>     - Not suited for multithreaded access as the allocations are not synchronized.
+    /// * SafeLocal<Allocator> - No MT support but has safety catches in Release Mode.
     ///
     /// @note All allocators are internally managed and has telemetry turned off by default.
     /// @note Regardless of Safety Policy, all allocator are checked for unsafe parameters like `nullptr`s
     ///       with ASSERTS in Debug Mode.
 
-    // ---------
-    //   POOL
-    // ---------
+    /// @name Pool
+    /// @{
     template <MemPolicy MemoryPolicy = MemPolicy::Internal, TelPolicy TelemetryPolicy = TelPolicy::Disabled>
     using MTPool = Pool<MemoryPolicy, TelemetryPolicy, SafeModePolicy::Unsafe, mt::MTPolicy::SpinLock>;
 
@@ -51,11 +46,12 @@ namespace pmm
     template <MemPolicy MemoryPolicy = MemPolicy::Internal, TelPolicy TelemetryPolicy = TelPolicy::Disabled>
     using SafeLocalPool = Pool<MemoryPolicy, TelemetryPolicy, SafeModePolicy::Safe, mt::MTPolicy::NoMT>;
 
+    /// @} Pool
 
 
-    // ---------
-    //   STACK
-    // ---------
+
+    /// @name Stack
+    /// @{
 
     template <MemPolicy MemoryPolicy = MemPolicy::Internal, TelPolicy TelemetryPolicy = TelPolicy::Disabled>
     using MTStack =
@@ -73,11 +69,12 @@ namespace pmm
     using SafeLocalStack =
         Stack<StackPolicy::Strict, MemoryPolicy, TelemetryPolicy, SafeModePolicy::Safe, mt::MTPolicy::NoMT>;
 
+    /// @} Stack
 
 
-    // ---------
-    //   ARENA
-    // ---------
+
+    /// @name Arena
+    /// @{
 
     template <MemPolicy MemoryPolicy = MemPolicy::Internal, TelPolicy TelemetryPolicy = TelPolicy::Disabled>
     using MTArena = Arena<MemoryPolicy, TelemetryPolicy, SafeModePolicy::Unsafe, mt::MTPolicy::SpinLock>;
@@ -91,11 +88,12 @@ namespace pmm
     template <MemPolicy MemoryPolicy = MemPolicy::Internal, TelPolicy TelemetryPolicy = TelPolicy::Disabled>
     using SafeLocalArena = Arena<MemoryPolicy, TelemetryPolicy, SafeModePolicy::Safe, mt::MTPolicy::NoMT>;
 
+    /// @} Arena
 
 
-    // ---------
-    //   TLSF
-    // ---------
+
+    /// @name TLSF
+    /// @{
 
     template <MemPolicy MemoryPolicy = MemPolicy::Internal, TelPolicy TelemetryPolicy = TelPolicy::Disabled>
     using MTTLSF = TLSF<MemoryPolicy, TelemetryPolicy, SafeModePolicy::Unsafe, mt::MTPolicy::SpinLock>;
@@ -109,6 +107,9 @@ namespace pmm
     template <MemPolicy MemoryPolicy = MemPolicy::Internal, TelPolicy TelemetryPolicy = TelPolicy::Disabled>
     using SafeLocalTLSF = TLSF<MemoryPolicy, TelemetryPolicy, SafeModePolicy::Safe, mt::MTPolicy::NoMT>;
 
-} // namespace pmm
+    /// @} TLSF
 
-/** @} */
+
+    /// @} Peregrine_Alias
+
+} // namespace pmm

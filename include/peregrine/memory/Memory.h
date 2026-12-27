@@ -4,7 +4,7 @@
  * @author Alan Abraham P Kochumon
  * @date Created on: August 3, 2026
  *
- * @brief Defines OS agnostic memory management operations.
+ * @brief Defines OS-agnostic memory management operations.
  *
  * @copyright Copyright (c) 2026 Alan Abraham P Kochumon
  */
@@ -14,10 +14,10 @@
 
 namespace pmm
 {
+    /// @addtogroup Peregrine_Core
+    /// @{
 
-    /**
-     * @brief Structure holding all memory details of the current system, including page size, granularity, etc.
-     */
+    ///@brief Structure holding all memory details of the current system, including page size, granularity, etc.
     struct MemoryDetails
     {
         size_t pageSize;    ///> The memory allocation page size.
@@ -40,7 +40,7 @@ namespace pmm
 
 
     /**
-     * @brief Free a memory block allocated using @ref pmm::malloc.
+     * @brief Free a memory block allocated using @ref pmm::memAlloc.
      *
      * @param ptr  The start address of the allocated memory.
      * @param size The size of the allocated memory.
@@ -51,9 +51,11 @@ namespace pmm
 
 
     /**
-     * @brief Query the system for memory details in a platform agnostic manner.
+     * @brief Query the system for memory details in a platform-agnostic manner.
      * @return A @ref MemoryDetails struct containing all memory details.
      */
     MemoryDetails queryMemoryDetails() noexcept;
+
+    /// @} Peregrine_Core
 
 } // namespace pmm
