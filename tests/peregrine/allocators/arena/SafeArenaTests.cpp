@@ -9,10 +9,7 @@
  */
 
 
-/**
- * @addtogroup T_PMM_Arena
- * @{
- */
+
 
 #ifndef ENABLE_PMM_DEATH_TESTS
 
@@ -379,4 +376,4 @@ TEST_F(UnmanagedSafeArenaTests, ResizeFast_PriorToLatestsAllocation_FullArenaRet
 
 #endif
 
-/** @} */
+

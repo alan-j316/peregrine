@@ -15,10 +15,7 @@
 #include <peregrine/utils/Constants.h>
 
 
-/**
- * @addtogroup T_PMM_Constants
- * @{
- */
+
 
 /** Verify that the @ref pmm::constant primitives are initialized to the correct size. */
 namespace
@@ -61,4 +58,4 @@ TEST(UserDefinedLiteralTest, GBReturnsGigabyteValueInBytes) { EXPECT_EQ(33930241
 /** @brief Verify that _TB user-defined literal prefix returns calling value times 1099511627776. */
 TEST(UserDefinedLiteralTest, TBReturnsGigabyteValueInBytes) { EXPECT_EQ(347445674377216, 316_TB); }
 
-/** @} */
+

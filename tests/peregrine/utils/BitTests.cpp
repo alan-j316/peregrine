@@ -15,10 +15,7 @@
 #include <peregrine/utils/Bit.h>
 
 
-/**
- * @addtogroup T_PMM_Helpers
- * @{
- */
+
 
 
 /**************************************
@@ -97,4 +94,4 @@ TEST_P(BitUtilsFLSTest, ReturnsAValidIndex)
 }
 
 
-/** @} */
+

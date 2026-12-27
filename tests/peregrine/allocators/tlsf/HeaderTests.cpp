@@ -10,10 +10,7 @@
 
 #include "TLSFTestSetup.h"
 
-/**
- * @addtogroup T_PMM_TLSF_Core
- * @{
- */
+
 
 namespace
 {
@@ -109,4 +106,4 @@ TEST_F(TLSFHeaderTests, MarkPrevUsed_DoesNotAlterSize)
 // TODO: Add tests
 
 
-/** @} */
+

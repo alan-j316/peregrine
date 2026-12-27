@@ -15,10 +15,7 @@
 #include <peregrine/allocators/TempArena.h>
 
 
-/**
- * @addtogroup T_PMM_TArena
- * @{
- */
+
 
 namespace
 {
@@ -148,4 +145,4 @@ TEST_F(TempArenaTests, AllocV_ReturnsNonNullValue)
 }
 
 
-/** @} */
+

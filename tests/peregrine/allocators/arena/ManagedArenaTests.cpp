@@ -20,10 +20,6 @@
 
 
 
-/**
- * @addtogroup T_PMM_Arena
- * @{
- */
 
 namespace
 {

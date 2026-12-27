@@ -13,10 +13,7 @@
 #include <peregrine/telemetry/StackTelemetry.h>
 
 
-/**
- * @addtogroup T_PMM_Telemetry
- * @{
- */
+
 
 namespace
 {
@@ -323,4 +320,4 @@ TEST_F(StackTelemetryTests, Reset_ResetsUsages)
     EXPECT_EQ(0, telemetry.getPeakPadding());
 }
 
-/** @} */
+

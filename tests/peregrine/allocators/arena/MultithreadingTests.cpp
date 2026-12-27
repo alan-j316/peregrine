@@ -20,10 +20,7 @@
 #include <vector>
 
 
-/**
- * @addtogroup T_PMM_Arena
- * @{
- */
+
 
 namespace
 {
@@ -1261,4 +1258,4 @@ TEST_F(ExternallyManagedArena_MTTests, MoveAssignment_MovesTheAllocator)
     delete[] mem2;
 }
 
-/** @} */
+

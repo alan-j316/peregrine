@@ -14,10 +14,7 @@
 
 
 
-/**
- * @addtogroup T_PMM_Strict_Stack
- * @{
- */
+
 
 
 namespace
@@ -1282,4 +1279,4 @@ namespace pmm
 
 } // namespace pmm
 
-/** @} */
+

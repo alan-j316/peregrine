@@ -19,10 +19,7 @@
 
 
 
-/**
- * @addtogroup T_PMM_TLSF_Core
- * @{
- */
+
 
 namespace
 {
@@ -1511,4 +1508,4 @@ namespace pmm
 
 } // namespace pmm
 
-/** @} */
+

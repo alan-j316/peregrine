@@ -13,10 +13,7 @@
 
 
 
-/**
- * @addtogroup T_PMM_Pool
- * @{
- */
+
 
 namespace
 {
@@ -895,4 +892,4 @@ namespace pmm
 
 } // namespace pmm
 
-/** @} */
+

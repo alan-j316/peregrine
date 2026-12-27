@@ -16,10 +16,7 @@
 #include <peregrine/allocators/Stack.h>
 
 
-/**
- * @addtogroup T_PMM_Stack_Tel_Int
- * @{
- */
+
 
 namespace
 {
@@ -1550,4 +1547,4 @@ TEST_F(UnmanagedStrictStackTelemetryIntegrationTests, Clear_DoesNotResetPeakAndM
 }
 
 
-/** @} */
+

@@ -13,10 +13,7 @@
 #include <peregrine/telemetry/PoolTelemetry.h>
 
 
-/**
- * @addtogroup T_PMM_Telemetry
- * @{
- */
+
 
 namespace
 {
@@ -226,4 +223,4 @@ TEST_F(PoolTelemetryTests, LogClear_DoesNotResetPoolDefaults)
     EXPECT_EQ(padding, telemetry.getPadding());
 }
 
-/** @} */
+

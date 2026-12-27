@@ -21,10 +21,7 @@
 #include <utility>
 
 
-/**
- * @addtogroup T_PMM_TLSF_Core
- * @{
- */
+
 
 namespace
 {

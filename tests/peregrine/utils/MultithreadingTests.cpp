@@ -17,10 +17,7 @@
 #include <vector>
 
 
-/**
- * @addtogroup T_PMM_Helpers
- * @{
- */
+
 
 
 /**************************************
@@ -146,4 +143,4 @@ TEST(PeregrineMultithreadingTests, LockGuardWithSpinLockKeepsMutualExclusivity)
 }
 
 
-/** @} */
+

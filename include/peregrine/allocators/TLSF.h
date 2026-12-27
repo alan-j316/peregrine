@@ -386,7 +386,7 @@ namespace pmm
         /// @brief Get the telemetry instance associated with this allocator.
         /// @note When TelPolicy is disabled this will return a DummyTelemetry
         ///       which will not yield any useful information.
-        [[nodiscard]] constexpr const TLSFTelemetry_t<TelemetryPolicy>& getTelemetry() const noexcept
+        [[nodiscard]] constexpr const TLSFTelemetryType<TelemetryPolicy>& getTelemetry() const noexcept
         { return _telemetry; }
 
 
@@ -399,7 +399,7 @@ namespace pmm
 
         TLSFFreeNode* _freeList[FL_SIZE][SL_SIZE]; /// Free-list
 
-        PMM_NO_UNIQUE_ADDR TLSFTelemetry_t<TelemetryPolicy> _telemetry;
+        PMM_NO_UNIQUE_ADDR TLSFTelemetryType<TelemetryPolicy> _telemetry;
         PMM_NO_UNIQUE_ADDR mt::Mutex_t<MultithreadingPolicy> _mutex;
 
         // For freeing the allocators from memory manager

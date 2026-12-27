@@ -15,10 +15,7 @@
 #include <peregrine/utils/Helpers.h>
 
 
-/**
- * @addtogroup T_PMM_Helpers
- * @{
- */
+
 
 namespace
 {
@@ -75,4 +72,4 @@ TEST_P(NonPowerOfTwoAlignmentTests, NonPowerOfTwoAlignment_TriggersAssertion_InD
 
 #endif
 
-/** @} */
+

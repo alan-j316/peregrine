@@ -12,10 +12,7 @@
 #include "PoolTestSetup.h"
 
 
-/**
- * @addtogroup T_PMM_Pool
- * @{
- */
+
 
 // NOTE: These tests only run with assertions on, which is only possible in debug mode.
 #ifdef ENABLE_PMM_DEATH_TESTS
@@ -168,4 +165,4 @@ TEST_F(UnmanagedPoolAllocatorTests, Free_SmallerThanMinimumMemoryAddressTriggers
 
 #endif
 
-/** @} */
+

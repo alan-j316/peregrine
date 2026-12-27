@@ -14,10 +14,7 @@
 #include <peregrine/utils/Constants.h>
 
 
-/**
- * @addtogroup T_PMM_Memory
- * @{
- */
+
 
 #ifdef ENABLE_PMM_DEATH_TESTS
 
@@ -40,4 +37,4 @@ TEST_P(MemAllocDeathTests, InvalidSizes_TriggersAssertionInDebugMode)
 
 #endif
 
-/** @} */
+

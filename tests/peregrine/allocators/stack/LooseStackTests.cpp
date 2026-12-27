@@ -14,10 +14,7 @@
 
 #include <utility>
 
-/**
- * @addtogroup T_PMM_Loose_Stack
- * @{
- */
+
 
 namespace
 {
@@ -1272,4 +1269,4 @@ namespace pmm
 
 
 } // namespace pmm
-/** @} */
+

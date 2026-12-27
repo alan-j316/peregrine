@@ -21,10 +21,7 @@
 #include <vector>
 
 
-/**
- * @addtogroup T_PMM_Stack_Core
- * @{
- */
+
 
 namespace
 {
@@ -2430,4 +2427,4 @@ TEST_F(ExternallyManagedLooseStack_MTTests, MoveAssignment_MovesTheAllocator)
 }
 
 
-/** @} */
+

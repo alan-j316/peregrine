@@ -19,10 +19,7 @@
 #include <vector>
 
 
-/**
- * @addtogroup T_PMM_Pool
- * @{
- */
+
 
 namespace
 {
@@ -730,4 +727,4 @@ TEST_F(ExternallyManagedPool_MTTests, MoveAssignment_MovesTheAllocator)
     delete[] mem2;
 }
 
-/** @} */
+

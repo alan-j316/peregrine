@@ -11,10 +11,7 @@
 
 #include "PoolTestSetup.h"
 
-/**
- * @addtogroup T_PMM_Pool
- * @{
- */
+
 
 
 /**************************************
@@ -244,4 +241,4 @@ namespace pmm
     }
 } // namespace pmm
 
-/** @} */
+

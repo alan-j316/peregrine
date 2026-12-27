@@ -19,10 +19,7 @@
 #include <vector>
 
 
-/**
- * @addtogroup T_PMM_TLSF_Core
- * @{
- */
+
 
 namespace
 {
@@ -1302,4 +1299,4 @@ TEST_F(ExternallyManagedTLSF_MTTests, MoveAssignment_MovesTheAllocator)
     delete[] mem2;
 }
 
-/** @} */
+

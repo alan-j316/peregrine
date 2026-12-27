@@ -15,10 +15,7 @@
 #include <peregrine/utils/Constants.h>
 
 
-/**
- * @addtogroup T_PMM_Memory
- * @{
- */
+
 
 using namespace pmm::constants;
 TEST(PMMMemoryTests, MemAlloc_ReturnsReadWriteableMemory)
@@ -110,4 +107,4 @@ TEST(PMMMemoryTests, QueryMemoryDetailsReturnsAValidStructure)
     EXPECT_GT(granularity, 0);
 }
 
-/** @} */
+

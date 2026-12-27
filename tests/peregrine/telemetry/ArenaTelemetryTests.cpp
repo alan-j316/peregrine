@@ -14,10 +14,7 @@
 
 
 
-/**
- * @addtogroup T_PMM_Telemetry
- * @{
- */
+
 
 namespace
 {
@@ -179,4 +176,4 @@ TEST_F(ArenaTelemetryTests, ResetTelemetry_ResetsAllUsageStats)
     EXPECT_EQ(0, telemetry.getPeakUsage());
 }
 
-/** @} */
+
