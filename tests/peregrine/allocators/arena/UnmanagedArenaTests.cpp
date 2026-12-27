@@ -408,7 +408,7 @@ TEST_F(UnmanagedArenaTests, Resize_NewSizeSmallerThanOldSizeReturnsSameAddress)
 }
 
 
-TEST_F(UnmanagedArenaTests, Resize_LatestAllocationOnlyResizeByOffsetDifference)
+TEST_F(UnmanagedArenaTests, Resize_DoesNotCorruptMemory)
 {
     constexpr auto byteSize    = 128;
     constexpr auto newByteSize = byteSize * 2;
