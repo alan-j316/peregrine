@@ -1,4 +1,5 @@
 [![Unit Tests](https://github.com/alanabrahampkochumon-zqict/peregrine/actions/workflows/unit-tests.yml/badge.svg)](https://github.com/alanabrahampkochumon-zqict/peregrine/actions/workflows/unit-tests.yml)
+[![Documentation](https://github.com/alan-j316/peregrine/actions/workflows/docs.yml/badge.svg)](https://github.com/alan-j316/peregrine/actions/workflows/docs.yml)
 
 # Peregrine Memory Manager
 
