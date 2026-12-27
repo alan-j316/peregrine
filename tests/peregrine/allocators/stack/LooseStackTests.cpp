@@ -265,6 +265,64 @@ TEST_P(LooseStackAllocationAlignmentTests, Malloc_AlwaysReturnAnAlignedMemoryAdd
 
 
 /**************************************
+ *              CALLOC                *
+ **************************************/
+
+TEST_F(LooseStackTests, Calloc_ReturnsValidMemoryAddress)
+{
+    static constexpr auto numAllocations = 10;
+    const auto allocation                = stack.calloc(numAllocations, sizeof(int));
+    EXPECT_NE(nullptr, allocation);
+}
+
+
+TEST_F(LooseStackTests, Calloc_ReturnsWriteableMemory)
+{
+    static constexpr auto numAllocations = 10;
+    auto arr                             = static_cast<int*>(stack.calloc(numAllocations, sizeof(int)));
+    for (int i = 0; i < numAllocations; ++i)
+    {
+        arr[i] = i + 316;
+    }
+    static_cast<void>(stack.malloc(40));
+
+    for (int i = 0; i < numAllocations; ++i)
+    {
+        EXPECT_EQ(i + 316, arr[i]);
+    }
+}
+
+
+TEST_F(LooseStackTests, Calloc_ReturnsZeroedOutMemory)
+{
+    static constexpr auto numAllocations = 10;
+    auto arr                             = static_cast<int*>(stack.calloc(numAllocations, sizeof(int)));
+    for (int i = 0; i < numAllocations; ++i)
+    {
+        EXPECT_EQ(0, arr[i]);
+    }
+}
+
+
+TEST_F(LooseStackTests, Calloc_UpdatesTelemetry)
+{
+    constexpr size_t byte1 = 20, byte2 = 56;
+
+    // Allocate a 2 byte alignment forcing a misalignment to 2 bytes
+    static_cast<void>(stack.calloc(4, byte1));
+    static_cast<void>(stack.calloc(3, byte2));
+
+    constexpr size_t expectedMinUsage  = byte1 * 4;
+    constexpr size_t expectedPeakUsage = byte2 * 3;
+    constexpr size_t expectedUsage     = byte1 * 4 + byte2 * 3;
+
+    EXPECT_EQ(expectedMinUsage, stack.getTelemetry().getMinMemoryUsage());
+    EXPECT_EQ(expectedPeakUsage, stack.getTelemetry().getPeakMemoryUsage());
+    EXPECT_EQ(expectedUsage, stack.getTelemetry().getCurrentMemoryUsage());
+}
+
+
+/**************************************
  *            ALLOC (OBJ)             *
  **************************************/
 
@@ -1269,4 +1327,3 @@ namespace pmm
 
 
 } // namespace pmm
-

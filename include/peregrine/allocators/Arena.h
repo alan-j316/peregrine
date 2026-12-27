@@ -171,6 +171,7 @@ namespace pmm
          */
         [[nodiscard]] void* malloc(size_t size, size_t alignment = sizeof(void*)) noexcept;
 
+        
         /**
          * @brief Allocate a block of memory.
          * @note Guarantees zeroed-out buffer.

@@ -217,6 +217,31 @@ namespace pmm
 
 
         /**
+         * @brief Allocate a block of memory.
+         * @note Guarantees zeroed-out buffer.
+         * @note Alignment cannot be requested for allocations made with this method.
+         *
+         * @param count Number of objects.
+         * @param size  Size of each object.
+         * @return A pointer to the beginning of allocated memory.
+         */
+        [[nodiscard]] void* calloc(size_t count, size_t size) noexcept
+            requires(Type == StackPolicy::Loose);
+
+        /**
+         * @brief Allocate a block of memory.
+         * @note Guarantees zeroed-out buffer.
+         * @note Alignment cannot be requested for allocations made with this method.
+         *
+         * @param count Number of objects.
+         * @param size  Size of each object.
+         * @return A pointer to the beginning of allocated memory.
+         */
+        [[nodiscard]] void* calloc(size_t count, size_t size) noexcept
+            requires(Type == StackPolicy::Strict);
+
+
+        /**
          * @brief Allocate an object of type @p T in the stack and initialize it with @p args.
          *
          * @note The object will be aligned to the default alignment of @p T.
@@ -281,7 +306,8 @@ namespace pmm
          * @relatedalso resizeFast
          * @relatedalso resizeLast
          */
-        [[nodiscard]] void* resize(void* pBuffer, size_t oldSize, size_t newSize, size_t alignment = sizeof(void*))
+        [[nodiscard]] void* resize(void* pBuffer, size_t oldSize, size_t newSize,
+                                   size_t alignment = sizeof(void*)) noexcept
             requires(Type == StackPolicy::Loose);
 
 
@@ -308,7 +334,8 @@ namespace pmm
          * @relatedalso resizeFast
          * @relatedalso resizeLast
          */
-        [[nodiscard]] void* resize(void* pBuffer, size_t oldSize, size_t newSize, size_t alignment = sizeof(void*))
+        [[nodiscard]] void* resize(void* pBuffer, size_t oldSize, size_t newSize,
+                                   size_t alignment = sizeof(void*)) noexcept
             requires(Type == StackPolicy::Strict);
 
 
@@ -400,7 +427,7 @@ namespace pmm
          * @warning Does not check for invalid states including out-of-bounds and `nullptr` free in *Release Mode*.
          * @warning Freeing from the stack is disallowed in multithreaded environments.
          *
-         * @param[in] ptr The pointer to free upto.
+         * @param[in] ptr The pointer to free up to.
          *
          * @return A boolean status indicating whether the free was valid.
          *         **Validation is available ONLY for SafePool in Release Mode**
@@ -638,6 +665,8 @@ namespace pmm
         FRIEND_TEST(LooseStackTests, ZeroOut_ZeroesOutTheInternalBuffer);
 #endif
     };
+
+    // static_assert(BaseAllocator<Stack<>>);
 } // namespace pmm
 
 

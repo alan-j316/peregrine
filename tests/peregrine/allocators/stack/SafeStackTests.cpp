@@ -111,6 +111,30 @@ TEST_F(ManagedLooseSafeStackTests, Malloc_AllocatingInAFullStackReturnsNullPtr)
 }
 
 
+TEST_F(ManagedLooseSafeStackTests, Calloc_AllocatingMemoryGreaterThanStackSizeReturnsNullPtr)
+{
+    void* bytes = stack.calloc(1, stackSize + 1);
+    EXPECT_EQ(nullptr, bytes);
+}
+
+
+TEST_F(ManagedLooseSafeStackTests, Calloc_AllocatingInAFullStackReturnsNullPtr)
+{
+    // Use near the full capacity
+    [[maybe_unused]] const auto fullSize = stack.calloc(1, stackSize - 2 * alignof(void*));
+
+    const auto data = stack.calloc(1, 56);
+    EXPECT_EQ(nullptr, data);
+}
+
+
+TEST_F(ManagedLooseSafeStackTests, Calloc_AllocatingACombinedSizeGreaterThanStackSize)
+{
+    const auto data = stack.calloc(11, stackSize / 10);
+    EXPECT_EQ(nullptr, data);
+}
+
+
 TEST_F(ManagedLooseSafeStackTests, Alloc_AllocatingInAFullStackReturnsNullPtr)
 {
     // Use the full capacity
@@ -359,6 +383,30 @@ TEST_F(UnmanagedLooseSafeStackTests, Malloc_AllocatingInAFullStackReturnsNullPtr
 }
 
 
+TEST_F(UnmanagedLooseSafeStackTests, Calloc_AllocatingMemoryGreaterThanStackSizeReturnsNullPtr)
+{
+    void* bytes = stack.calloc(1, stackSize + 1);
+    EXPECT_EQ(nullptr, bytes);
+}
+
+
+TEST_F(UnmanagedLooseSafeStackTests, Calloc_AllocatingInAFullStackReturnsNullPtr)
+{
+    // Use near the full capacity
+    [[maybe_unused]] const auto fullSize = stack.calloc(1, stackSize - 2 * alignof(void*));
+
+    const auto data = stack.calloc(1, 56);
+    EXPECT_EQ(nullptr, data);
+}
+
+
+TEST_F(UnmanagedLooseSafeStackTests, Calloc_AllocatingACombinedSizeGreaterThanStackSize)
+{
+    const auto data = stack.calloc(11, stackSize / 10);
+    EXPECT_EQ(nullptr, data);
+}
+
+
 TEST_F(UnmanagedLooseSafeStackTests, Alloc_AllocatingInAFullStackReturnsNullPtr)
 {
     // Use the full capacity
@@ -603,6 +651,30 @@ TEST_F(ManagedStrictSafeStackTests, Malloc_AllocatingInAFullStackReturnsNullPtr)
         stack.malloc(stackSize - (sizeof(pmm::StrictStackHeader) + (alignof(void*) + 1)));
 
     const auto data = stack.malloc(24);
+    EXPECT_EQ(nullptr, data);
+}
+
+
+TEST_F(ManagedStrictSafeStackTests, Calloc_AllocatingMemoryGreaterThanStackSizeReturnsNullPtr)
+{
+    void* bytes = stack.calloc(1, stackSize + 1);
+    EXPECT_EQ(nullptr, bytes);
+}
+
+
+TEST_F(ManagedStrictSafeStackTests, Calloc_AllocatingInAFullStackReturnsNullPtr)
+{
+    // Use near the full capacity
+    [[maybe_unused]] const auto fullSize = stack.calloc(1, stackSize - 2 * alignof(void*));
+
+    const auto data = stack.calloc(1, 56);
+    EXPECT_EQ(nullptr, data);
+}
+
+
+TEST_F(ManagedStrictSafeStackTests, Calloc_AllocatingACombinedSizeGreaterThanStackSize)
+{
+    const auto data = stack.calloc(11, stackSize / 10);
     EXPECT_EQ(nullptr, data);
 }
 
@@ -872,6 +944,31 @@ TEST_F(UnmanagedStrictSafeStackTests, Malloc_AllocatingInAFullStackReturnsNullPt
         stack.malloc(stackSize - (sizeof(pmm::StrictStackHeader) + (alignof(void*) + 1)));
 
     const auto data = stack.malloc(24);
+    EXPECT_EQ(nullptr, data);
+}
+
+
+
+TEST_F(UnmanagedStrictSafeStackTests, Calloc_AllocatingMemoryGreaterThanStackSizeReturnsNullPtr)
+{
+    void* bytes = stack.calloc(1, stackSize + 1);
+    EXPECT_EQ(nullptr, bytes);
+}
+
+
+TEST_F(UnmanagedStrictSafeStackTests, Calloc_AllocatingInAFullStackReturnsNullPtr)
+{
+    // Use near the full capacity
+    [[maybe_unused]] const auto fullSize = stack.calloc(1, stackSize - 2 * alignof(void*));
+
+    const auto data = stack.calloc(1, 56);
+    EXPECT_EQ(nullptr, data);
+}
+
+
+TEST_F(UnmanagedStrictSafeStackTests, Calloc_AllocatingACombinedSizeGreaterThanStackSize)
+{
+    const auto data = stack.calloc(11, stackSize / 10);
     EXPECT_EQ(nullptr, data);
 }
 

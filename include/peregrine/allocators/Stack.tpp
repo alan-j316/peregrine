@@ -187,6 +187,46 @@ namespace pmm
 
     template <StackPolicy Type, MemPolicy MemoryPolicy, TelPolicy TelemetryPolicy, SafeModePolicy SafeMode,
               mt::MTPolicy MultithreadingPolicy>
+    PMM_INLINE void* Stack<Type, MemoryPolicy, TelemetryPolicy, SafeMode, MultithreadingPolicy>::calloc(
+        const size_t count, const size_t size) noexcept
+        requires(Type == StackPolicy::Loose)
+    {
+        PMM_ASSERT_MSG(size * count <= freeSize(), "[Arena]: Exceeded allocation capacity.");
+        const auto pRaw = malloc(size * count);
+        if constexpr (SafeMode == SafeModePolicy::Safe)
+        {
+            if (pRaw == nullptr)
+            {
+                return nullptr;
+            }
+        }
+        std::memset(pRaw, 0, count * size);
+        return pRaw;
+    }
+
+
+    template <StackPolicy Type, MemPolicy MemoryPolicy, TelPolicy TelemetryPolicy, SafeModePolicy SafeMode,
+              mt::MTPolicy MultithreadingPolicy>
+    PMM_INLINE void* Stack<Type, MemoryPolicy, TelemetryPolicy, SafeMode, MultithreadingPolicy>::calloc(
+        const size_t count, const size_t size) noexcept
+        requires(Type == StackPolicy::Strict)
+    {
+        PMM_ASSERT_MSG(size * count <= freeSize(), "[Arena]: Exceeded allocation capacity.");
+        const auto pRaw = malloc(size * count);
+        if constexpr (SafeMode == SafeModePolicy::Safe)
+        {
+            if (pRaw == nullptr)
+            {
+                return nullptr;
+            }
+        }
+        std::memset(pRaw, 0, count * size);
+        return pRaw;
+    }
+
+
+    template <StackPolicy Type, MemPolicy MemoryPolicy, TelPolicy TelemetryPolicy, SafeModePolicy SafeMode,
+              mt::MTPolicy MultithreadingPolicy>
     template <typename T, typename... Args>
     PMM_INLINE T* Stack<Type, MemoryPolicy, TelemetryPolicy, SafeMode, MultithreadingPolicy>::alloc(
         Args... args) noexcept
@@ -225,7 +265,7 @@ namespace pmm
     template <StackPolicy Type, MemPolicy MemoryPolicy, TelPolicy TelemetryPolicy, SafeModePolicy SafeMode,
               mt::MTPolicy MultithreadingPolicy>
     PMM_INLINE void* Stack<Type, MemoryPolicy, TelemetryPolicy, SafeMode, MultithreadingPolicy>::resize(
-        void* pBuffer, const size_t oldSize, const size_t newSize, const size_t alignment)
+        void* pBuffer, const size_t oldSize, const size_t newSize, const size_t alignment) noexcept
         requires(Type == StackPolicy::Loose)
     {
         PMM_ASSERT_MSG(
@@ -248,7 +288,7 @@ namespace pmm
     template <StackPolicy Type, MemPolicy MemoryPolicy, TelPolicy TelemetryPolicy, SafeModePolicy SafeMode,
               mt::MTPolicy MultithreadingPolicy>
     PMM_INLINE void* Stack<Type, MemoryPolicy, TelemetryPolicy, SafeMode, MultithreadingPolicy>::resize(
-        void* pBuffer, const size_t oldSize, const size_t newSize, const size_t alignment)
+        void* pBuffer, const size_t oldSize, const size_t newSize, const size_t alignment) noexcept
         requires(Type == StackPolicy::Strict)
     {
         PMM_ASSERT_MSG(
@@ -583,6 +623,11 @@ namespace pmm
                        "Alignment exceeded maximum permissible size of padding.");
         if constexpr (SafeMode == SafeModePolicy::Safe)
         {
+            // std::cout << "Offset: " << _offset << '\n';
+            // std::cout << "Padding: " << padding << '\n';
+            // std::cout << "Request Size: " << size << '\n';
+            // std::cout << "Stack Size: " << _stackSize << '\n';
+            // std::cout << "Total " << _offset + size + padding << '\n';
             if (!std::has_single_bit(alignment) || _offset + size + padding > _stackSize)
             {
                 return nullptr;
