@@ -214,5 +214,3 @@ TEST_F(UnmanagedArenaDeathTests, ResizeFast_LargerThanArenaSize_TriggersAssertio
 }
 
 #endif
-
-

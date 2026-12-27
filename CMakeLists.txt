@@ -13,7 +13,6 @@ set(DevToolsDir "Dev Tools")
 option(PMM_ASAN "Enable ASan" OFF) # Option to enable ASAN
 option(PMM_STRICT_MODE "Enable Strict Warnings" OFF) # Option to enable compiler specific "Warning as Error"
 
-option(PMM_DEMO "Enables Peregrine Demo Application")
 option(PMM_DOCS "Enables Peregrine Doxygen Generation")
 option(PMM_BENCHMARK "Enables Peregrine Benchmarks")
 option(PMM_TESTS "Enables Peregrine Tests")
@@ -58,12 +57,6 @@ add_subdirectory(include)
 if (PMM_TESTS)
     message(STATUS "Tests are enabled")
     add_subdirectory(tests)
-endif ()
-
-if (PMM_DEMO)
-    # TODO: Fully remove demo app
-    message(STATUS "Demo applications are enabled")
-    add_subdirectory(apps/demo)
 endif ()
 
 if (PMM_BENCHMARK)
