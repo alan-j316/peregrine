@@ -251,6 +251,64 @@ TEST_F(ManagedArenaTests, Malloc_UpdatesTelemetry)
 
 
 /**************************************
+ *              CALLOC                *
+ **************************************/
+
+TEST_F(ManagedArenaTests, Calloc_ReturnsValidMemoryAddress)
+{
+    static constexpr auto numAllocations = 10;
+    const auto allocation                = arena.calloc(numAllocations, sizeof(int));
+    EXPECT_NE(nullptr, allocation);
+}
+
+
+TEST_F(ManagedArenaTests, Calloc_ReturnsWriteableMemory)
+{
+    static constexpr auto numAllocations = 10;
+    auto arr                             = static_cast<int*>(arena.calloc(numAllocations, sizeof(int)));
+    for (int i = 0; i < numAllocations; ++i)
+    {
+        arr[i] = i + 316;
+    }
+    static_cast<void>(arena.malloc(40));
+
+    for (int i = 0; i < numAllocations; ++i)
+    {
+        EXPECT_EQ(i + 316, arr[i]);
+    }
+}
+
+
+TEST_F(ManagedArenaTests, Calloc_ReturnsZeroedOutMemory)
+{
+    static constexpr auto numAllocations = 10;
+    auto arr                             = static_cast<int*>(arena.calloc(numAllocations, sizeof(int)));
+    for (int i = 0; i < numAllocations; ++i)
+    {
+        EXPECT_EQ(0, arr[i]);
+    }
+}
+
+
+TEST_F(ManagedArenaTests, Calloc_UpdatesTelemetry)
+{
+    constexpr size_t byte1 = 20, byte2 = 56;
+
+    // Allocate a 2 byte alignment forcing a misalignment to 2 bytes
+    static_cast<void>(arena.calloc(4, byte1));
+    static_cast<void>(arena.calloc(3, byte2));
+
+    constexpr size_t expectedMinUsage  = byte1 * 4;
+    constexpr size_t expectedPeakUsage = byte2 * 3;
+    constexpr size_t expectedUsage     = byte1 * 4 + byte2 * 3;
+
+    EXPECT_EQ(expectedMinUsage, arena.getTelemetry().getMinUsage());
+    EXPECT_EQ(expectedPeakUsage, arena.getTelemetry().getPeakUsage());
+    EXPECT_EQ(expectedUsage, arena.getTelemetry().getUsedSize());
+}
+
+
+/**************************************
  *              ALLOC                 *
  **************************************/
 

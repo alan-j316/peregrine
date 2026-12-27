@@ -171,6 +171,17 @@ namespace pmm
          */
         [[nodiscard]] void* malloc(size_t size, size_t alignment = sizeof(void*)) noexcept;
 
+        /**
+         * @brief Allocate a block of memory.
+         * @note Guarantees zeroed-out buffer.
+         * @note Alignment cannot be requested for allocations made with this method.
+         *
+         * @param count Number of objects.
+         * @param size  Size of each object.
+         * @return A pointer to the beginning of allocated memory.
+         */
+        [[nodiscard]] void* calloc(size_t count, size_t size) noexcept;
+
 
         /**
          * @brief Allocate an object of type @p T in the arena with natural alignment.
@@ -270,9 +281,10 @@ namespace pmm
         /**
          * @brief [NO-OP] Byte memory cannot be individually freed in an arena.
          *
-         * @param ptr The pointer to the allocated object.
+         * @param ptr  Address of the allocation.
+         * @param size Size of allocation.
          */
-        void mfree(void* ptr) = delete;
+        void mfree(void* ptr, size_t size) = delete;
 
 
         /**
@@ -292,7 +304,7 @@ namespace pmm
          * @warning Zeroing out in multithreaded environments is Undefined Behavior.
          */
         void zeroOut() const noexcept;
-        
+
 
         /**
          * @brief Get the telemetry instance associated with this arena.
@@ -375,6 +387,9 @@ namespace pmm
         FRIEND_TEST(UnmanagedArenaTests, Clear_ResetsOffsetToZero);
 #endif
     };
+
+    ///< Ensure that Arena is a monotonic allocator.
+    static_assert(MonotonicAllocator<Arena<>>);
 
 } // namespace pmm
 

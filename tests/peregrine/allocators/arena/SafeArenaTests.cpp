@@ -78,6 +78,30 @@ TEST_F(ManagedSafeArenaTests, Malloc_AllocatingInAFullArenaReturnsNullPtr)
 }
 
 
+TEST_F(ManagedSafeArenaTests, Calloc_AllocatingMemoryGreaterThanArenaSizeReturnsNullPtr)
+{
+    void* bytes = arena.calloc(1, arenaSize + 1);
+    EXPECT_EQ(nullptr, bytes);
+}
+
+
+TEST_F(ManagedSafeArenaTests, Calloc_AllocatingInAFullArenaReturnsNullPtr)
+{
+    // Use the full capacity
+    [[maybe_unused]] const auto fullSize = arena.calloc(1, arenaSize - (alignof(void*) - 1));
+
+    const auto data = arena.calloc(1, 24);
+    EXPECT_EQ(nullptr, data);
+}
+
+
+TEST_F(ManagedSafeArenaTests, Calloc_AllocatingACombinedSizeGreaterThanArenaSize)
+{
+    const auto data = arena.calloc(11, arenaSize / 10);
+    EXPECT_EQ(nullptr, data);
+}
+
+
 TEST_F(ManagedSafeArenaTests, Alloc_AllocatingInAFullArenaReturnsNullPtr)
 {
     // Use the full capacity
@@ -238,6 +262,30 @@ TEST_F(UnmanagedSafeArenaTests, Malloc_AllocatingInAFullArenaReturnsNullPtr)
 }
 
 
+TEST_F(UnmanagedSafeArenaTests, Calloc_AllocatingMemoryGreaterThanArenaSizeReturnsNullPtr)
+{
+    void* bytes = arena.calloc(1, arenaSize + 1);
+    EXPECT_EQ(nullptr, bytes);
+}
+
+
+TEST_F(UnmanagedSafeArenaTests, Calloc_AllocatingInAFullArenaReturnsNullPtr)
+{
+    // Use the full capacity
+    [[maybe_unused]] const auto fullSize = arena.calloc(1, arenaSize - (alignof(void*) - 1));
+
+    const auto data = arena.calloc(1, 24);
+    EXPECT_EQ(nullptr, data);
+}
+
+
+TEST_F(UnmanagedSafeArenaTests, Calloc_AllocatingACombinedSizeGreaterThanArenaSize)
+{
+    const auto data = arena.calloc(11, arenaSize / 10);
+    EXPECT_EQ(nullptr, data);
+}
+
+
 TEST_F(UnmanagedSafeArenaTests, Alloc_AllocatingInAFullArenaReturnsNullPtr)
 {
     // Use the full capacity
@@ -375,5 +423,3 @@ TEST_F(UnmanagedSafeArenaTests, ResizeFast_PriorToLatestsAllocation_FullArenaRet
 }
 
 #endif
-
-

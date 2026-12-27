@@ -177,6 +177,25 @@ namespace pmm
 
     template <MemPolicy MemoryPolicy, TelPolicy TelemetryPolicy, SafeModePolicy SafeMode,
               mt::MTPolicy MultithreadingPolicy>
+    PMM_INLINE void* Arena<MemoryPolicy, TelemetryPolicy, SafeMode, MultithreadingPolicy>::calloc(
+        const size_t count, const size_t size) noexcept
+    {
+        PMM_ASSERT_MSG(size * count <= freeSize(), "[Arena]: Exceeded allocation capacity.");
+        const auto pRaw = malloc(size * count);
+        if constexpr (SafeMode == SafeModePolicy::Safe)
+        {
+            if (pRaw == nullptr)
+            {
+                return nullptr;
+            }
+        }
+        std::memset(pRaw, 0, count * size);
+        return pRaw;
+    }
+
+
+    template <MemPolicy MemoryPolicy, TelPolicy TelemetryPolicy, SafeModePolicy SafeMode,
+              mt::MTPolicy MultithreadingPolicy>
     template <typename T, typename... Args>
     PMM_INLINE T* Arena<MemoryPolicy, TelemetryPolicy, SafeMode, MultithreadingPolicy>::alloc(Args... args) noexcept
     {

@@ -72,6 +72,14 @@ TEST_P(ArenaAllocAlignmentTests, Malloc_UnevenAlignment_TriggersAssertionInDebug
 }
 
 
+TEST_F(ManagedArenaDeathTests, Calloc_CombinedSizeThanArenaSize_TriggersAssertionInDebugMode)
+{ EXPECT_DEBUG_DEATH(static_cast<void>(arena.calloc(11, arenaSize / 10)), ""); }
+
+
+TEST_F(ManagedArenaDeathTests, Calloc_SizeGreaterThanArenaSize_TriggersAssertionInDebugMode)
+{ EXPECT_DEBUG_DEATH(static_cast<void>(arena.calloc(1, arenaSize + 1)), ""); }
+
+
 /// HERE 8 bit alignment needs to preserved when increment LargeData size beyond the arena size
 /// else it will give a warning on unpadded-byte which will not compile in strict mode(See CML).
 TEST_F(ManagedArenaDeathTests, Alloc_SizeGreaterThanArenaSize_TriggersAssertionInDebugMode)
@@ -158,6 +166,14 @@ TEST_P(ArenaAllocAlignmentTests, UnmanagedArena_Malloc_UnevenAlignment_TriggersA
     EXPECT_DEBUG_DEATH(static_cast<void>(arena.malloc(12, 12)), "");
     delete[] buffer;
 }
+
+
+TEST_F(UnmanagedArenaDeathTests, Calloc_CombinedSizeThanArenaSize_TriggersAssertionInDebugMode)
+{ EXPECT_DEBUG_DEATH(static_cast<void>(arena.calloc(11, arenaSize / 10)), ""); }
+
+
+TEST_F(UnmanagedArenaDeathTests, Calloc_SizeGreaterThanArenaSize_TriggersAssertionInDebugMode)
+{ EXPECT_DEBUG_DEATH(static_cast<void>(arena.calloc(1, arenaSize + 1)), ""); }
 
 
 /// HERE 8 bit alignment needs to preserved when increment LargeData size beyond the arena size
