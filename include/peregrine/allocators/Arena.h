@@ -276,25 +276,23 @@ namespace pmm
 
 
         /**
-         * @brief Reset the entire arena.
+         * @brief Reset the Arena allocator.
          *
          * @note This is not a hard reset.
-         *       All memory states may/may not get erased.
-         * @warning Zeroing out in multithreaded environments is Undefined Behavior.
+         *       All memory states may not get erased.
          */
         void clear() noexcept;
 
 
         /**
-         * @brief Zero out the arena's buffer.
+         * @brief Zero out the allocator's buffer.
          *
          * @warning This will completely overwrite the arena entire buffer with zeroes. Only call this method if you
          *          want a zero-ed out arena after clearing.
          * @warning Zeroing out in multithreaded environments is Undefined Behavior.
          */
         void zeroOut() const noexcept;
-
-
+        
 
         /**
          * @brief Get the telemetry instance associated with this arena.

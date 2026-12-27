@@ -24,14 +24,13 @@
 
 namespace pmm
 {
-
     /**
      * @ingroup Peregrine_Allocators
      *
      * @brief Constant time dynamic memory allocator(Two Level Segregated Fit).
      *
      * @tparam MemoryPolicy         Memory management type. See @ref pmm::MemPolicy.
-     * @tparam TelemetryPolicy      Policy indicating whether or not telemetry is enabled for this allocator.
+     * @tparam TelemetryPolicy      Policy indicating whether telemetry is enabled for this allocator.
      *                              See @ref pmm::TelPolicy. Disabled by default.
      * @tparam SafeMode             Policy dictating the safety of this allocator. When in safe mode, certain actions
      *                              like `nullptr` resize or free are handled gracefully, in *Release Mode*. Assertions
@@ -140,8 +139,8 @@ namespace pmm
             TLSFFreeNode* next{ nullptr };
         };
 
-        using BitmaskType      = uint64_t; /// Data type used for bitmasks
-        using HeaderOffsetType = uint32_t; /// Offset used for headers.
+        using BitmaskType      = uint64_t; ///< Data type used for bitmasks
+        using HeaderOffsetType = uint32_t; ///< Offset used for headers.
         /// The offset used for LSB(Least Significant Bit) of FL.
         /// Since we are using an offset of 64, which means that our initial SL indices start
         /// at [64, 128) rather than [1, 2).
