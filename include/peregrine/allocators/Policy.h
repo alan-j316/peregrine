@@ -49,6 +49,34 @@ namespace pmm
         Unsafe ///< Policy for unsafe allocator. Faster due to lack of safe guardrails like nullptr checking.
     };
 
+
+    /// @brief Concept defining a basic allocator.
+    /// @note All allocators may not have implement all the methods.
+    ///       Eg: Arena doesn't have a `mfree` or `free` methods.
+    /// @relatedalso FullAllocator
+    template <typename Alloc>
+    concept BaseAllocator =
+        requires(Alloc allocator, size_t size, size_t newSize, size_t alignment, size_t count, void* pMemory) {
+            { allocator.malloc(size, alignment) } noexcept -> std::same_as<void*>;
+            { allocator.calloc(count, size) } noexcept -> std::same_as<void*>;
+            { allocator.resize(pMemory, size, newSize, alignment) } noexcept -> std::same_as<void*>;
+            { allocator.mfree(pMemory, size) } noexcept;
+            { allocator.clear() } noexcept;
+        };
+
+
+    /// @brief Concept defining an allocator with all the expected features.
+    /// @note Like @ref BaseAllocator, some features or functions may be disabled in implementation.
+    /// @relatedalso BaseAllocator
+    template <typename Alloc, typename T, typename... Args>
+    concept FullAllocator = BaseAllocator<Alloc> &&
+        requires(Alloc allocator, Args... args, T* pKlass, size_t size, size_t count, std::span<T> vector) {
+            { allocator.template alloc<T>(std::forward<Args>(args)...) } noexcept -> std::same_as<T*>;
+            { allocator.free(pKlass) } noexcept;
+            { allocator.template allocV<T>(count) } noexcept -> std::same_as<std::span<T>>;
+            { allocator.freeV(vector) } noexcept;
+        };
+
     /** @} */
 
 } // namespace pmm
