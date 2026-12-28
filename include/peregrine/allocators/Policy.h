@@ -76,7 +76,7 @@ namespace pmm
             { allocator.malloc(size, alignment) } noexcept -> std::same_as<void*>;
             { allocator.calloc(count, size) } noexcept -> std::same_as<void*>;
             { allocator.resize(pMemory, size, newSize, alignment) } noexcept -> std::same_as<void*>;
-            { allocator.mfree(pMemory, size) } noexcept;
+            { allocator.mfree(pMemory) } noexcept;
             { allocator.clear() } noexcept;
         };
 

@@ -32,16 +32,16 @@ namespace
 TEST(InternallyManagedTLSFCtorTests, ZeroSize_TriggersAssertionInDebugMode)
 { EXPECT_DEBUG_DEATH(static_cast<void>(pmm::TLSF<pmm::MemPolicy::Internal>(0)), ""); }
 
-TEST_F(InternallyManagedTLSFTests, MAlloc_ZeroSizeTriggersAssertionInDebugMode)
+TEST_F(InternallyManagedTLSFTests, Malloc_ZeroSizeTriggersAssertionInDebugMode)
 { EXPECT_DEBUG_DEATH(static_cast<void>(tlsf.malloc(0)), ""); }
 
-TEST_F(InternallyManagedTLSFTests, MAlloc_NearTLSFSizeTriggersAssertionInDebugMode)
+TEST_F(InternallyManagedTLSFTests, Malloc_NearTLSFSizeTriggersAssertionInDebugMode)
 { EXPECT_DEBUG_DEATH(static_cast<void>(tlsf.malloc(tlsfSize - 1)), ""); }
 
-TEST_F(InternallyManagedTLSFTests, MAlloc_EqualToTLSFSizeTriggersAssertionInDebugMode)
+TEST_F(InternallyManagedTLSFTests, Malloc_EqualToTLSFSizeTriggersAssertionInDebugMode)
 { EXPECT_DEBUG_DEATH(static_cast<void>(tlsf.malloc(tlsfSize)), ""); }
 
-TEST_F(InternallyManagedTLSFTests, MAlloc_GreaterThanTLSFSizeTriggersAssertionInDebugMode)
+TEST_F(InternallyManagedTLSFTests, Malloc_GreaterThanTLSFSizeTriggersAssertionInDebugMode)
 { EXPECT_DEBUG_DEATH(static_cast<void>(tlsf.malloc(tlsfSize + 1)), ""); }
 
 TEST_F(InternallyManagedTLSFTests, Malloc_OutofMemoryAllocation_TriggersAssertionInDebugMode)
@@ -61,11 +61,42 @@ TEST_F(InternallyManagedTLSFTests, Malloc_OutofMemoryDueToFragmentation_Triggers
     EXPECT_DEBUG_DEATH(static_cast<void>(tlsf.malloc(1_MB)), "");
 }
 
-
-TEST_P(TLSFAlignmentNonPowersOfTwo, InternallyManagedTLSF_MAlloc_NonPowerOfTwoAlignmentTriggersAssertionInDebugMode)
+TEST_P(TLSFAlignmentNonPowersOfTwo, InternallyManagedTLSF_Malloc_NonPowerOfTwoAlignmentTriggersAssertionInDebugMode)
 {
     pmm::TLSF<pmm::MemPolicy::Internal> tlsf{ 1_KB };
     EXPECT_DEBUG_DEATH(static_cast<void>(tlsf.malloc(24, this->GetParam())), "");
+}
+
+TEST_F(InternallyManagedTLSFTests, Calloc_ZeroSizeTriggersAssertionInDebugMode)
+{ EXPECT_DEBUG_DEATH(static_cast<void>(tlsf.calloc(1, 0)), ""); }
+
+TEST_F(InternallyManagedTLSFTests, Calloc_ZeroCountTriggersAssertionInDebugMode)
+{ EXPECT_DEBUG_DEATH(static_cast<void>(tlsf.calloc(0, 16)), ""); }
+
+TEST_F(InternallyManagedTLSFTests, Calloc_NearTLSFSizeTriggersAssertionInDebugMode)
+{ EXPECT_DEBUG_DEATH(static_cast<void>(tlsf.calloc(1, tlsfSize - 1)), ""); }
+
+TEST_F(InternallyManagedTLSFTests, Calloc_EqualToTLSFSizeTriggersAssertionInDebugMode)
+{ EXPECT_DEBUG_DEATH(static_cast<void>(tlsf.calloc(1, tlsfSize)), ""); }
+
+TEST_F(InternallyManagedTLSFTests, Calloc_GreaterThanTLSFSizeTriggersAssertionInDebugMode)
+{ EXPECT_DEBUG_DEATH(static_cast<void>(tlsf.calloc(1, tlsfSize + 1)), ""); }
+
+TEST_F(InternallyManagedTLSFTests, Calloc_OutofMemoryAllocation_TriggersAssertionInDebugMode)
+{
+    static_cast<void>(tlsf.calloc(1, tlsfSize - 128));
+    EXPECT_DEBUG_DEATH(static_cast<void>(tlsf.calloc(1, 1_KB)), "");
+}
+
+TEST_F(InternallyManagedTLSFTests, Calloc_OutofMemoryDueToFragmentation_TriggersAssertionInDebugMode)
+{
+    const auto mem1                  = tlsf.calloc(1, 500_KB);
+    [[maybe_unused]] const auto mem2 = tlsf.calloc(1, 500_KB);
+    const auto mem3                  = tlsf.calloc(1, 500_KB);
+    [[maybe_unused]] const auto mem4 = tlsf.calloc(1, 250_KB);
+    tlsf.mfree(mem1);
+    tlsf.mfree(mem3);
+    EXPECT_DEBUG_DEATH(static_cast<void>(tlsf.calloc(1, 1_MB)), "");
 }
 
 
@@ -144,16 +175,16 @@ TEST(ExternallyManagedTLSFCtorTests, ZeroSize_TriggersAssertionInDebugMode)
     delete[] buffer;
 }
 
-TEST_F(ExternallyManagedTLSFTests, MAlloc_ZeroSizeTriggersAssertionInDebugMode)
+TEST_F(ExternallyManagedTLSFTests, Malloc_ZeroSizeTriggersAssertionInDebugMode)
 { EXPECT_DEBUG_DEATH(static_cast<void>(tlsf.malloc(0)), ""); }
 
-TEST_F(ExternallyManagedTLSFTests, MAlloc_NearTLSFSizeTriggersAssertionInDebugMode)
+TEST_F(ExternallyManagedTLSFTests, Malloc_NearTLSFSizeTriggersAssertionInDebugMode)
 { EXPECT_DEBUG_DEATH(static_cast<void>(tlsf.malloc(tlsfSize - 1)), ""); }
 
-TEST_F(ExternallyManagedTLSFTests, MAlloc_EqualToTLSFSizeTriggersAssertionInDebugMode)
+TEST_F(ExternallyManagedTLSFTests, Malloc_EqualToTLSFSizeTriggersAssertionInDebugMode)
 { EXPECT_DEBUG_DEATH(static_cast<void>(tlsf.malloc(tlsfSize)), ""); }
 
-TEST_F(ExternallyManagedTLSFTests, MAlloc_GreaterThanTLSFSizeTriggersAssertionInDebugMode)
+TEST_F(ExternallyManagedTLSFTests, Malloc_GreaterThanTLSFSizeTriggersAssertionInDebugMode)
 { EXPECT_DEBUG_DEATH(static_cast<void>(tlsf.malloc(tlsfSize + 1)), ""); }
 
 TEST_F(ExternallyManagedTLSFTests, Malloc_OutofMemoryAllocation_TriggersAssertionInDebugMode)
@@ -174,12 +205,45 @@ TEST_F(ExternallyManagedTLSFTests, Malloc_OutofMemoryDueToFragmentation_Triggers
 }
 
 
-TEST_P(TLSFAlignmentNonPowersOfTwo, ExternallyManagedTLSF_MAlloc_NonPowerOfTwoAlignmentTriggersAssertionInDebugMode)
+TEST_P(TLSFAlignmentNonPowersOfTwo, ExternallyManagedTLSF_Malloc_NonPowerOfTwoAlignmentTriggersAssertionInDebugMode)
 {
     const auto buffer = new uint8_t[1_KB];
     pmm::TLSF<pmm::MemPolicy::External> tlsf{ buffer, 1_KB };
     EXPECT_DEBUG_DEATH(static_cast<void>(tlsf.malloc(24, this->GetParam())), "");
     delete[] buffer;
+}
+
+
+TEST_F(ExternallyManagedTLSFTests, Calloc_ZeroSizeTriggersAssertionInDebugMode)
+{ EXPECT_DEBUG_DEATH(static_cast<void>(tlsf.calloc(1, 0)), ""); }
+
+TEST_F(ExternallyManagedTLSFTests, Calloc_ZeroCountTriggersAssertionInDebugMode)
+{ EXPECT_DEBUG_DEATH(static_cast<void>(tlsf.calloc(0, 16)), ""); }
+
+TEST_F(ExternallyManagedTLSFTests, Calloc_NearTLSFSizeTriggersAssertionInDebugMode)
+{ EXPECT_DEBUG_DEATH(static_cast<void>(tlsf.calloc(1, tlsfSize - 1)), ""); }
+
+TEST_F(ExternallyManagedTLSFTests, Calloc_EqualToTLSFSizeTriggersAssertionInDebugMode)
+{ EXPECT_DEBUG_DEATH(static_cast<void>(tlsf.calloc(1, tlsfSize)), ""); }
+
+TEST_F(ExternallyManagedTLSFTests, Calloc_GreaterThanTLSFSizeTriggersAssertionInDebugMode)
+{ EXPECT_DEBUG_DEATH(static_cast<void>(tlsf.calloc(1, tlsfSize + 1)), ""); }
+
+TEST_F(ExternallyManagedTLSFTests, Calloc_OutofMemoryAllocation_TriggersAssertionInDebugMode)
+{
+    static_cast<void>(tlsf.calloc(1, tlsfSize - 128));
+    EXPECT_DEBUG_DEATH(static_cast<void>(tlsf.calloc(1, 1_KB)), "");
+}
+
+TEST_F(ExternallyManagedTLSFTests, Calloc_OutofMemoryDueToFragmentation_TriggersAssertionInDebugMode)
+{
+    const auto mem1                  = tlsf.calloc(1, 500_KB);
+    [[maybe_unused]] const auto mem2 = tlsf.calloc(1, 500_KB);
+    const auto mem3                  = tlsf.calloc(1, 500_KB);
+    [[maybe_unused]] const auto mem4 = tlsf.calloc(1, 250_KB);
+    tlsf.mfree(mem1);
+    tlsf.mfree(mem3);
+    EXPECT_DEBUG_DEATH(static_cast<void>(tlsf.calloc(1, 1_MB)), "");
 }
 
 
@@ -245,5 +309,3 @@ TEST_F(ExternallyManagedTLSFTests, MFree_NullptrTriggersAssertionInDebugMode)
 
 
 #endif
-
-

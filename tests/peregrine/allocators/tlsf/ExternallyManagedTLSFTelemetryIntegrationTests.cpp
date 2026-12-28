@@ -433,6 +433,212 @@ TEST_F(ExternallyManagedTLSFTelemetryIntegrationTests, MultipleAllocV_UpdatesTel
 }
 
 
+// Single allocation tests
+TEST_F(ExternallyManagedTLSFTelemetryIntegrationTests, SingleCalloc_UpdatesAllocationCount)
+{
+    static_cast<void>(tlsf.calloc(1, 512));
+    const auto& tel = tlsf.getTelemetry();
+    EXPECT_EQ(1, tel.getActiveAllocations());
+    EXPECT_EQ(1, tel.getLifetimeAllocations());
+}
+
+
+TEST_F(ExternallyManagedTLSFTelemetryIntegrationTests, SingleCalloc_UpdatesCurrentMemoryUsages)
+{
+    const auto mem    = static_cast<uint8_t*>(tlsf.calloc(1, 512));
+    const auto offset = *reinterpret_cast<Offset_t*>(mem - sizeof(Offset_t));
+    const auto& tel   = tlsf.getTelemetry();
+    EXPECT_EQ(512 + offset, tel.getCurrentBufferUsage());
+    EXPECT_EQ(offset, tel.getCurrentMetadataUsage());
+    EXPECT_EQ(512, tel.getCurrentPayloadUsage());
+}
+
+
+TEST_F(ExternallyManagedTLSFTelemetryIntegrationTests, SingleCalloc_UpdatesMinMemoryUsageStats)
+{
+    const auto mem    = static_cast<uint8_t*>(tlsf.calloc(1, 512));
+    const auto offset = *reinterpret_cast<Offset_t*>(mem - sizeof(Offset_t));
+    const auto& tel   = tlsf.getTelemetry();
+    EXPECT_EQ(512 + offset, tel.getMinBufferUsage());
+    EXPECT_EQ(offset, tel.getMinMetadataUsage());
+    EXPECT_EQ(512, tel.getMinPayloadUsage());
+}
+
+
+TEST_F(ExternallyManagedTLSFTelemetryIntegrationTests, SingleCalloc_UpdatesPeakMemoryUsageStats)
+{
+    const auto mem    = static_cast<uint8_t*>(tlsf.calloc(1, 512));
+    const auto offset = *reinterpret_cast<Offset_t*>(mem - sizeof(Offset_t));
+    const auto& tel   = tlsf.getTelemetry();
+    EXPECT_EQ(512 + offset, tel.getPeakBufferUsage());
+    EXPECT_EQ(offset, tel.getPeakMetadataUsage());
+    EXPECT_EQ(512, tel.getPeakPayloadUsage());
+}
+
+
+TEST_F(ExternallyManagedTLSFTelemetryIntegrationTests, SingleCalloc_UpdatesFreeBlockInformation)
+{
+    const auto mem    = static_cast<uint8_t*>(tlsf.calloc(1, 512));
+    const auto offset = *reinterpret_cast<Offset_t*>(mem - sizeof(Offset_t));
+    const auto header = reinterpret_cast<Header*>(mem - offset);
+    const auto& tel   = tlsf.getTelemetry();
+    EXPECT_EQ(tlsfSize - header->getSize(), tel.getLargestFreeBlockSize());
+    EXPECT_EQ(1, tel.getFreeBlockCount());
+}
+
+TEST_F(ExternallyManagedTLSFTelemetryIntegrationTests, MultipleCount_UpdatesAllocationCount)
+{
+    static_cast<void>(tlsf.calloc(4, 128));
+    const auto& tel = tlsf.getTelemetry();
+    EXPECT_EQ(1, tel.getActiveAllocations());
+    EXPECT_EQ(1, tel.getLifetimeAllocations());
+}
+
+
+TEST_F(ExternallyManagedTLSFTelemetryIntegrationTests, MultipleCount_UpdatesCurrentMemoryUsages)
+{
+    const auto mem    = static_cast<uint8_t*>(tlsf.calloc(4, 128));
+    const auto offset = *reinterpret_cast<Offset_t*>(mem - sizeof(Offset_t));
+    const auto& tel   = tlsf.getTelemetry();
+    EXPECT_EQ(512 + offset, tel.getCurrentBufferUsage());
+    EXPECT_EQ(offset, tel.getCurrentMetadataUsage());
+    EXPECT_EQ(512, tel.getCurrentPayloadUsage());
+}
+
+
+TEST_F(ExternallyManagedTLSFTelemetryIntegrationTests, MultipleCount_UpdatesMinMemoryUsageStats)
+{
+    const auto mem    = static_cast<uint8_t*>(tlsf.calloc(4, 128));
+    const auto offset = *reinterpret_cast<Offset_t*>(mem - sizeof(Offset_t));
+    const auto& tel   = tlsf.getTelemetry();
+    EXPECT_EQ(512 + offset, tel.getMinBufferUsage());
+    EXPECT_EQ(offset, tel.getMinMetadataUsage());
+    EXPECT_EQ(512, tel.getMinPayloadUsage());
+}
+
+
+TEST_F(ExternallyManagedTLSFTelemetryIntegrationTests, MultipleCount_UpdatesPeakMemoryUsageStats)
+{
+    const auto mem    = static_cast<uint8_t*>(tlsf.calloc(4, 128));
+    const auto offset = *reinterpret_cast<Offset_t*>(mem - sizeof(Offset_t));
+    const auto& tel   = tlsf.getTelemetry();
+    EXPECT_EQ(512 + offset, tel.getPeakBufferUsage());
+    EXPECT_EQ(offset, tel.getPeakMetadataUsage());
+    EXPECT_EQ(512, tel.getPeakPayloadUsage());
+}
+
+
+TEST_F(ExternallyManagedTLSFTelemetryIntegrationTests, MultipleCount_UpdatesFreeBlockInformation)
+{
+    const auto mem    = static_cast<uint8_t*>(tlsf.calloc(4, 128));
+    const auto offset = *reinterpret_cast<Offset_t*>(mem - sizeof(Offset_t));
+    const auto header = reinterpret_cast<Header*>(mem - offset);
+    const auto& tel   = tlsf.getTelemetry();
+    EXPECT_EQ(tlsfSize - header->getSize(), tel.getLargestFreeBlockSize());
+    EXPECT_EQ(1, tel.getFreeBlockCount());
+}
+
+// Multiple allocation tests
+TEST_F(ExternallyManagedTLSFTelemetryIntegrationTests, MultipleCalloc_UpdatesAllocationCount)
+{
+    static_cast<void>(tlsf.calloc(1, 512));
+    static_cast<void>(tlsf.calloc(1, 256_KB));
+    static_cast<void>(tlsf.calloc(1, 1_KB));
+    static_cast<void>(tlsf.calloc(1, 1_MB));
+    const auto& tel = tlsf.getTelemetry();
+    EXPECT_EQ(4, tel.getActiveAllocations());
+    EXPECT_EQ(4, tel.getLifetimeAllocations());
+}
+
+
+TEST_F(ExternallyManagedTLSFTelemetryIntegrationTests, MultipleCalloc_UpdatesCurrentMemoryUsages)
+{
+    const auto mem1    = static_cast<uint8_t*>(tlsf.calloc(1, 512));
+    const auto offset1 = *reinterpret_cast<Offset_t*>(mem1 - sizeof(Offset_t));
+    const auto mem2    = static_cast<uint8_t*>(tlsf.calloc(1, 1_KB));
+    const auto offset2 = *reinterpret_cast<Offset_t*>(mem2 - sizeof(Offset_t));
+    const auto mem3    = static_cast<uint8_t*>(tlsf.calloc(1, 1_MB));
+    const auto offset3 = *reinterpret_cast<Offset_t*>(mem3 - sizeof(Offset_t));
+    const auto mem4    = static_cast<uint8_t*>(tlsf.calloc(1, 256_KB));
+    const auto offset4 = *reinterpret_cast<Offset_t*>(mem4 - sizeof(Offset_t));
+
+    const auto totalMetadataSize    = offset1 + offset2 + offset3 + offset4;
+    constexpr auto totalPayloadSize = 512 + 1_KB + 1_MB + 256_KB;
+
+    const auto& tel = tlsf.getTelemetry();
+    EXPECT_EQ(totalPayloadSize + totalMetadataSize, tel.getCurrentBufferUsage());
+    EXPECT_EQ(totalMetadataSize, tel.getCurrentMetadataUsage());
+    EXPECT_EQ(totalPayloadSize, tel.getCurrentPayloadUsage());
+}
+
+
+TEST_F(ExternallyManagedTLSFTelemetryIntegrationTests, MultipleCalloc_UpdatesMinMemoryUsageStats)
+{
+    constexpr auto minPayloadSize = 512ull;
+    const auto mem1               = static_cast<uint8_t*>(tlsf.calloc(1, minPayloadSize));
+    const auto offset1            = *reinterpret_cast<Offset_t*>(mem1 - sizeof(Offset_t));
+    const auto mem2               = static_cast<uint8_t*>(tlsf.calloc(1, 1_KB));
+    const auto offset2            = *reinterpret_cast<Offset_t*>(mem2 - sizeof(Offset_t));
+    const auto mem3               = static_cast<uint8_t*>(tlsf.calloc(1, 1_MB));
+    const auto offset3            = *reinterpret_cast<Offset_t*>(mem3 - sizeof(Offset_t));
+    const auto mem4               = static_cast<uint8_t*>(tlsf.calloc(1, 256_KB));
+    const auto offset4            = *reinterpret_cast<Offset_t*>(mem4 - sizeof(Offset_t));
+
+    // Since we request a large alignment with mem1, we can guarantee a diff buffer usage
+    const auto expectedMinMetadataUsage = std::min<size_t>({ offset1, offset2, offset3, offset4 });
+    const auto expectedMinBufferUsage =
+        std::min<size_t>({ minPayloadSize + offset1, 1_KB + offset2, 1_MB + offset3, 256_KB + offset4 });
+
+    const auto& tel = tlsf.getTelemetry();
+    EXPECT_EQ(expectedMinBufferUsage, tel.getMinBufferUsage());
+    EXPECT_EQ(expectedMinMetadataUsage, tel.getMinMetadataUsage());
+    EXPECT_EQ(minPayloadSize, tel.getMinPayloadUsage());
+}
+
+
+TEST_F(ExternallyManagedTLSFTelemetryIntegrationTests, MultipleCalloc_UpdatesPeakMemoryUsageStats)
+{
+    constexpr auto maxPayloadSize = 1_MB;
+    const auto mem1               = static_cast<uint8_t*>(tlsf.calloc(1, 512));
+    const auto offset1            = *reinterpret_cast<Offset_t*>(mem1 - sizeof(Offset_t));
+    const auto mem2               = static_cast<uint8_t*>(tlsf.calloc(1, 1_KB));
+    const auto offset2            = *reinterpret_cast<Offset_t*>(mem2 - sizeof(Offset_t));
+    const auto mem3               = static_cast<uint8_t*>(tlsf.calloc(1, maxPayloadSize));
+    const auto offset3            = *reinterpret_cast<Offset_t*>(mem3 - sizeof(Offset_t));
+    const auto mem4               = static_cast<uint8_t*>(tlsf.calloc(1, 256_KB));
+    const auto offset4            = *reinterpret_cast<Offset_t*>(mem4 - sizeof(Offset_t));
+
+    // Since we request a large alignment with mem1, we can guarantee a diff buffer usage
+    const auto expectedPeakMetadataUsage = std::max<size_t>({ offset1, offset2, offset3, offset4 });
+    const auto expectedPeakBufferUsage =
+        std::max<size_t>({ 512ull + offset1, 1_KB + offset2, maxPayloadSize + offset3, 256_KB + offset4 });
+
+    const auto& tel = tlsf.getTelemetry();
+    EXPECT_EQ(expectedPeakBufferUsage, tel.getPeakBufferUsage());
+    EXPECT_EQ(expectedPeakMetadataUsage, tel.getPeakMetadataUsage());
+    EXPECT_EQ(maxPayloadSize, tel.getPeakPayloadUsage());
+}
+
+
+TEST_F(ExternallyManagedTLSFTelemetryIntegrationTests, MultipleCalloc_UpdatesFreeBlockInformation)
+{
+    const auto mem1    = static_cast<uint8_t*>(tlsf.calloc(1, 512));
+    const auto offset1 = *reinterpret_cast<Offset_t*>(mem1 - sizeof(Offset_t));
+    const auto mem2    = static_cast<uint8_t*>(tlsf.calloc(1, 1_KB));
+    const auto offset2 = *reinterpret_cast<Offset_t*>(mem2 - sizeof(Offset_t));
+    const auto mem3    = static_cast<uint8_t*>(tlsf.calloc(1, 1_MB));
+    const auto offset3 = *reinterpret_cast<Offset_t*>(mem3 - sizeof(Offset_t));
+    const auto mem4    = static_cast<uint8_t*>(tlsf.calloc(1, 256_KB));
+    const auto offset4 = *reinterpret_cast<Offset_t*>(mem4 - sizeof(Offset_t));
+
+    const auto totalUsedBuffer = 512 + offset1 + 1_KB + offset2 + 1_MB + offset3 + 256_KB + offset4;
+
+    const auto& tel = tlsf.getTelemetry();
+    EXPECT_EQ(tlsfSize - totalUsedBuffer, tel.getLargestFreeBlockSize());
+    EXPECT_EQ(1, tel.getFreeBlockCount());
+}
+
+
 // Free in ascending order(First allocation are freed first(But not all the allocations)
 /// @test Verify that freeing memory in ascending order(first allocation freed first) updates telemetry allocation
 /// count.

@@ -60,15 +60,15 @@ namespace
  **************************************/
 
 
-TEST_F(InternallyManagedSafeTLSFTests, MAlloc_ZeroSizeReturnsNullptrInSafeMode) { EXPECT_EQ(nullptr, tlsf.malloc(0)); }
+TEST_F(InternallyManagedSafeTLSFTests, Malloc_ZeroSizeReturnsNullptrInSafeMode) { EXPECT_EQ(nullptr, tlsf.malloc(0)); }
 
-TEST_F(InternallyManagedSafeTLSFTests, MAlloc_NearTLSFSizeReturnsNullptrInSafeMode)
+TEST_F(InternallyManagedSafeTLSFTests, Malloc_NearTLSFSizeReturnsNullptrInSafeMode)
 { EXPECT_EQ(nullptr, tlsf.malloc(TLSF_SIZE - 1)); }
 
-TEST_F(InternallyManagedSafeTLSFTests, MAlloc_EqualToTLSFSizeReturnsNullptrInSafeMode)
+TEST_F(InternallyManagedSafeTLSFTests, Malloc_EqualToTLSFSizeReturnsNullptrInSafeMode)
 { EXPECT_EQ(nullptr, tlsf.malloc(TLSF_SIZE)); }
 
-TEST_F(InternallyManagedSafeTLSFTests, MAlloc_GreaterThanTLSFSizeReturnsNullptrInSafeMode)
+TEST_F(InternallyManagedSafeTLSFTests, Malloc_GreaterThanTLSFSizeReturnsNullptrInSafeMode)
 { EXPECT_EQ(nullptr, tlsf.malloc(TLSF_SIZE + 1)); }
 
 TEST_F(InternallyManagedSafeTLSFTests, Malloc_OutofMemoryAllocation_ReturnsNullptrInSafeMode)
@@ -89,10 +89,43 @@ TEST_F(InternallyManagedSafeTLSFTests, Malloc_OutofMemoryDueToFragmentation_Retu
 }
 
 
-TEST_P(SafeTLSFAlignmentNonPowersOfTwo, InternallyManagedTLSF_MAlloc_NonPowerOfTwoAlignmentReturnsNullptrInSafeMode)
+TEST_P(SafeTLSFAlignmentNonPowersOfTwo, InternallyManagedTLSF_Malloc_NonPowerOfTwoAlignmentReturnsNullptrInSafeMode)
 {
     pmm::TLSF<pmm::MemPolicy::Internal, pmm::TelPolicy::Disabled, pmm::SafeModePolicy::Safe> tlsf{ 1_KB };
     EXPECT_EQ(nullptr, tlsf.malloc(24, this->GetParam()));
+}
+
+
+TEST_F(InternallyManagedSafeTLSFTests, Calloc_ZeroSizeReturnsNullptrInSafeMode)
+{ EXPECT_EQ(nullptr, tlsf.calloc(1, 0)); }
+
+TEST_F(InternallyManagedSafeTLSFTests, Calloc_ZeroCountReturnsNullptrInSafeMode)
+{ EXPECT_EQ(nullptr, tlsf.calloc(0, 12)); }
+
+TEST_F(InternallyManagedSafeTLSFTests, Calloc_NearTLSFSizeReturnsNullptrInSafeMode)
+{ EXPECT_EQ(nullptr, tlsf.calloc(1, TLSF_SIZE - 1)); }
+
+TEST_F(InternallyManagedSafeTLSFTests, Calloc_EqualToTLSFSizeReturnsNullptrInSafeMode)
+{ EXPECT_EQ(nullptr, tlsf.calloc(1, TLSF_SIZE)); }
+
+TEST_F(InternallyManagedSafeTLSFTests, Calloc_GreaterThanTLSFSizeReturnsNullptrInSafeMode)
+{ EXPECT_EQ(nullptr, tlsf.calloc(1, TLSF_SIZE + 1)); }
+
+TEST_F(InternallyManagedSafeTLSFTests, Calloc_OutofMemoryAllocation_ReturnsNullptrInSafeMode)
+{
+    static_cast<void>(tlsf.calloc(1, TLSF_SIZE - 128));
+    EXPECT_EQ(nullptr, tlsf.calloc(1, 1_KB));
+}
+
+TEST_F(InternallyManagedSafeTLSFTests, Calloc_OutofMemoryDueToFragmentation_ReturnsNullptrInSafeMode)
+{
+    const auto mem1                  = tlsf.calloc(1, 500_KB);
+    [[maybe_unused]] const auto mem2 = tlsf.calloc(1, 500_KB);
+    const auto mem3                  = tlsf.calloc(1, 500_KB);
+    [[maybe_unused]] const auto mem4 = tlsf.calloc(1, 250_KB);
+    tlsf.mfree(mem1);
+    tlsf.mfree(mem3);
+    EXPECT_EQ(nullptr, tlsf.calloc(1, 1_MB));
 }
 
 
@@ -211,15 +244,15 @@ TEST_F(InternallyManagedSafeTLSFTests, AllocV_OutofMemoryDueToFragmentation_Retu
  *      EXTERNALLY MANAGED TLSF       *
  **************************************/
 
-TEST_F(ExternallyManagedSafeTLSFTests, MAlloc_ZeroSizeReturnsNullptrInSafeMode) { EXPECT_EQ(nullptr, tlsf.malloc(0)); }
+TEST_F(ExternallyManagedSafeTLSFTests, Malloc_ZeroSizeReturnsNullptrInSafeMode) { EXPECT_EQ(nullptr, tlsf.malloc(0)); }
 
-TEST_F(ExternallyManagedSafeTLSFTests, MAlloc_NearTLSFSizeReturnsNullptrInSafeMode)
+TEST_F(ExternallyManagedSafeTLSFTests, Malloc_NearTLSFSizeReturnsNullptrInSafeMode)
 { EXPECT_EQ(nullptr, tlsf.malloc(TLSF_SIZE - 1)); }
 
-TEST_F(ExternallyManagedSafeTLSFTests, MAlloc_EqualToTLSFSizeReturnsNullptrInSafeMode)
+TEST_F(ExternallyManagedSafeTLSFTests, Malloc_EqualToTLSFSizeReturnsNullptrInSafeMode)
 { EXPECT_EQ(nullptr, tlsf.malloc(TLSF_SIZE)); }
 
-TEST_F(ExternallyManagedSafeTLSFTests, MAlloc_GreaterThanTLSFSizeReturnsNullptrInSafeMode)
+TEST_F(ExternallyManagedSafeTLSFTests, Malloc_GreaterThanTLSFSizeReturnsNullptrInSafeMode)
 { EXPECT_EQ(nullptr, tlsf.malloc(TLSF_SIZE + 1)); }
 
 TEST_F(ExternallyManagedSafeTLSFTests, Malloc_OutofMemoryAllocation_ReturnsNullptrInSafeMode)
@@ -240,12 +273,45 @@ TEST_F(ExternallyManagedSafeTLSFTests, Malloc_OutofMemoryDueToFragmentation_Retu
 }
 
 
-TEST_P(SafeTLSFAlignmentNonPowersOfTwo, ExternallyManagedTLSF_MAlloc_NonPowerOfTwoAlignmentReturnsNullptrInSafeMode)
+TEST_P(SafeTLSFAlignmentNonPowersOfTwo, ExternallyManagedTLSF_Malloc_NonPowerOfTwoAlignmentReturnsNullptrInSafeMode)
 {
     const auto buffer = new uint8_t[1_KB];
     pmm::TLSF<pmm::MemPolicy::External, pmm::TelPolicy::Disabled, pmm::SafeModePolicy::Safe> tlsf{ buffer, 1_KB };
     EXPECT_EQ(nullptr, tlsf.malloc(24, this->GetParam()));
     delete[] buffer;
+}
+
+
+TEST_F(ExternallyManagedSafeTLSFTests, Calloc_ZeroSizeReturnsNullptrInSafeMode)
+{ EXPECT_EQ(nullptr, tlsf.calloc(1, 0)); }
+
+TEST_F(ExternallyManagedSafeTLSFTests, Calloc_ZeroCountReturnsNullptrInSafeMode)
+{ EXPECT_EQ(nullptr, tlsf.calloc(0, 12)); }
+
+TEST_F(ExternallyManagedSafeTLSFTests, Calloc_NearTLSFSizeReturnsNullptrInSafeMode)
+{ EXPECT_EQ(nullptr, tlsf.calloc(1, TLSF_SIZE - 1)); }
+
+TEST_F(ExternallyManagedSafeTLSFTests, Calloc_EqualToTLSFSizeReturnsNullptrInSafeMode)
+{ EXPECT_EQ(nullptr, tlsf.calloc(1, TLSF_SIZE)); }
+
+TEST_F(ExternallyManagedSafeTLSFTests, Calloc_GreaterThanTLSFSizeReturnsNullptrInSafeMode)
+{ EXPECT_EQ(nullptr, tlsf.calloc(1, TLSF_SIZE + 1)); }
+
+TEST_F(ExternallyManagedSafeTLSFTests, Calloc_OutofMemoryAllocation_ReturnsNullptrInSafeMode)
+{
+    static_cast<void>(tlsf.calloc(1, TLSF_SIZE - 128));
+    EXPECT_EQ(nullptr, tlsf.calloc(1, 1_KB));
+}
+
+TEST_F(ExternallyManagedSafeTLSFTests, Calloc_OutofMemoryDueToFragmentation_ReturnsNullptrInSafeMode)
+{
+    const auto mem1                  = tlsf.calloc(1, 500_KB);
+    [[maybe_unused]] const auto mem2 = tlsf.calloc(1, 500_KB);
+    const auto mem3                  = tlsf.calloc(1, 500_KB);
+    [[maybe_unused]] const auto mem4 = tlsf.calloc(1, 250_KB);
+    tlsf.mfree(mem1);
+    tlsf.mfree(mem3);
+    EXPECT_EQ(nullptr, tlsf.calloc(1, 1_MB));
 }
 
 
@@ -366,5 +432,3 @@ TEST_F(ExternallyManagedSafeTLSFTests, AllocV_OutofMemoryDueToFragmentation_Retu
 }
 
 #endif
-
-

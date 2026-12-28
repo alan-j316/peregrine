@@ -191,7 +191,7 @@ namespace pmm
         const size_t count, const size_t size) noexcept
         requires(Type == StackPolicy::Loose)
     {
-        PMM_ASSERT_MSG(size * count <= freeSize(), "[Arena]: Exceeded allocation capacity.");
+        PMM_ASSERT_MSG(size * count <= freeSize(), "[Stack]: Exceeded allocation capacity.");
         const auto pRaw = malloc(size * count);
         if constexpr (SafeMode == SafeModePolicy::Safe)
         {
@@ -211,7 +211,7 @@ namespace pmm
         const size_t count, const size_t size) noexcept
         requires(Type == StackPolicy::Strict)
     {
-        PMM_ASSERT_MSG(size * count <= freeSize(), "[Arena]: Exceeded allocation capacity.");
+        PMM_ASSERT_MSG(size * count <= freeSize(), "[Stack]: Exceeded allocation capacity.");
         const auto pRaw = malloc(size * count);
         if constexpr (SafeMode == SafeModePolicy::Safe)
         {

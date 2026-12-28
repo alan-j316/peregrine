@@ -20,7 +20,6 @@
 
 
 
-
 namespace
 {
     /**************************************
@@ -255,6 +254,43 @@ TEST_F(ExternallyManagedTLSFTests, Malloc_HeaderIsPreservedInAddressBeforeGivenA
     EXPECT_EQ(expectedSize, header->getSize());
     EXPECT_EQ(expectedPadding, header->padding);
 }
+
+
+TEST_F(ExternallyManagedTLSFTests, Calloc_ReturnsValidMemoryAddress)
+{
+    static constexpr auto numAllocations = 10;
+    const auto allocation                = tlsf.calloc(numAllocations, sizeof(int));
+    EXPECT_NE(nullptr, allocation);
+}
+
+
+TEST_F(ExternallyManagedTLSFTests, Calloc_ReturnsWriteableMemory)
+{
+    static constexpr auto numAllocations = 10;
+    auto arr                             = static_cast<int*>(tlsf.calloc(numAllocations, sizeof(int)));
+    for (int i = 0; i < numAllocations; ++i)
+    {
+        arr[i] = i + 316;
+    }
+    static_cast<void>(tlsf.malloc(40));
+
+    for (int i = 0; i < numAllocations; ++i)
+    {
+        EXPECT_EQ(i + 316, arr[i]);
+    }
+}
+
+
+TEST_F(ExternallyManagedTLSFTests, Calloc_ReturnsZeroedOutMemory)
+{
+    static constexpr auto numAllocations = 10;
+    auto arr                             = static_cast<int*>(tlsf.calloc(numAllocations, sizeof(int)));
+    for (int i = 0; i < numAllocations; ++i)
+    {
+        EXPECT_EQ(0, arr[i]);
+    }
+}
+
 
 /// @test Verify that free marks the internal buffer as free.
 /// @note While we can't directly test this, we can allocate a near full size
@@ -1507,5 +1543,3 @@ namespace pmm
     }
 
 } // namespace pmm
-
-
