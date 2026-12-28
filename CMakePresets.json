@@ -21,7 +21,6 @@
         "CMAKE_EXPORT_COMPILE_COMMANDS": "ON",
         "PMM_TESTS": "ON",
         "PMM_BENCHMARK": "ON",
-        "PMM_DEMO": "ON",
         "PMM_DOCS": "ON",
         "PMM_STRICT_MODE": "ON"
       }
