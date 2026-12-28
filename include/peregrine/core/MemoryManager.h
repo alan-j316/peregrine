@@ -212,15 +212,22 @@ namespace pmm
         template <typename Allocator>
         constexpr void free(Allocator& allocator) noexcept;
 
-        // /**
-        //  * @brief Resize an allocator created from this memory manager.
-        //  * @details Resize the allocator's capacity.
-        //  *
-        //  * @tparam Allocator The type of allocator to resize.
-        //  * @param[in,out] allocator The allocator to resize. Must be an allocator allocated from the memory manager.
-        //  */
-        // template <typename Allocator>
-        // constexpr bool resize(Allocator& allocator) noexcept;
+        /**
+         * @brief Resize an allocator created from this memory manager.
+         * @details Resize the allocator's capacity. The passed in allocator will be resized to the new size.
+         * @note In case of resize failures, the allocator will not be modified.
+         * @warning Resizing an allocator will invalidate all the allocations made from it.
+         *
+         * @tparam Allocator The type of allocator to resize.
+         *
+         * @param[in,out] allocator The allocator to resize. Must be an allocator allocated from the memory manager.
+         * @param[in]     newSize   The new size of the allocator.
+         *
+         * @return True if the resize was successful.
+         * @return False otherwise.
+         */
+        template <typename Allocator>
+        constexpr bool resize(Allocator& allocator, size_t newSize) noexcept;
 
 
         /**
@@ -230,7 +237,7 @@ namespace pmm
         [[nodiscard]] constexpr const TLSFTelemetryType<TelemetryPolicy>& getTelemetry() const noexcept
         { return _internalAllocator.getTelemetry(); }
 
-        // TODO: Add resize
+        // TODO: Add resize tests
     private:
         uint8_t* _buffer{};
         size_t _totalSize;

@@ -281,5 +281,51 @@ namespace pmm
             static_assert(false && "[Memory Manager/Free]: Unsupported allocator!");
         }
     }
+    template <TelPolicy TelemetryPolicy, MemPolicy MemoryPolicy>
+    template <typename Allocator>
+    PMM_INLINE constexpr bool MemoryManager<TelemetryPolicy, MemoryPolicy>::resize(Allocator& allocator,
+                                                                                   size_t newSize) noexcept
+    {
+        // Return if the allocator is not any of peregrine allocators.
+        if constexpr (!(std::is_same_v<Allocator, LocalArena<MemPolicy::External, TelemetryPolicy>> ||
+                        std::is_same_v<Allocator, SafeLocalArena<MemPolicy::External, TelemetryPolicy>> ||
+                        std::is_same_v<Allocator, MTArena<MemPolicy::External, TelemetryPolicy>> ||
+                        std::is_same_v<Allocator, SafeMTArena<MemPolicy::External, TelemetryPolicy>> ||
+                        std::is_same_v<Allocator, LocalStack<MemPolicy::External, TelemetryPolicy>> ||
+                        std::is_same_v<Allocator, SafeLocalStack<MemPolicy::External, TelemetryPolicy>> ||
+                        std::is_same_v<Allocator, MTStack<MemPolicy::External, TelemetryPolicy>> ||
+                        std::is_same_v<Allocator, SafeMTStack<MemPolicy::External, TelemetryPolicy>> ||
+                        std::is_same_v<Allocator, LocalPool<MemPolicy::External, TelemetryPolicy>> ||
+                        std::is_same_v<Allocator, SafeLocalPool<MemPolicy::External, TelemetryPolicy>> ||
+                        std::is_same_v<Allocator, MTPool<MemPolicy::External, TelemetryPolicy>> ||
+                        std::is_same_v<Allocator, SafeMTPool<MemPolicy::External, TelemetryPolicy>> ||
+                        std::is_same_v<Allocator, LocalTLSF<MemPolicy::External, TelemetryPolicy>> ||
+                        std::is_same_v<Allocator, SafeLocalTLSF<MemPolicy::External, TelemetryPolicy>> ||
+                        std::is_same_v<Allocator, MTTLSF<MemPolicy::External, TelemetryPolicy>> ||
+                        std::is_same_v<Allocator, SafeMTTLSF<MemPolicy::External, TelemetryPolicy>>) )
+        {
+            return false;
+        }
+        const auto address = reinterpret_cast<uintptr_t>(allocator._buffer);
+
+        // Ensure the allocator in allocated from manager's buffer. TODO: Add check to free
+        if (address < reinterpret_cast<uintptr_t>(_buffer) ||
+            address + allocator._size > reinterpret_cast<uintptr_t>(_buffer) + _totalSize)
+        {
+            return false;
+        }
+
+        const auto resizedBuffer = _internalAllocator.resize(allocator._buffer, newSize);
+        if (resizedBuffer == nullptr)
+        {
+            return false;
+        }
+        // NOTE: The internal  data will be copied over to the new buffer, but the address of allocation made from
+        //       the buffer may not match the original allocation address.
+        allocator._buffer = resizedBuffer;
+        allocator._size   = newSize;
+
+        return true;
+    }
 
 } // namespace pmm
