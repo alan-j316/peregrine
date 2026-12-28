@@ -637,7 +637,7 @@ TEST_F(InternallyManagedTLSF_MTTests, ResizeToSmallerSize_CanRunConcurrently)
 
             for (size_t j = startIdx; j < endIdx; ++j)
             {
-                allocations[j] = tlsf.resize(allocations[j], allocSize, resizeSize);
+                allocations[j] = tlsf.resize(allocations[j], resizeSize);
             }
         });
     }
@@ -682,7 +682,7 @@ TEST_F(InternallyManagedTLSF_MTTests, ResizeToSameSize_CanRunConcurrently)
 
             for (size_t j = startIdx; j < endIdx; ++j)
             {
-                allocations[j] = tlsf.resize(allocations[j], allocSize, allocSize);
+                allocations[j] = tlsf.resize(allocations[j], allocSize);
             }
         });
     }
@@ -728,7 +728,7 @@ TEST_F(InternallyManagedTLSF_MTTests, ResizeToLargerSize_CanRunConcurrently)
 
             for (size_t j = startIdx; j < endIdx; ++j)
             {
-                allocations[j] = tlsf.resize(allocations[j], allocSize, resizeSize);
+                allocations[j] = tlsf.resize(allocations[j], resizeSize);
             }
         });
     }
@@ -1353,7 +1353,7 @@ TEST_F(ExternallyManagedTLSF_MTTests, ResizeToSmallerSize_CanRunConcurrently)
 
             for (size_t j = startIdx; j < endIdx; ++j)
             {
-                allocations[j] = tlsf.resize(allocations[j], allocSize, resizeSize);
+                allocations[j] = tlsf.resize(allocations[j], resizeSize);
             }
         });
     }
@@ -1398,7 +1398,7 @@ TEST_F(ExternallyManagedTLSF_MTTests, ResizeToSameSize_CanRunConcurrently)
 
             for (size_t j = startIdx; j < endIdx; ++j)
             {
-                allocations[j] = tlsf.resize(allocations[j], allocSize, allocSize);
+                allocations[j] = tlsf.resize(allocations[j], allocSize);
             }
         });
     }
@@ -1444,7 +1444,7 @@ TEST_F(ExternallyManagedTLSF_MTTests, ResizeToLargerSize_CanRunConcurrently)
 
             for (size_t j = startIdx; j < endIdx; ++j)
             {
-                allocations[j] = tlsf.resize(allocations[j], allocSize, resizeSize);
+                allocations[j] = tlsf.resize(allocations[j], resizeSize);
             }
         });
     }

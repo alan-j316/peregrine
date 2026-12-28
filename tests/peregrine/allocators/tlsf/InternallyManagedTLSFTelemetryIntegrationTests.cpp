@@ -1290,7 +1290,7 @@ TEST_F(InternallyManagedTLSFTelemetryIntegrationTests,
     const auto initialActiveAllocations   = tel.getActiveAllocations();
     const auto initialLifetimeAllocations = tel.getLifetimeAllocations();
 
-    static_cast<void>(tlsf.resize(mem, size, size - (tlsf.SPLIT_SIZE_THRESHOLD - 1)));
+    static_cast<void>(tlsf.resize(mem, size - (tlsf.SPLIT_SIZE_THRESHOLD - 1)));
 
     EXPECT_EQ(initialActiveAllocations, tel.getActiveAllocations());
     EXPECT_EQ(initialLifetimeAllocations, tel.getLifetimeAllocations());
@@ -1308,7 +1308,7 @@ TEST_F(InternallyManagedTLSFTelemetryIntegrationTests,
     const auto initialMetadataUsage = tel.getCurrentMetadataUsage();
     const auto initialPayloadUsage  = tel.getCurrentPayloadUsage();
 
-    static_cast<void>(tlsf.resize(mem, size, size - (tlsf.SPLIT_SIZE_THRESHOLD - 1)));
+    static_cast<void>(tlsf.resize(mem, size - (tlsf.SPLIT_SIZE_THRESHOLD - 1)));
 
     EXPECT_EQ(initialBufferUsage, tel.getCurrentBufferUsage());
     EXPECT_EQ(initialMetadataUsage, tel.getCurrentMetadataUsage());
@@ -1327,7 +1327,7 @@ TEST_F(InternallyManagedTLSFTelemetryIntegrationTests,
     const auto initialMinMetadataUsage = tel.getMinMetadataUsage();
     const auto initialMinPayloadUsage  = tel.getMinPayloadUsage();
 
-    static_cast<void>(tlsf.resize(mem, size, size - (tlsf.SPLIT_SIZE_THRESHOLD - 1)));
+    static_cast<void>(tlsf.resize(mem, size - (tlsf.SPLIT_SIZE_THRESHOLD - 1)));
 
     EXPECT_EQ(initialMinBufferUsage, tel.getMinBufferUsage());
     EXPECT_EQ(initialMinMetadataUsage, tel.getMinMetadataUsage());
@@ -1346,7 +1346,7 @@ TEST_F(InternallyManagedTLSFTelemetryIntegrationTests,
     const auto initialPeakMetadataUsage = tel.getPeakMetadataUsage();
     const auto initialPeakPayloadUsage  = tel.getPeakPayloadUsage();
 
-    static_cast<void>(tlsf.resize(mem, size, size - (tlsf.SPLIT_SIZE_THRESHOLD - 1)));
+    static_cast<void>(tlsf.resize(mem, size - (tlsf.SPLIT_SIZE_THRESHOLD - 1)));
 
     EXPECT_EQ(initialPeakBufferUsage, tel.getPeakBufferUsage());
     EXPECT_EQ(initialPeakMetadataUsage, tel.getPeakMetadataUsage());
@@ -1365,7 +1365,7 @@ TEST_F(InternallyManagedTLSFTelemetryIntegrationTests,
     const auto header = *reinterpret_cast<Header*>(mem - offset);
     const auto& tel   = tlsf.getTelemetry();
 
-    static_cast<void>(tlsf.resize(mem, size, size - (tlsf.SPLIT_SIZE_THRESHOLD - 1)));
+    static_cast<void>(tlsf.resize(mem, size - (tlsf.SPLIT_SIZE_THRESHOLD - 1)));
 
     EXPECT_EQ(tlsfSize - header.getSize(), tel.getLargestFreeBlockSize());
     EXPECT_EQ(1, tel.getFreeBlockCount());
@@ -1381,7 +1381,7 @@ TEST_F(InternallyManagedTLSFTelemetryIntegrationTests,
     const auto initialActiveAllocations   = tel.getActiveAllocations();
     const auto initialLifetimeAllocations = tel.getLifetimeAllocations();
 
-    static_cast<void>(tlsf.resize(mem, size, size - tlsf.SPLIT_SIZE_THRESHOLD));
+    static_cast<void>(tlsf.resize(mem, size - tlsf.SPLIT_SIZE_THRESHOLD));
 
     EXPECT_EQ(initialActiveAllocations, tel.getActiveAllocations());
     EXPECT_EQ(initialLifetimeAllocations, tel.getLifetimeAllocations());
@@ -1399,7 +1399,7 @@ TEST_F(InternallyManagedTLSFTelemetryIntegrationTests,
     const auto initialMetadataUsage = tel.getCurrentMetadataUsage();
     const auto initialPayloadUsage  = tel.getCurrentPayloadUsage();
 
-    static_cast<void>(tlsf.resize(mem, size, size - tlsf.SPLIT_SIZE_THRESHOLD));
+    static_cast<void>(tlsf.resize(mem, size - tlsf.SPLIT_SIZE_THRESHOLD));
     // The metadata usage should stay the same since we are only cleaving the left over buffer
     EXPECT_EQ(initialBufferUsage - tlsf.SPLIT_SIZE_THRESHOLD, tel.getCurrentBufferUsage());
     EXPECT_EQ(initialMetadataUsage, tel.getCurrentMetadataUsage());
@@ -1418,7 +1418,7 @@ TEST_F(InternallyManagedTLSFTelemetryIntegrationTests,
     const auto initialMinMetadataUsage = tel.getMinMetadataUsage();
     const auto initialMinPayloadUsage  = tel.getMinPayloadUsage();
 
-    static_cast<void>(tlsf.resize(mem, size, size - tlsf.SPLIT_SIZE_THRESHOLD));
+    static_cast<void>(tlsf.resize(mem, size - tlsf.SPLIT_SIZE_THRESHOLD));
 
     // Min usage will be updated but only for buffer and payload usage
     EXPECT_EQ(initialMinBufferUsage - tlsf.SPLIT_SIZE_THRESHOLD, tel.getMinBufferUsage());
@@ -1438,7 +1438,7 @@ TEST_F(InternallyManagedTLSFTelemetryIntegrationTests,
     const auto initialPeakMetadataUsage = tel.getPeakMetadataUsage();
     const auto initialPeakPayloadUsage  = tel.getPeakPayloadUsage();
 
-    static_cast<void>(tlsf.resize(mem, size, size - tlsf.SPLIT_SIZE_THRESHOLD));
+    static_cast<void>(tlsf.resize(mem, size - tlsf.SPLIT_SIZE_THRESHOLD));
 
     EXPECT_EQ(initialPeakBufferUsage, tel.getPeakBufferUsage());
     EXPECT_EQ(initialPeakMetadataUsage, tel.getPeakMetadataUsage());
@@ -1457,7 +1457,7 @@ TEST_F(InternallyManagedTLSFTelemetryIntegrationTests,
     const auto header = *reinterpret_cast<Header*>(mem - offset);
     const auto& tel   = tlsf.getTelemetry();
 
-    static_cast<void>(tlsf.resize(mem, size, size - (tlsf.SPLIT_SIZE_THRESHOLD + 1)));
+    static_cast<void>(tlsf.resize(mem, size - (tlsf.SPLIT_SIZE_THRESHOLD + 1)));
 
     // Largest block will be unchanged in our case since the currently freed size is trivial compared to the
     // one we have in store, which almost near the full 2_MB
@@ -1476,7 +1476,7 @@ TEST_F(InternallyManagedTLSFTelemetryIntegrationTests,
     const auto initialActiveAllocations   = tel.getActiveAllocations();
     const auto initialLifetimeAllocations = tel.getLifetimeAllocations();
 
-    static_cast<void>(tlsf.resize(mem, size, size - (tlsf.SPLIT_SIZE_THRESHOLD + 1)));
+    static_cast<void>(tlsf.resize(mem, size - (tlsf.SPLIT_SIZE_THRESHOLD + 1)));
 
     EXPECT_EQ(initialActiveAllocations, tel.getActiveAllocations());
     EXPECT_EQ(initialLifetimeAllocations, tel.getLifetimeAllocations());
@@ -1494,7 +1494,7 @@ TEST_F(InternallyManagedTLSFTelemetryIntegrationTests,
     const auto initialMetadataUsage = tel.getCurrentMetadataUsage();
     const auto initialPayloadUsage  = tel.getCurrentPayloadUsage();
 
-    static_cast<void>(tlsf.resize(mem, size, size - (tlsf.SPLIT_SIZE_THRESHOLD + 1)));
+    static_cast<void>(tlsf.resize(mem, size - (tlsf.SPLIT_SIZE_THRESHOLD + 1)));
     // The metadata usage should stay the same since we are only cleaving the left over buffer
     EXPECT_EQ(initialBufferUsage - (tlsf.SPLIT_SIZE_THRESHOLD + 1), tel.getCurrentBufferUsage());
     EXPECT_EQ(initialMetadataUsage, tel.getCurrentMetadataUsage());
@@ -1513,7 +1513,7 @@ TEST_F(InternallyManagedTLSFTelemetryIntegrationTests,
     const auto initialMinMetadataUsage = tel.getMinMetadataUsage();
     const auto initialMinPayloadUsage  = tel.getMinPayloadUsage();
 
-    static_cast<void>(tlsf.resize(mem, size, size - (tlsf.SPLIT_SIZE_THRESHOLD + 1)));
+    static_cast<void>(tlsf.resize(mem, size - (tlsf.SPLIT_SIZE_THRESHOLD + 1)));
 
     // Min usage will be updated but only for buffer and payload usage
     EXPECT_EQ(initialMinBufferUsage - (tlsf.SPLIT_SIZE_THRESHOLD + 1), tel.getMinBufferUsage());
@@ -1533,7 +1533,7 @@ TEST_F(InternallyManagedTLSFTelemetryIntegrationTests,
     const auto initialPeakMetadataUsage = tel.getPeakMetadataUsage();
     const auto initialPeakPayloadUsage  = tel.getPeakPayloadUsage();
 
-    static_cast<void>(tlsf.resize(mem, size, size - (tlsf.SPLIT_SIZE_THRESHOLD + 1)));
+    static_cast<void>(tlsf.resize(mem, size - (tlsf.SPLIT_SIZE_THRESHOLD + 1)));
 
     EXPECT_EQ(initialPeakBufferUsage, tel.getPeakBufferUsage());
     EXPECT_EQ(initialPeakMetadataUsage, tel.getPeakMetadataUsage());
@@ -1552,7 +1552,7 @@ TEST_F(InternallyManagedTLSFTelemetryIntegrationTests,
     const auto header = *reinterpret_cast<Header*>(mem - offset);
     const auto& tel   = tlsf.getTelemetry();
 
-    static_cast<void>(tlsf.resize(mem, size, size - (tlsf.SPLIT_SIZE_THRESHOLD + 1)));
+    static_cast<void>(tlsf.resize(mem, size - (tlsf.SPLIT_SIZE_THRESHOLD + 1)));
 
     // Largest block will be unchanged in our case since the currently freed size is trivial compared to the
     // one we have in store, which almost near the full 2_MB
@@ -1569,7 +1569,7 @@ TEST_F(InternallyManagedTLSFTelemetryIntegrationTests,
     const auto& tel                       = tlsf.getTelemetry();
     const auto initialLifetimeAllocations = tel.getLifetimeAllocations();
 
-    static_cast<void>(tlsf.resize(mem, size, 768));
+    static_cast<void>(tlsf.resize(mem, 768));
     EXPECT_EQ(initialLifetimeAllocations, tel.getLifetimeAllocations());
 }
 
@@ -1582,7 +1582,7 @@ TEST_F(InternallyManagedTLSFTelemetryIntegrationTests,
     const auto& tel                     = tlsf.getTelemetry();
     const auto initialActiveAllocations = tel.getActiveAllocations();
 
-    static_cast<void>(tlsf.resize(mem, size, 768));
+    static_cast<void>(tlsf.resize(mem, 768));
     // NOTE: There will only be one active allocation but 2 lifetime allocations
     //       since for larger allocations we are freeing and then allocating a new block
     EXPECT_EQ(initialActiveAllocations, tel.getActiveAllocations());
@@ -1596,7 +1596,7 @@ TEST_F(InternallyManagedTLSFTelemetryIntegrationTests, ResizeToLargerSize_Latest
     auto mem               = static_cast<uint8_t*>(tlsf.malloc(size));
     const auto& tel        = tlsf.getTelemetry();
 
-    mem               = static_cast<uint8_t*>(tlsf.resize(mem, size, newSize));
+    mem               = static_cast<uint8_t*>(tlsf.resize(mem, newSize));
     const auto offset = reinterpret_cast<Offset_t*>(mem - sizeof(Offset_t));
 
     EXPECT_EQ(newSize + *offset, tel.getCurrentBufferUsage());
@@ -1617,7 +1617,7 @@ TEST_F(InternallyManagedTLSFTelemetryIntegrationTests,
     const auto initialMinMetadataUsage = tel.getMinMetadataUsage();
     const auto initialMinPayloadUsage  = tel.getMinPayloadUsage();
 
-    mem               = static_cast<uint8_t*>(tlsf.resize(mem, size, newSize));
+    mem               = static_cast<uint8_t*>(tlsf.resize(mem, newSize));
     const auto offset = reinterpret_cast<Offset_t*>(mem - sizeof(Offset_t));
 
     const auto minMetadataUsage = std::min<size_t>(static_cast<size_t>(*offset), initialMinMetadataUsage);
@@ -1637,7 +1637,7 @@ TEST_F(InternallyManagedTLSFTelemetryIntegrationTests, ResizeToLargerSize_Latest
 
     const auto initialPeakMetadataUsage = tel.getPeakMetadataUsage();
 
-    mem               = static_cast<uint8_t*>(tlsf.resize(mem, size, newSize));
+    mem               = static_cast<uint8_t*>(tlsf.resize(mem, newSize));
     const auto offset = reinterpret_cast<Offset_t*>(mem - sizeof(Offset_t));
 
     const auto peakMetadataUsage = std::max<size_t>(static_cast<size_t>(*offset), initialPeakMetadataUsage);
@@ -1655,7 +1655,7 @@ TEST_F(InternallyManagedTLSFTelemetryIntegrationTests, ResizeToLargerSize_Latest
     auto mem               = static_cast<uint8_t*>(tlsf.malloc(size));
     const auto& tel        = tlsf.getTelemetry();
 
-    mem               = static_cast<uint8_t*>(tlsf.resize(mem, size, newSize));
+    mem               = static_cast<uint8_t*>(tlsf.resize(mem, newSize));
     const auto offset = *reinterpret_cast<Offset_t*>(mem - sizeof(Offset_t));
 
     // Largest Block will be the one we freed with coalesce so left over size + old size
@@ -1671,7 +1671,7 @@ TEST_F(InternallyManagedTLSFTelemetryIntegrationTests, ResizeToLargerSize_Latest
     auto mem                         = static_cast<uint8_t*>(tlsf.malloc(size));
     const auto& tel                  = tlsf.getTelemetry();
     const auto initialFreeBlockCount = tel.getFreeBlockCount();
-    mem                              = static_cast<uint8_t*>(tlsf.resize(mem, size, newSize));
+    mem                              = static_cast<uint8_t*>(tlsf.resize(mem, newSize));
 
     EXPECT_EQ(initialFreeBlockCount, tel.getFreeBlockCount());
 }
@@ -1689,7 +1689,7 @@ TEST_F(InternallyManagedTLSFTelemetryIntegrationTests,
     const auto& tel                       = tlsf.getTelemetry();
     const auto initialLifetimeAllocations = tel.getLifetimeAllocations();
 
-    static_cast<void>(tlsf.resize(mem, size, 768));
+    static_cast<void>(tlsf.resize(mem, 768));
     // NOTE: There will only be one active allocation but 2 lifetime allocations
     //       since for larger allocations we are freeing and then allocating a new block
     EXPECT_EQ(initialLifetimeAllocations + 1, tel.getLifetimeAllocations());
@@ -1708,7 +1708,7 @@ TEST_F(InternallyManagedTLSFTelemetryIntegrationTests,
     const auto& tel                     = tlsf.getTelemetry();
     const auto initialActiveAllocations = tel.getActiveAllocations();
 
-    static_cast<void>(tlsf.resize(mem, size, 768));
+    static_cast<void>(tlsf.resize(mem, 768));
     // NOTE: There will only be one active allocation but 2 lifetime allocations
     //       since for larger allocations we are freeing and then allocating a new block
     EXPECT_EQ(initialActiveAllocations, tel.getActiveAllocations());
@@ -1727,7 +1727,7 @@ TEST_F(InternallyManagedTLSFTelemetryIntegrationTests,
     const auto mem2 = static_cast<uint8_t*>(tlsf.malloc(size));
     const auto& tel = tlsf.getTelemetry();
 
-    mem1               = static_cast<uint8_t*>(tlsf.resize(mem1, size, newSize));
+    mem1               = static_cast<uint8_t*>(tlsf.resize(mem1, newSize));
     const auto offset1 = reinterpret_cast<Offset_t*>(mem1 - sizeof(Offset_t));
     const auto offset2 = reinterpret_cast<Offset_t*>(mem2 - sizeof(Offset_t));
 
@@ -1758,7 +1758,7 @@ TEST_F(InternallyManagedTLSFTelemetryIntegrationTests,
     const auto initialMinMetadataUsage = tel.getMinMetadataUsage();
     const auto initialMinPayloadUsage  = tel.getMinPayloadUsage();
 
-    mem               = static_cast<uint8_t*>(tlsf.resize(mem, size, newSize));
+    mem               = static_cast<uint8_t*>(tlsf.resize(mem, newSize));
     const auto offset = reinterpret_cast<Offset_t*>(mem - sizeof(Offset_t));
 
     const auto minMetadataUsage = std::min<size_t>(static_cast<size_t>(*offset), initialMinMetadataUsage);
@@ -1788,7 +1788,7 @@ TEST_F(InternallyManagedTLSFTelemetryIntegrationTests,
 
     const auto initialPeakMetadataUsage = tel.getPeakMetadataUsage();
 
-    mem               = static_cast<uint8_t*>(tlsf.resize(mem, size, newSize));
+    mem               = static_cast<uint8_t*>(tlsf.resize(mem, newSize));
     const auto offset = reinterpret_cast<Offset_t*>(mem - sizeof(Offset_t));
 
     const auto peakMetadataUsage = std::max<size_t>(static_cast<size_t>(*offset), initialPeakMetadataUsage);
@@ -1811,7 +1811,7 @@ TEST_F(InternallyManagedTLSFTelemetryIntegrationTests,
     static_cast<void>(tlsf.malloc(512));
     const auto& tel = tlsf.getTelemetry();
 
-    mem               = static_cast<uint8_t*>(tlsf.resize(mem, size, newSize));
+    mem               = static_cast<uint8_t*>(tlsf.resize(mem, newSize));
     const auto offset = *reinterpret_cast<Offset_t*>(mem - sizeof(Offset_t));
 
     // We are resizing an allocation that is not the latest allocation,

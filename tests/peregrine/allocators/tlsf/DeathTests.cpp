@@ -103,7 +103,7 @@ TEST_F(InternallyManagedTLSFTests, Calloc_OutofMemoryDueToFragmentation_Triggers
 TEST_F(InternallyManagedTLSFTests, Resize_ToZeroSizeTriggersAssertionInDebugMode)
 {
     const auto mem = tlsf.malloc(128);
-    EXPECT_DEBUG_DEATH(static_cast<void>(tlsf.resize(mem, 128, 0)), "");
+    EXPECT_DEBUG_DEATH(static_cast<void>(tlsf.resize(mem, 0)), "");
 }
 
 
@@ -111,25 +111,18 @@ TEST_F(TLSFAlignmentNonPowersOfTwo, InternallyManagedTLSF_Resize_NonPowerOfTwoAl
 {
     pmm::TLSF<pmm::MemPolicy::Internal> tlsf{ 1_KB };
     const auto mem = tlsf.malloc(128);
-    EXPECT_DEBUG_DEATH(static_cast<void>(tlsf.resize(mem, 128, 256, this->GetParam())), "");
+    EXPECT_DEBUG_DEATH(static_cast<void>(tlsf.resize(mem, 256, this->GetParam())), "");
 }
 
 
 TEST_F(InternallyManagedTLSFTests, Resize_NullptrTriggersAssertionInDebugMode)
-{ EXPECT_DEBUG_DEATH(static_cast<void>(tlsf.resize(nullptr, 64, 128)), ""); }
-
-
-TEST_F(InternallyManagedTLSFTests, Resize_FromZeroSizeTriggersAssertionInDebugMode)
-{
-    const auto mem = tlsf.malloc(128);
-    EXPECT_DEBUG_DEATH(static_cast<void>(tlsf.resize(mem, 0, 128)), "");
-}
+{ EXPECT_DEBUG_DEATH(static_cast<void>(tlsf.resize(nullptr, 128)), ""); }
 
 
 TEST_F(InternallyManagedTLSFTests, Resize_GreaterThanTLSFSizeTriggersAssertionInDebugMode)
 {
     const auto mem1 = tlsf.malloc(1500_KB);
-    EXPECT_DEBUG_DEATH(static_cast<void>(tlsf.resize(mem1, 1500_KB, 2048_KB)), "");
+    EXPECT_DEBUG_DEATH(static_cast<void>(tlsf.resize(mem1, 2048_KB)), "");
 }
 
 
@@ -137,8 +130,9 @@ TEST_F(InternallyManagedTLSFTests, Resize_OutofMemoryAllocation_TriggersAssertio
 {
     const auto mem1 = tlsf.malloc(400_KB);
     static_cast<void>(tlsf.malloc(1400_KB));
-    EXPECT_DEBUG_DEATH(static_cast<void>(tlsf.resize(mem1, 400_KB, 800_KB)), "");
+    EXPECT_DEBUG_DEATH(static_cast<void>(tlsf.resize(mem1, 800_KB)), "");
 }
+
 
 TEST_F(InternallyManagedTLSFTests, Resize_OutofMemoryDueToFragmentation_TriggersAssertionInDebugMode)
 {
@@ -151,7 +145,7 @@ TEST_F(InternallyManagedTLSFTests, Resize_OutofMemoryDueToFragmentation_Triggers
     tlsf.mfree(mem2);
     tlsf.mfree(mem4);
     tlsf.mfree(mem6);
-    EXPECT_DEBUG_DEATH(static_cast<void>(tlsf.resize(mem1, 300_KB, 650_KB)), "");
+    EXPECT_DEBUG_DEATH(static_cast<void>(tlsf.resize(mem1, 650_KB)), "");
 }
 
 
@@ -250,7 +244,7 @@ TEST_F(ExternallyManagedTLSFTests, Calloc_OutofMemoryDueToFragmentation_Triggers
 TEST_F(ExternallyManagedTLSFTests, Resize_ToZeroSizeTriggersAssertionInDebugMode)
 {
     const auto mem = tlsf.malloc(128);
-    EXPECT_DEBUG_DEATH(static_cast<void>(tlsf.resize(mem, 128, 0)), "");
+    EXPECT_DEBUG_DEATH(static_cast<void>(tlsf.resize(mem, 0)), "");
 }
 
 
@@ -259,26 +253,19 @@ TEST_P(TLSFAlignmentNonPowersOfTwo, ExternallyManagedTLSF_Resize_NonPowerOfTwoAl
     const auto buffer = new uint8_t[1_KB];
     pmm::TLSF<pmm::MemPolicy::External> tlsf{ buffer, 1_KB };
     const auto mem = tlsf.malloc(128);
-    EXPECT_DEBUG_DEATH(static_cast<void>(tlsf.resize(mem, 128, 256, this->GetParam())), "");
+    EXPECT_DEBUG_DEATH(static_cast<void>(tlsf.resize(mem, 256, this->GetParam())), "");
     delete[] buffer;
 }
 
 
 TEST_F(ExternallyManagedTLSFTests, Resize_NullptrTriggersAssertionInDebugMode)
-{ EXPECT_DEBUG_DEATH(static_cast<void>(tlsf.resize(nullptr, 64, 128)), ""); }
-
-
-TEST_F(ExternallyManagedTLSFTests, Resize_FromZeroSizeTriggersAssertionInDebugMode)
-{
-    const auto mem = tlsf.malloc(128);
-    EXPECT_DEBUG_DEATH(static_cast<void>(tlsf.resize(mem, 0, 128)), "");
-}
+{ EXPECT_DEBUG_DEATH(static_cast<void>(tlsf.resize(nullptr, 128)), ""); }
 
 
 TEST_F(ExternallyManagedTLSFTests, Resize_GreaterThanTLSFSizeTriggersAssertionInDebugMode)
 {
     const auto mem1 = tlsf.malloc(1500_KB);
-    EXPECT_DEBUG_DEATH(static_cast<void>(tlsf.resize(mem1, 1500_KB, 2048_KB)), "");
+    EXPECT_DEBUG_DEATH(static_cast<void>(tlsf.resize(mem1, 2048_KB)), "");
 }
 
 
@@ -286,7 +273,7 @@ TEST_F(ExternallyManagedTLSFTests, Resize_OutofMemoryAllocation_TriggersAssertio
 {
     const auto mem1 = tlsf.malloc(400_KB);
     static_cast<void>(tlsf.malloc(1400_KB));
-    EXPECT_DEBUG_DEATH(static_cast<void>(tlsf.resize(mem1, 400_KB, 800_KB)), "");
+    EXPECT_DEBUG_DEATH(static_cast<void>(tlsf.resize(mem1, 800_KB)), "");
 }
 
 TEST_F(ExternallyManagedTLSFTests, Resize_OutofMemoryDueToFragmentation_TriggersAssertionInDebugMode)
@@ -300,7 +287,7 @@ TEST_F(ExternallyManagedTLSFTests, Resize_OutofMemoryDueToFragmentation_Triggers
     tlsf.mfree(mem2);
     tlsf.mfree(mem4);
     tlsf.mfree(mem6);
-    EXPECT_DEBUG_DEATH(static_cast<void>(tlsf.resize(mem1, 300_KB, 650_KB)), "");
+    EXPECT_DEBUG_DEATH(static_cast<void>(tlsf.resize(mem1, 650_KB)), "");
 }
 
 

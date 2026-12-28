@@ -132,7 +132,7 @@ TEST_F(InternallyManagedSafeTLSFTests, Calloc_OutofMemoryDueToFragmentation_Retu
 TEST_F(InternallyManagedSafeTLSFTests, Resize_ToZeroSizeReturnsNullptrInSafeMode)
 {
     const auto mem = tlsf.malloc(128);
-    EXPECT_EQ(nullptr, tlsf.resize(mem, 128, 0));
+    EXPECT_EQ(nullptr, tlsf.resize(mem, 0));
 }
 
 
@@ -140,25 +140,18 @@ TEST_P(SafeTLSFAlignmentNonPowersOfTwo, InternallyManagedTLSF_Resize_NonPowerOfT
 {
     pmm::TLSF<pmm::MemPolicy::Internal, pmm::TelPolicy::Disabled, pmm::SafeModePolicy::Safe> tlsf{ 1_KB };
     const auto mem = tlsf.malloc(128);
-    EXPECT_EQ(nullptr, tlsf.resize(mem, 128, 256, this->GetParam()));
+    EXPECT_EQ(nullptr, tlsf.resize(mem, 256, this->GetParam()));
 }
 
 
 TEST_F(InternallyManagedSafeTLSFTests, Resize_NullptrReturnsNullptrInSafeMode)
-{ EXPECT_EQ(nullptr, tlsf.resize(nullptr, 64, 128)); }
-
-
-TEST_F(InternallyManagedSafeTLSFTests, Resize_FromZeroSizeReturnsNullptrInSafeMode)
-{
-    const auto mem = tlsf.malloc(128);
-    EXPECT_EQ(nullptr, tlsf.resize(mem, 0, 128));
-}
+{ EXPECT_EQ(nullptr, tlsf.resize(nullptr, 128)); }
 
 
 TEST_F(InternallyManagedSafeTLSFTests, Resize_GreaterThanTLSFSizeReturnsNullptrInSafeMode)
 {
     const auto mem1 = tlsf.malloc(1500_KB);
-    EXPECT_EQ(nullptr, tlsf.resize(mem1, 1500_KB, 2048_KB));
+    EXPECT_EQ(nullptr, tlsf.resize(mem1, 2048_KB));
 }
 
 
@@ -166,7 +159,7 @@ TEST_F(InternallyManagedSafeTLSFTests, Resize_OutofMemoryAllocation_ReturnsNullp
 {
     const auto mem1 = tlsf.malloc(400_KB);
     static_cast<void>(tlsf.malloc(1400_KB));
-    EXPECT_EQ(nullptr, tlsf.resize(mem1, 400_KB, 800_KB));
+    EXPECT_EQ(nullptr, tlsf.resize(mem1, 800_KB));
 }
 
 TEST_F(InternallyManagedSafeTLSFTests, Resize_OutofMemoryDueToFragmentation_ReturnsNullptrInSafeMode)
@@ -180,7 +173,7 @@ TEST_F(InternallyManagedSafeTLSFTests, Resize_OutofMemoryDueToFragmentation_Retu
     tlsf.mfree(mem2);
     tlsf.mfree(mem4);
     tlsf.mfree(mem6);
-    EXPECT_EQ(nullptr, tlsf.resize(mem1, 300_KB, 650_KB));
+    EXPECT_EQ(nullptr, tlsf.resize(mem1, 650_KB));
 }
 
 
@@ -318,7 +311,7 @@ TEST_F(ExternallyManagedSafeTLSFTests, Calloc_OutofMemoryDueToFragmentation_Retu
 TEST_F(ExternallyManagedSafeTLSFTests, Resize_ToZeroSizeReturnsNullptrInSafeMode)
 {
     const auto mem = tlsf.malloc(128);
-    EXPECT_EQ(nullptr, tlsf.resize(mem, 128, 0));
+    EXPECT_EQ(nullptr, tlsf.resize(mem, 0));
 }
 
 
@@ -327,26 +320,19 @@ TEST_P(SafeTLSFAlignmentNonPowersOfTwo, ExternallyManagedTLSF_Resize_NonPowerOfT
     const auto buffer = new uint8_t[1_KB];
     pmm::TLSF<pmm::MemPolicy::External, pmm::TelPolicy::Disabled, pmm::SafeModePolicy::Safe> tlsf{ buffer, 1_KB };
     const auto mem = tlsf.malloc(128);
-    EXPECT_EQ(nullptr, tlsf.resize(mem, 128, 256, this->GetParam()));
+    EXPECT_EQ(nullptr, tlsf.resize(mem, 256, this->GetParam()));
     delete[] buffer;
 }
 
 
 TEST_F(ExternallyManagedSafeTLSFTests, Resize_NullptrReturnsNullptrInSafeMode)
-{ EXPECT_EQ(nullptr, tlsf.resize(nullptr, 64, 128)); }
-
-
-TEST_F(ExternallyManagedSafeTLSFTests, Resize_FromZeroSizeReturnsNullptrInSafeMode)
-{
-    const auto mem = tlsf.malloc(128);
-    EXPECT_EQ(nullptr, tlsf.resize(mem, 0, 128));
-}
+{ EXPECT_EQ(nullptr, tlsf.resize(nullptr, 128)); }
 
 
 TEST_F(ExternallyManagedSafeTLSFTests, Resize_GreaterThanTLSFSizeReturnsNullptrInSafeMode)
 {
     const auto mem1 = tlsf.malloc(1500_KB);
-    EXPECT_EQ(nullptr, tlsf.resize(mem1, 1500_KB, 2048_KB));
+    EXPECT_EQ(nullptr, tlsf.resize(mem1, 2048_KB));
 }
 
 
@@ -354,7 +340,7 @@ TEST_F(ExternallyManagedSafeTLSFTests, Resize_OutofMemoryAllocation_ReturnsNullp
 {
     const auto mem1 = tlsf.malloc(400_KB);
     static_cast<void>(tlsf.malloc(1400_KB));
-    EXPECT_EQ(nullptr, tlsf.resize(mem1, 400_KB, 800_KB));
+    EXPECT_EQ(nullptr, tlsf.resize(mem1, 800_KB));
 }
 
 TEST_F(ExternallyManagedSafeTLSFTests, Resize_OutofMemoryDueToFragmentation_ReturnsNullptrInSafeMode)
@@ -368,7 +354,7 @@ TEST_F(ExternallyManagedSafeTLSFTests, Resize_OutofMemoryDueToFragmentation_Retu
     tlsf.mfree(mem2);
     tlsf.mfree(mem4);
     tlsf.mfree(mem6);
-    EXPECT_EQ(nullptr, tlsf.resize(mem1, 300_KB, 650_KB));
+    EXPECT_EQ(nullptr, tlsf.resize(mem1, 650_KB));
 }
 
 

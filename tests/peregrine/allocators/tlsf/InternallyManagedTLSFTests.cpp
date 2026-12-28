@@ -534,7 +534,7 @@ TEST_F(InternallyManagedTLSFTests, Resize_SameSizeReturnsSameAddress)
     //       recommended for production use since that can lead to dangling pointers and memory corruptions
     //       (if data is written to it).
     const auto mem     = tlsf.malloc(oldSize);
-    const auto resized = tlsf.resize(mem, oldSize, newSize);
+    const auto resized = tlsf.resize(mem, newSize);
 
     EXPECT_NE(nullptr, resized);
     EXPECT_EQ(mem, resized);
@@ -555,7 +555,7 @@ TEST_F(InternallyManagedTLSFTests, Resize_LargerSizeAndBufferHavingEnoughRoomFor
     constexpr auto newSize           = oldSize + 5;
 
     const auto mem     = tlsf.malloc(oldSize, 8);
-    const auto resized = tlsf.resize(mem, oldSize, newSize);
+    const auto resized = tlsf.resize(mem, newSize);
 
     EXPECT_NE(nullptr, resized);
     EXPECT_EQ(mem, resized);
@@ -568,7 +568,7 @@ TEST_F(InternallyManagedTLSFTests, Resize_ToSmallerSize_SizeDiffSmallerThanSplit
 {
     constexpr auto oldSize = 1_KB, newSize = 1_KB - (pmm::TLSF<>::SPLIT_SIZE_THRESHOLD - 1);
     const auto mem     = tlsf.malloc(oldSize);
-    const auto resized = tlsf.resize(mem, oldSize, newSize);
+    const auto resized = tlsf.resize(mem, newSize);
 
     EXPECT_NE(nullptr, resized);
     EXPECT_EQ(mem, resized);
@@ -582,7 +582,7 @@ TEST_F(InternallyManagedTLSFTests, Resize_ToSmallerSize_SizeDiffEqualToSplitThre
     constexpr auto oldSize = 1_KB, newSize = 1_KB - (pmm::TLSF<>::SPLIT_SIZE_THRESHOLD);
 
     const auto mem     = tlsf.malloc(oldSize);
-    const auto resized = tlsf.resize(mem, oldSize, newSize);
+    const auto resized = tlsf.resize(mem, newSize);
 
     EXPECT_NE(nullptr, resized);
     EXPECT_EQ(mem, resized);
@@ -596,7 +596,7 @@ TEST_F(InternallyManagedTLSFTests, Resize_ToSmallerSize_SizeDiffGreaterThanSplit
     constexpr auto oldSize = 1_KB, newSize = 1_KB - (pmm::TLSF<>::SPLIT_SIZE_THRESHOLD + 1);
 
     const auto mem     = tlsf.malloc(oldSize);
-    const auto resized = tlsf.resize(mem, oldSize, newSize);
+    const auto resized = tlsf.resize(mem, newSize);
 
     EXPECT_NE(nullptr, resized);
     EXPECT_EQ(mem, resized);
@@ -610,7 +610,7 @@ TEST_F(InternallyManagedTLSFTests, Resize_LatestAllocation_LargerSizeReturnsSame
     constexpr auto oldSize = 1_KB, newSize = 5_KB;
 
     const auto mem     = tlsf.malloc(oldSize);
-    const auto resized = tlsf.resize(mem, oldSize, newSize);
+    const auto resized = tlsf.resize(mem, newSize);
 
     EXPECT_NE(nullptr, resized);
     EXPECT_EQ(mem, resized);
@@ -625,7 +625,7 @@ TEST_F(InternallyManagedTLSFTests, Resize_NonLatestAllocation_LargerSizeReturnsN
 
     const auto mem = tlsf.malloc(oldSize);
     static_cast<void>(tlsf.malloc(oldSize)); // Another allocation that makes the resize non-latest
-    const auto resized = tlsf.resize(mem, oldSize, newSize);
+    const auto resized = tlsf.resize(mem, newSize);
 
     EXPECT_NE(nullptr, resized);
     EXPECT_NE(mem, resized);
@@ -642,7 +642,7 @@ TEST_F(InternallyManagedTLSFTests, Resize_LatestAllocation_LargerSizeCopiesConte
         mem[i] = static_cast<int>(i + 13);
     }
 
-    const auto resized = static_cast<int*>(tlsf.resize(mem, oldSize, newSize));
+    const auto resized = static_cast<int*>(tlsf.resize(mem, newSize));
     for (size_t i = 0; i < elementCount; ++i)
     {
         EXPECT_EQ(static_cast<int>(i + 13), resized[i]);
@@ -661,7 +661,7 @@ TEST_F(InternallyManagedTLSFTests, Resize_NonLatestAllocation_LargerSizeCopiesCo
         mem[i] = static_cast<int>(i + 13);
     }
 
-    const auto resized = static_cast<int*>(tlsf.resize(mem, oldSize, newSize));
+    const auto resized = static_cast<int*>(tlsf.resize(mem, newSize));
     for (size_t i = 0; i < elementCount; ++i)
     {
         EXPECT_EQ(static_cast<int>(i + 13), resized[i]);
@@ -695,7 +695,7 @@ TEST_F(InternallyManagedTLSFTests, Resize_ToSmallerSize_CreateUsableAdjacentFree
 {
     constexpr size_t oldSize = 1_KB, newSize = 512;
     const auto mem = static_cast<uint8_t*>(tlsf.malloc(oldSize));
-    static_cast<void>(tlsf.resize(mem, oldSize, newSize));
+    static_cast<void>(tlsf.resize(mem, newSize));
 
     const auto newMem = static_cast<uint8_t*>(tlsf.malloc(newSize - (sizeof(Header) + sizeof(Offset_t))));
 
@@ -718,7 +718,7 @@ TEST_F(InternallyManagedTLSFTests, Resize_ToLargerSizeAfterFreeingAdjacent_Retur
     tlsf.free(mem2);
 
     // Extend A
-    const auto resizedMem = static_cast<uint8_t*>(tlsf.resize(mem1, oldSize, newSize));
+    const auto resizedMem = static_cast<uint8_t*>(tlsf.resize(mem1, newSize));
 
     EXPECT_NE(nullptr, resizedMem);
     EXPECT_EQ(mem1, resizedMem);
@@ -738,7 +738,7 @@ TEST_F(InternallyManagedTLSFTests, Resize_ToLargerSizeAfterFreeingAdjacent_Creat
     tlsf.free(mem2);
 
     // Extend A to some value that leaves some free memory
-    static_cast<void>(tlsf.resize(mem1, oldSize, newSize));
+    static_cast<void>(tlsf.resize(mem1, newSize));
 
     const auto newMem = static_cast<uint8_t*>(tlsf.malloc(3_KB));
 
@@ -757,7 +757,7 @@ TEST_F(InternallyManagedTLSFTests, Resize_NewAlignment_SameSizeReturnsAlignedAdd
     constexpr size_t alignment = 128;
     constexpr auto oldSize = 1_KB, newSize = 1_KB;
     const auto mem     = tlsf.malloc(oldSize);
-    const auto resized = tlsf.resize(mem, oldSize, newSize, alignment);
+    const auto resized = tlsf.resize(mem, newSize, alignment);
 
     EXPECT_NE(nullptr, resized);
     EXPECT_TRUE(reinterpret_cast<uintptr_t>(resized) % alignment == 0);
@@ -775,7 +775,7 @@ TEST_F(InternallyManagedTLSFTests, Resize_NewAlignment_CopiesDataOver)
         mem[i] = static_cast<int>(i + 13);
     }
 
-    const auto resized = static_cast<int*>(tlsf.resize(mem, oldSize, newSize, alignment));
+    const auto resized = static_cast<int*>(tlsf.resize(mem, newSize, alignment));
     for (size_t i = 0; i < elementCount; ++i)
     {
         EXPECT_EQ(static_cast<int>(i + 13), resized[i]);
@@ -788,7 +788,7 @@ TEST_F(InternallyManagedTLSFTests, Resize_NewAlignment_ToSmallerSizeReturnsAlign
     constexpr size_t alignment = 128;
     constexpr auto oldSize = 2_KB, newSize = 1_KB;
     const auto mem     = tlsf.malloc(oldSize);
-    const auto resized = tlsf.resize(mem, oldSize, newSize, alignment);
+    const auto resized = tlsf.resize(mem, newSize, alignment);
 
     EXPECT_NE(nullptr, resized);
     EXPECT_TRUE(reinterpret_cast<uintptr_t>(resized) % alignment == 0);
@@ -807,7 +807,7 @@ TEST_F(InternallyManagedTLSFTests, Resize_NewAlignment_ToSmallerSizeCopiesDataUp
     }
 
     constexpr auto newElementCount = newSize / sizeof(int);
-    const auto resized             = static_cast<int*>(tlsf.resize(mem, oldSize, newSize, alignment));
+    const auto resized             = static_cast<int*>(tlsf.resize(mem, newSize, alignment));
     for (size_t i = 0; i < newElementCount; ++i)
     {
         EXPECT_EQ(static_cast<int>(i + 13), resized[i]);
@@ -820,7 +820,7 @@ TEST_F(InternallyManagedTLSFTests, Resize_NewAlignment_LatestAllocation_ToLarger
     constexpr size_t alignment = 128;
     constexpr auto oldSize = 1_KB, newSize = 2_KB;
     const auto mem     = tlsf.malloc(oldSize);
-    const auto resized = tlsf.resize(mem, oldSize, newSize, alignment);
+    const auto resized = tlsf.resize(mem, newSize, alignment);
 
     EXPECT_NE(nullptr, resized);
     EXPECT_TRUE(reinterpret_cast<uintptr_t>(resized) % alignment == 0);
@@ -838,7 +838,7 @@ TEST_F(InternallyManagedTLSFTests, Resize_NewAlignment_LatestAllocation_ToLarger
         mem[i] = static_cast<int>(i + 13);
     }
 
-    const auto resized = static_cast<int*>(tlsf.resize(mem, oldSize, newSize, alignment));
+    const auto resized = static_cast<int*>(tlsf.resize(mem, newSize, alignment));
     for (size_t i = 0; i < elementCount; ++i)
     {
         EXPECT_EQ(static_cast<int>(i + 13), resized[i]);
@@ -854,7 +854,7 @@ TEST_F(InternallyManagedTLSFTests, Resize_NewAlignment_NonLatestAllocation_ToLar
 
     static_cast<void>(tlsf.malloc(512));
 
-    const auto resized = tlsf.resize(mem, oldSize, newSize, alignment);
+    const auto resized = tlsf.resize(mem, newSize, alignment);
 
     EXPECT_NE(nullptr, resized);
     EXPECT_TRUE(reinterpret_cast<uintptr_t>(resized) % alignment == 0);
@@ -875,7 +875,7 @@ TEST_F(InternallyManagedTLSFTests, Resize_NewAlignment_NonLatestAllocation_ToLar
         mem[i] = static_cast<int>(i + 13);
     }
 
-    const auto resized = static_cast<int*>(tlsf.resize(mem, oldSize, newSize, alignment));
+    const auto resized = static_cast<int*>(tlsf.resize(mem, newSize, alignment));
     for (size_t i = 0; i < elementCount; ++i)
     {
         EXPECT_EQ(static_cast<int>(i + 13), resized[i]);
@@ -1354,7 +1354,7 @@ namespace pmm
         const auto oldFL = tlsf._flBitmap;
         const auto oldSL = tlsf._slBitmap;
         // Resize the buffer
-        [[maybe_unused]] const auto resized = tlsf.resize(mem, oldSize, newSize);
+        [[maybe_unused]] const auto resized = tlsf.resize(mem, newSize);
 
         EXPECT_EQ(oldFL, tlsf._flBitmap);
         EXPECT_EQ(oldSL, tlsf._slBitmap);
@@ -1373,7 +1373,7 @@ namespace pmm
         const auto oldFL = tlsf._flBitmap;
         const auto oldSL = tlsf._slBitmap;
         // Resize the buffer
-        [[maybe_unused]] const auto resized = tlsf.resize(mem, oldSize, newSize);
+        [[maybe_unused]] const auto resized = tlsf.resize(mem, newSize);
 
         EXPECT_EQ(oldFL, tlsf._flBitmap);
         EXPECT_EQ(oldSL, tlsf._slBitmap);
@@ -1391,7 +1391,7 @@ namespace pmm
         const auto oldFL = tlsf._flBitmap;
         const auto oldSL = tlsf._slBitmap;
         // Resize the buffer
-        [[maybe_unused]] const auto resized = tlsf.resize(mem, oldSize, newSize);
+        [[maybe_unused]] const auto resized = tlsf.resize(mem, newSize);
 
         EXPECT_NE(oldFL, tlsf._flBitmap);
         EXPECT_NE(oldSL, tlsf._slBitmap);
@@ -1409,7 +1409,7 @@ namespace pmm
         const auto oldFL = tlsf._flBitmap;
         const auto oldSL = tlsf._slBitmap;
         // Resize the buffer
-        [[maybe_unused]] const auto resized = tlsf.resize(mem, oldSize, newSize);
+        [[maybe_unused]] const auto resized = tlsf.resize(mem, newSize);
 
         EXPECT_NE(oldFL, tlsf._flBitmap);
         EXPECT_NE(oldSL, tlsf._slBitmap);
@@ -1427,7 +1427,7 @@ namespace pmm
         const auto oldFL = tlsf._flBitmap;
         const auto oldSL = tlsf._slBitmap;
         // Resize the buffer
-        [[maybe_unused]] const auto resized = tlsf.resize(mem, oldSize, newSize);
+        [[maybe_unused]] const auto resized = tlsf.resize(mem, newSize);
 
         EXPECT_NE(oldFL, tlsf._flBitmap);
         EXPECT_NE(oldSL, tlsf._slBitmap);
@@ -1446,7 +1446,7 @@ namespace pmm
         const auto oldFL = tlsf._flBitmap;
         const auto oldSL = tlsf._slBitmap;
         // Resize the buffer
-        [[maybe_unused]] const auto resized = tlsf.resize(mem, oldSize, newSize);
+        [[maybe_unused]] const auto resized = tlsf.resize(mem, newSize);
 
         EXPECT_NE(oldFL, tlsf._flBitmap);
         EXPECT_NE(oldSL, tlsf._slBitmap);

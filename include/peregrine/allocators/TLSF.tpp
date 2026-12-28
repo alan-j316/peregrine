@@ -4,7 +4,7 @@
  * @author Alan Abraham P Kochumon
  * @date Created on: September 08, 2026
  *
- * @brief Implmentation of member functions defined in TLSF.h
+ * @brief Implementation of member functions defined in TLSF.h
  *
  * @copyright Copyright (c) 2026 Alan Abraham P Kochumon
  */
@@ -566,20 +566,44 @@ namespace pmm
     template <MemPolicy MemoryPolicy, TelPolicy TelemetryPolicy, SafeModePolicy SafeMode,
               mt::MTPolicy MultithreadingPolicy>
     PMM_INLINE constexpr void* TLSF<MemoryPolicy, TelemetryPolicy, SafeMode, MultithreadingPolicy>::resize(
-        void* pBuffer, const size_t oldSize, const size_t newSize, const size_t alignment) noexcept
+        void* pBuffer, const size_t newSize, const size_t alignment) noexcept
     {
-        PMM_ASSERT_MSG(pBuffer != nullptr && oldSize > 0,
-                       "[TLSF]: Cannot resize a nullptr or a zero sized block. Use `malloc` for creating a new block");
+
+        PMM_ASSERT_MSG(pBuffer != nullptr, "[TLSF]: Cannot resize a nullptr. Use `malloc` for creating a new block");
         PMM_ASSERT_MSG(newSize > 0, "[TLSF]: Cannot resize to 0 bytes. Use `mfree` for freeing memory.");
         PMM_ASSERT_MSG(std::has_single_bit(alignment), "[TLSF]: Cannot resize to a non-power of 2 alignment");
 
         if constexpr (SafeMode == SafeModePolicy::Safe)
         {
-            if (pBuffer == nullptr || oldSize == 0 || newSize == 0 || !std::has_single_bit(alignment))
+            if (pBuffer == nullptr || newSize == 0 || !std::has_single_bit(alignment))
             {
                 return nullptr;
             }
         }
+
+        // prev_offset := sizeof(block) - padding(block) - sizeof(size_t)
+        // [[Header][...][size_t]] + [[Header][padding][HeaderOffset][block....]] =COALESCED=> [[Header][....]]
+        // ^             ^            ^                              ^
+        // |             |            |                              |
+        // start       offset   block - headerOffset               block
+
+        const HeaderOffsetType headerOffset =
+            *reinterpret_cast<HeaderOffsetType*>(static_cast<uint8_t*>(pBuffer) - sizeof(HeaderOffsetType));
+        // NOTE: OldSize refers to the size of memory allocated by the user, but the header stores the full size
+        //       the size used for padding and metadata.
+        auto oldSize = reinterpret_cast<Header*>(static_cast<uint8_t*>(pBuffer) - headerOffset)->getSize();
+        oldSize -= headerOffset;
+
+        PMM_ASSERT_MSG(pBuffer != nullptr,
+                       "[TLSF]: Cannot resize a zero sized-block. Use `malloc` for creating a new block");
+        if constexpr (SafeMode == SafeModePolicy::Safe)
+        {
+            if (oldSize == 0)
+            {
+                return nullptr;
+            }
+        }
+
         if constexpr (MultithreadingPolicy == mt::MTPolicy::SpinLock)
         {
             [[maybe_unused]] mt::LockGuard guard(_mutex);

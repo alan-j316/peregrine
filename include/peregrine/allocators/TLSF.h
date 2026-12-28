@@ -170,8 +170,8 @@ namespace pmm
          * @brief Create a TLSF allocator with internally managed memory.
          *
          * @param[in] allocatorSize The size of the allocator's size.
-         *                      Will not be the true usable size due internal paddings
-         *                      for headers and alignment.
+         *                          Will not be the true usable size due internal paddings
+         *                          for headers and alignment.
          *
          * @remarks API specialized for @ref pmm::ManagedMemory.
          */
@@ -265,7 +265,7 @@ namespace pmm
          */
         [[nodiscard]] constexpr void* malloc(size_t size, size_t alignment = sizeof(void*)) noexcept;
 
-        
+
         /**
          * @brief Allocate a block of memory.
          * @note Guarantees zeroed-out buffer.
@@ -375,18 +375,16 @@ namespace pmm
 
 
         /**
-         * @brief Resize a block of memory to a new size.
+         * @brief Resize a block of memory to @p newSize.
          *
          * @note Resize is a slow method due to potential branch mispredictions
          *       and must be used judiciously.
          *
          * @param pBuffer   The starting memory address of the memory.
-         * @param oldSize   The originally allocated size of the block.
          * @param newSize   The size to resize to.
          * @param alignment The new alignment.
          */
-        [[nodiscard]] constexpr void* resize(void* pBuffer, size_t oldSize, size_t newSize,
-                                             size_t alignment = sizeof(void*)) noexcept;
+        [[nodiscard]] constexpr void* resize(void* pBuffer, size_t newSize, size_t alignment = sizeof(void*)) noexcept;
 
 
         /// @brief Invalidates and resets all allocations made by TLSF.

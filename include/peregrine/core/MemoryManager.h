@@ -37,7 +37,7 @@ namespace pmm
     public:
         /**
          * @brief Initialize a memory manager with the given @p size.
-         * @param size Size in bytes.
+         * @param[in] size Size in bytes.
          *
          * @note API special for MemPolicy::Internal.
          * @note The buffer will be owned and managed internally.
@@ -48,8 +48,8 @@ namespace pmm
 
         /**
          * @brief Initialize a memory manager with the given @p size and buffer.
-         * @param pBuffer A pointer to the buffer to use.
-         * @param size    Size in bytes.
+         * @param[in] pBuffer A pointer to the buffer to use.
+         * @param[in] size    Size in bytes.
          *
          * @note API special for MemPolicy::External.
          * @note The pBuffer should account for the internal context's size, which can be queried with
@@ -61,7 +61,7 @@ namespace pmm
 
         /**
          * @brief Create a thread-local arena.
-         * @param size The size of the arena. Must be less than the total available size.
+         * @param[in] size The size of the arena. Must be less than the total available size.
          * @return An arena instance.
          */
         [[nodiscard]] constexpr LocalArena<MemPolicy::External, TelemetryPolicy> createLocalArena(size_t size) noexcept;
@@ -69,7 +69,7 @@ namespace pmm
 
         /**
          * @brief Create a thread-local arena with safe mode.
-         * @param size The size of the arena. Must be less than the total available size.
+         * @param[in] size The size of the arena. Must be less than the total available size.
          * @return An arena instance.
          */
         [[nodiscard]] constexpr SafeLocalArena<MemPolicy::External, TelemetryPolicy> createSafeLocalArena(
@@ -78,7 +78,7 @@ namespace pmm
 
         /**
          * @brief Create a multithreading safe arena.
-         * @param size The size of the arena. Must be less than the total available size.
+         * @param[in] size The size of the arena. Must be less than the total available size.
          * @return An arena instance.
          */
         [[nodiscard]] constexpr MTArena<MemPolicy::External, TelemetryPolicy> createMTArena(size_t size) noexcept;
@@ -86,7 +86,7 @@ namespace pmm
 
         /**
          * @brief Create a multithreading safe arena with safe mode.
-         * @param size The size of the arena. Must be less than the total available size.
+         * @param[in] size The size of the arena. Must be less than the total available size.
          * @return An arena instance.
          */
         [[nodiscard]] constexpr SafeMTArena<MemPolicy::External, TelemetryPolicy> createSafeMTArena(
@@ -95,7 +95,7 @@ namespace pmm
 
         /**
          * @brief Create a thread-local stack.
-         * @param size The size of the stack. Must be less than the total available size.
+         * @param[in] size The size of the stack. Must be less than the total available size.
          * @return A stack instance.
          */
         [[nodiscard]] constexpr LocalStack<MemPolicy::External, TelemetryPolicy> createLocalStack(size_t size) noexcept;
@@ -103,7 +103,7 @@ namespace pmm
 
         /**
          * @brief Create a thread-local stack with safe mode.
-         * @param size The size of the stack. Must be less than the total available size.
+         * @param[in] size The size of the stack. Must be less than the total available size.
          * @return A stack instance.
          */
         [[nodiscard]] constexpr SafeLocalStack<MemPolicy::External, TelemetryPolicy> createSafeLocalStack(
@@ -112,7 +112,7 @@ namespace pmm
 
         /**
          * @brief Create a multithreading safe stack.
-         * @param size The size of the stack. Must be less than the total available size.
+         * @param[in] size The size of the stack. Must be less than the total available size.
          * @return A stack instance.
          */
         [[nodiscard]] constexpr MTStack<MemPolicy::External, TelemetryPolicy> createMTStack(size_t size) noexcept;
@@ -120,7 +120,7 @@ namespace pmm
 
         /**
          * @brief Create a multithreading safe stack with safe mode.
-         * @param size The size of the stack. Must be less than the total available size.
+         * @param[in] size The size of the stack. Must be less than the total available size.
          * @return A stack instance.
          */
         [[nodiscard]] constexpr SafeMTStack<MemPolicy::External, TelemetryPolicy> createSafeMTStack(
@@ -129,9 +129,9 @@ namespace pmm
 
         /**
          * @brief Create a thread-local pool.
-         * @param capacity       The total number of element every held by the pool.
-         * @param chunkSize      Size requirement of the element.
-         * @param chunkAlignment Alignment requirement of the element.
+         * @param[in] capacity       The total number of element every held by the pool.
+         * @param[in] chunkSize      Size requirement of the element.
+         * @param[in] chunkAlignment Alignment requirement of the element.
          * @return A pool instance.
          */
         [[nodiscard]] constexpr LocalPool<MemPolicy::External, TelemetryPolicy> createLocalPool(
@@ -140,9 +140,9 @@ namespace pmm
 
         /**
          * @brief Create a thread-local pool with safe mode.
-         * @param capacity       The total number of element every held by the pool.
-         * @param chunkSize      Size requirement of the element.
-         * @param chunkAlignment Alignment requirement of the element.
+         * @param[in] capacity       The total number of element every held by the pool.
+         * @param[in] chunkSize      Size requirement of the element.
+         * @param[in] chunkAlignment Alignment requirement of the element.
          * @return A pool instance.
          */
         [[nodiscard]] constexpr SafeLocalPool<MemPolicy::External, TelemetryPolicy> createSafeLocalPool(
@@ -151,9 +151,9 @@ namespace pmm
 
         /**
          * @brief Create a multithreading safe pool.
-         * @param capacity       The total number of element every held by the pool.
-         * @param chunkSize      Size requirement of the element.
-         * @param chunkAlignment Alignment requirement of the element.
+         * @param[in] capacity       The total number of element every held by the pool.
+         * @param[in] chunkSize      Size requirement of the element.
+         * @param[in] chunkAlignment Alignment requirement of the element.
          * @return A pool instance.
          */
         [[nodiscard]] constexpr MTPool<MemPolicy::External, TelemetryPolicy> createMTPool(
@@ -162,9 +162,9 @@ namespace pmm
 
         /**
          * @brief Create a multithreading safe pool with safe mode.
-         * @param capacity       The number of elements in the pool.
-         * @param chunkSize      Size requirement of the element.
-         * @param chunkAlignment Alignment requirement of the element.
+         * @param[in] capacity       The number of elements in the pool.
+         * @param[in] chunkSize      Size requirement of the element.
+         * @param[in] chunkAlignment Alignment requirement of the element.
          * @return A pool instance.
          */
         [[nodiscard]] constexpr SafeMTPool<MemPolicy::External, TelemetryPolicy> createSafeMTPool(
@@ -173,7 +173,7 @@ namespace pmm
 
         /**
          * @brief Create a thread-local TLSF.
-         * @param size The size of the TLSF. Must be less than the total available size.
+         * @param[in] size The size of the TLSF. Must be less than the total available size.
          * @return A TLSF instance.
          */
         [[nodiscard]] constexpr LocalTLSF<MemPolicy::External, TelemetryPolicy> createLocalTLSF(size_t size) noexcept;
@@ -181,7 +181,7 @@ namespace pmm
 
         /**
          * @brief Create a thread-local TLSF with safe mode.
-         * @param size The size of the TLSF. Must be less than the total available size.
+         * @param[in] size The size of the TLSF. Must be less than the total available size.
          * @return A TLSF instance.
          */
         [[nodiscard]] constexpr SafeLocalTLSF<MemPolicy::External, TelemetryPolicy> createSafeLocalTLSF(
@@ -190,7 +190,7 @@ namespace pmm
 
         /**
          * @brief Create a multithreading safe TLSF.
-         * @param size The size of the TLSF. Must be less than the total available size.
+         * @param[in] size The size of the TLSF. Must be less than the total available size.
          * @return A TLSF instance.
          */
         [[nodiscard]] constexpr MTTLSF<MemPolicy::External, TelemetryPolicy> createMTTLSF(size_t size) noexcept;
@@ -198,7 +198,7 @@ namespace pmm
 
         /**
          * @brief Create a multithreading safe TLSF with safe mode.
-         * @param size The size of the TLSF. Must be less than the total available size.
+         * @param[in] size The size of the TLSF. Must be less than the total available size.
          * @return A TLSF instance.
          */
         [[nodiscard]] constexpr SafeMTTLSF<MemPolicy::External, TelemetryPolicy> createSafeMTTLSF(size_t size) noexcept;
@@ -207,10 +207,11 @@ namespace pmm
         /**
          * @brief Free an allocator created from this memory manager.
          * @tparam Allocator The type of allocator to free.
-         * @param allocator The allocator to free. Must be an allocator allocated from the memory manager.
+         * @param[in] allocator The allocator to free. Must be an allocator allocated from the memory manager.
          */
         template <typename Allocator>
         constexpr void free(Allocator& allocator) noexcept;
+
 
         /**
          * @brief Get telemetry data for the memory manager.
@@ -220,7 +221,6 @@ namespace pmm
         { return _internalAllocator.getTelemetry(); }
 
         // TODO: Add resize
-        // TODO: add death tests
     private:
         uint8_t* _buffer{};
         size_t _totalSize;
