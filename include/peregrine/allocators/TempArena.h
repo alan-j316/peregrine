@@ -19,7 +19,7 @@ namespace pmm
 
     /**
      * @ingroup Peregrine_Allocators
-     * 
+     *
      * @brief A lightweight, RAII-based scratch pad for temporary allocations.
      *        TempArena does NOT allocate OS memory. It acts as a bookmark for an existing
      *        Arena. When the TempArena goes out of scope, it automatically rewinds the
@@ -63,6 +63,12 @@ namespace pmm
          * @copydoc pmm::Arena::malloc(size_t, size_t)
          */
         [[nodiscard]] void* malloc(size_t bytes, size_t alignment = sizeof(void*)) const noexcept;
+
+
+        /**
+         * @copydoc pmm::Arena::calloc(size_t, size_t)
+         */
+        [[nodiscard]] void* calloc(size_t count, size_t size) const noexcept;
 
 
         /**

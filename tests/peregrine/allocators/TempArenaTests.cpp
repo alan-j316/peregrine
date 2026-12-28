@@ -118,6 +118,16 @@ TEST_F(TempArenaTests, Malloc_ReturnsNonNullValue)
 }
 
 
+TEST_F(TempArenaTests, Calloc_ReturnsNonNullValue)
+{
+    const auto tArena1 = pmm::TempArena(this->_arena);
+    const auto memory  = tArena1.calloc(1, 512);
+
+    EXPECT_NE(nullptr, memory);
+}
+
+
+
 /**
  * @brief Verify that @ref TempArena::alloc returns a non-nullptr in an arena with free space.
  */
@@ -143,6 +153,3 @@ TEST_F(TempArenaTests, AllocV_ReturnsNonNullValue)
 
     EXPECT_EQ(10, memory.size());
 }
-
-
-
