@@ -31,7 +31,7 @@ namespace pmm
         const size_t arenaSize) noexcept
         requires(MemoryPolicy == MemPolicy::Internal)
         : _buffer(static_cast<uint8_t*>(memAlloc(arenaSize))),
-          _arenaSize(arenaSize),
+          _size(arenaSize),
           _offset(0),
           _prevOffset(0),
           _telemetry{ getArenaTelemetryInstance<TelemetryPolicy>(arenaSize) },
@@ -45,7 +45,7 @@ namespace pmm
         void* pBuffer, const size_t bufferSize) noexcept
         requires(MemoryPolicy == MemPolicy::External)
         : _buffer(static_cast<uint8_t*>(pBuffer)),
-          _arenaSize(bufferSize),
+          _size(bufferSize),
           _offset(0),
           _prevOffset(0),
           _telemetry{ getArenaTelemetryInstance<TelemetryPolicy>(bufferSize) },
@@ -60,7 +60,7 @@ namespace pmm
               mt::MTPolicy MultithreadingPolicy>
     PMM_INLINE constexpr Arena<MemoryPolicy, TelemetryPolicy, SafeMode, MultithreadingPolicy>::~Arena() noexcept
         requires(MemoryPolicy == MemPolicy::Internal)
-    { memFree(_buffer, _arenaSize); }
+    { memFree(_buffer, _size); }
 
 
     template <MemPolicy MemoryPolicy, TelPolicy TelemetryPolicy, SafeModePolicy SafeMode,
@@ -68,7 +68,7 @@ namespace pmm
     PMM_INLINE constexpr Arena<MemoryPolicy, TelemetryPolicy, SafeMode, MultithreadingPolicy>::Arena(
         Arena&& arena) noexcept
         : _buffer{ std::exchange(arena._buffer, nullptr) },
-          _arenaSize{ arena._arenaSize },
+          _size{ arena._size },
           _offset{ arena._offset },
           _prevOffset{ arena._prevOffset },
           _telemetry{ arena._telemetry },
@@ -89,15 +89,15 @@ namespace pmm
 
         if constexpr (MemoryPolicy == MemPolicy::Internal)
         {
-            memFree(_buffer, _arenaSize);
+            memFree(_buffer, _size);
         }
 
         // Move the data members and null-out the moved data members.
         _buffer     = std::exchange(arena._buffer, nullptr);
         _offset     = arena._offset;
         _prevOffset = arena._prevOffset;
-        _arenaSize  = arena._arenaSize;
-        _telemetry  = std::exchange(arena._telemetry, getArenaTelemetryInstance<TelemetryPolicy>(_arenaSize));
+        _size       = arena._size;
+        _telemetry  = std::exchange(arena._telemetry, getArenaTelemetryInstance<TelemetryPolicy>(_size));
         return *this;
     }
 
@@ -106,7 +106,7 @@ namespace pmm
               mt::MTPolicy MultithreadingPolicy>
     PMM_INLINE constexpr size_t Arena<MemoryPolicy, TelemetryPolicy, SafeMode, MultithreadingPolicy>::freeSize()
         const noexcept
-    { return _arenaSize - _offset; }
+    { return _size - _offset; }
 
 
     template <MemPolicy MemoryPolicy, TelPolicy TelemetryPolicy, SafeModePolicy SafeMode,
@@ -120,7 +120,7 @@ namespace pmm
               mt::MTPolicy MultithreadingPolicy>
     PMM_INLINE constexpr size_t Arena<MemoryPolicy, TelemetryPolicy, SafeMode, MultithreadingPolicy>::size()
         const noexcept
-    { return _arenaSize; }
+    { return _size; }
 
 
     /**
@@ -223,7 +223,7 @@ namespace pmm
     {
         if constexpr (SafeMode == SafeModePolicy::Safe)
         {
-            if (_offset + sizeof(T) * count > _arenaSize)
+            if (_offset + sizeof(T) * count > _size)
             {
                 return std::span<T>();
             }
@@ -246,7 +246,7 @@ namespace pmm
     template <MemPolicy MemoryPolicy, TelPolicy TelemetryPolicy, SafeModePolicy SafeMode,
               mt::MTPolicy MultithreadingPolicy>
     PMM_INLINE void Arena<MemoryPolicy, TelemetryPolicy, SafeMode, MultithreadingPolicy>::zeroOut() const noexcept
-    { std::memset(_buffer, 0, _arenaSize); }
+    { std::memset(_buffer, 0, _size); }
 
 
     template <MemPolicy MemoryPolicy, TelPolicy TelemetryPolicy, SafeModePolicy SafeMode,
@@ -327,10 +327,10 @@ namespace pmm
         const size_t size, const size_t alignment) noexcept
     {
         _alignForward(alignment);
-        PMM_ASSERT_MSG(size > 0 && _arenaSize >= _offset + size, "Arena: Not Enough Memory");
+        PMM_ASSERT_MSG(size > 0 && _size >= _offset + size, "Arena: Not Enough Memory");
         if constexpr (SafeMode == SafeModePolicy::Safe)
         {
-            if (size == 0 || _offset + size > _arenaSize)
+            if (size == 0 || _offset + size > _size)
             {
                 return nullptr;
             }
@@ -360,14 +360,14 @@ namespace pmm
         // Lastest allocation safe check
         if constexpr (SafeMode == SafeModePolicy::Safe)
         {
-            if (allocationAddress == lastAllocatedAddress && _offset + offsetDiff > _arenaSize)
+            if (allocationAddress == lastAllocatedAddress && _offset + offsetDiff > _size)
             {
                 return nullptr;
             }
         }
         // If there is enough memory in the arena to "expand" last allocation
         // expand the offset to the difference between new size and old size
-        if (allocationAddress == lastAllocatedAddress && _arenaSize >= _offset + offsetDiff)
+        if (allocationAddress == lastAllocatedAddress && _size >= _offset + offsetDiff)
         {
             _offset += offsetDiff;
             // Update the telemetry to include the difference
@@ -381,10 +381,10 @@ namespace pmm
         // The memory exists else where in the arena, so create a new byte chunk
         // copy the existing data and return it
         // @note: This leaves a "hole" where the previous allocation was
-        PMM_ASSERT_MSG(_arenaSize >= _offset + newSize, "Not enough memory for resize");
+        PMM_ASSERT_MSG(_size >= _offset + newSize, "Not enough memory for resize");
         if constexpr (SafeMode == SafeModePolicy::Safe)
         {
-            if (_offset + newSize > _arenaSize)
+            if (_offset + newSize > _size)
             {
                 return nullptr;
             }

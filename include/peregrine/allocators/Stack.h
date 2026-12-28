@@ -572,7 +572,7 @@ namespace pmm
 
         /// Member Variables
         uint8_t* _buffer;
-        size_t _stackSize, _offset{ 0 };
+        size_t _size, _offset{ 0 };
         PMM_NO_UNIQUE_ADDR PreviousOffsetType _prevOffset;
         PMM_NO_UNIQUE_ADDR StackTelemetryType<TelemetryPolicy> _telemetry;
         PMM_NO_UNIQUE_ADDR mt::MutexType<MultithreadingPolicy> _mutex;

@@ -243,7 +243,7 @@ namespace pmm
 
     private:
         uint8_t* _buffer;
-        size_t _poolSize, _chunkSize, _chunkAlignment, _initialAlignmentPadding, _chunkCount;
+        size_t _size, _chunkSize, _chunkAlignment, _initialAlignmentPadding, _chunkCount;
         PoolFreeNode* _head;
         PMM_NO_UNIQUE_ADDR PoolTelemetryType<TelemetryPolicy> _telemetry{ 0 };
         PMM_NO_UNIQUE_ADDR mt::MutexType<MultithreadingPolicy> _mutex;

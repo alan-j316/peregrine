@@ -474,7 +474,7 @@ namespace pmm
 
     TEST_F(ManagedPoolAllocatorTests, Ctor_InitializesMemberVariables)
     {
-        EXPECT_EQ(poolSize, pool._poolSize);
+        EXPECT_EQ(poolSize, pool._size);
         EXPECT_EQ(chunkSize, pool._chunkSize);
         EXPECT_EQ(alignment, pool._chunkAlignment);
         EXPECT_NE(nullptr, pool._buffer);
@@ -540,7 +540,7 @@ namespace pmm
         const Pool<pmm::MemPolicy::Internal, pmm::TelPolicy::Enabled> pool2 = std::move(pool);
 
         EXPECT_EQ(initialBufferPtr, pool2._buffer);
-        EXPECT_EQ(poolSize, pool2._poolSize);
+        EXPECT_EQ(poolSize, pool2._size);
         EXPECT_EQ(initialChunkSize, pool2._chunkSize);
         EXPECT_EQ(initialChunkAlignment, pool2._chunkAlignment);
         EXPECT_EQ(initialInitialAlignmentPadding, pool2._initialAlignmentPadding);
@@ -577,7 +577,7 @@ namespace pmm
 
 
         EXPECT_EQ(initialBufferPtr, pool2._buffer);
-        EXPECT_EQ(poolSize, pool2._poolSize);
+        EXPECT_EQ(poolSize, pool2._size);
         EXPECT_EQ(initialChunkSize, pool2._chunkSize);
         EXPECT_EQ(initialChunkAlignment, pool2._chunkAlignment);
         EXPECT_EQ(initialInitialAlignmentPadding, pool2._initialAlignmentPadding);
@@ -612,7 +612,7 @@ namespace pmm
 #endif
 
         EXPECT_EQ(initialBufferPtr, pool._buffer);
-        EXPECT_EQ(poolSize, pool._poolSize);
+        EXPECT_EQ(poolSize, pool._size);
         EXPECT_EQ(initialChunkSize, pool._chunkSize);
         EXPECT_EQ(initialChunkAlignment, pool._chunkAlignment);
         EXPECT_EQ(initialInitialAlignmentPadding, pool._initialAlignmentPadding);
@@ -679,7 +679,7 @@ namespace pmm
 
     TEST_F(UnmanagedPoolAllocatorTests, Ctor_InitializesMemberVariables)
     {
-        EXPECT_EQ(bufferSize, pool._poolSize);
+        EXPECT_EQ(bufferSize, pool._size);
         EXPECT_EQ(chunkSize, pool._chunkSize);
         EXPECT_EQ(alignment, pool._chunkAlignment);
         EXPECT_EQ(buffer, pool._buffer);
@@ -749,7 +749,7 @@ namespace pmm
         const Pool<pmm::MemPolicy::External, pmm::TelPolicy::Enabled> pool2 = std::move(pool);
 
         EXPECT_EQ(initialBufferPtr, pool2._buffer);
-        EXPECT_EQ(bufferSize, pool2._poolSize);
+        EXPECT_EQ(bufferSize, pool2._size);
         EXPECT_EQ(initialChunkSize, pool2._chunkSize);
         EXPECT_EQ(initialChunkAlignment, pool2._chunkAlignment);
         EXPECT_EQ(initialInitialAlignmentPadding, pool2._initialAlignmentPadding);
@@ -790,7 +790,7 @@ namespace pmm
 
 
         EXPECT_EQ(initialBufferPtr, pool2._buffer);
-        EXPECT_EQ(bufferSize, pool2._poolSize);
+        EXPECT_EQ(bufferSize, pool2._size);
         EXPECT_EQ(initialChunkSize, pool2._chunkSize);
         EXPECT_EQ(initialChunkAlignment, pool2._chunkAlignment);
         EXPECT_EQ(initialInitialAlignmentPadding, pool2._initialAlignmentPadding);
@@ -826,7 +826,7 @@ namespace pmm
 #endif
 
         EXPECT_EQ(initialBufferPtr, pool._buffer);
-        EXPECT_EQ(bufferSize, pool._poolSize);
+        EXPECT_EQ(bufferSize, pool._size);
         EXPECT_EQ(initialChunkSize, pool._chunkSize);
         EXPECT_EQ(initialChunkAlignment, pool._chunkAlignment);
         EXPECT_EQ(initialInitialAlignmentPadding, pool._initialAlignmentPadding);

@@ -171,7 +171,7 @@ namespace pmm
          */
         [[nodiscard]] void* malloc(size_t size, size_t alignment = sizeof(void*)) noexcept;
 
-        
+
         /**
          * @brief Allocate a block of memory.
          * @note Guarantees zeroed-out buffer.
@@ -317,7 +317,7 @@ namespace pmm
 
     private:
         uint8_t* _buffer;
-        uint64_t _arenaSize, _offset, _prevOffset;
+        uint64_t _size, _offset, _prevOffset;
         PMM_NO_UNIQUE_ADDR ArenaTelemetryType<TelemetryPolicy> _telemetry{ 0 };
         PMM_NO_UNIQUE_ADDR mt::MutexType<MultithreadingPolicy> _mutex;
 

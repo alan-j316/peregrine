@@ -28,7 +28,7 @@ namespace pmm
         const size_t poolSize, const size_t chuckSize, const size_t chunkAlignment) noexcept
         requires(MemoryPolicy == MemPolicy::Internal)
         : _buffer{ static_cast<uint8_t*>(memAlloc(poolSize)) },
-          _poolSize{ poolSize },
+          _size{ poolSize },
           _chunkSize{ chuckSize },
           _chunkAlignment{ chunkAlignment },
           _head(nullptr),
@@ -43,7 +43,7 @@ namespace pmm
         _chunkCount = (poolSize - _initialAlignmentPadding) / _chunkSize;
 
         PMM_ASSERT_MSG(_chunkSize >= sizeof(PoolFreeNode), "Inadequate chunk size");
-        PMM_ASSERT_MSG(_poolSize - _initialAlignmentPadding >= _chunkSize, "Backing buffer smaller than chunk size");
+        PMM_ASSERT_MSG(_size - _initialAlignmentPadding >= _chunkSize, "Backing buffer smaller than chunk size");
 
         clear();
 
@@ -61,7 +61,7 @@ namespace pmm
         void* pBuffer, const size_t bufferSize, const size_t chuckSize, const size_t chunkAlignment) noexcept
         requires(MemoryPolicy == MemPolicy::External)
         : _buffer{ static_cast<uint8_t*>(pBuffer) },
-          _poolSize{ bufferSize },
+          _size{ bufferSize },
           _chunkSize{ chuckSize },
           _chunkAlignment{ chunkAlignment },
           _telemetry{ getTelemetryInstance<TelemetryPolicy>(bufferSize, chuckSize, chunkAlignment) },
@@ -75,7 +75,7 @@ namespace pmm
         _chunkCount = (bufferSize - _initialAlignmentPadding) / _chunkSize;
 
         PMM_ASSERT_MSG(_chunkSize >= sizeof(PoolFreeNode), "Inadequate chunk size");
-        PMM_ASSERT_MSG(_poolSize - _initialAlignmentPadding >= _chunkSize, "Backing buffer smaller than chunk size");
+        PMM_ASSERT_MSG(_size - _initialAlignmentPadding >= _chunkSize, "Backing buffer smaller than chunk size");
 
         clear();
 
@@ -91,14 +91,14 @@ namespace pmm
               mt::MTPolicy MultithreadingPolicy>
     PMM_INLINE constexpr Pool<MemoryPolicy, TelemetryPolicy, SafeMode, MultithreadingPolicy>::Pool(Pool&& pool) noexcept
         : _buffer{ std::exchange(pool._buffer, nullptr) },
-          _poolSize{ pool._poolSize },
+          _size{ pool._size },
           _chunkSize{ pool._chunkSize },
           _chunkAlignment{ pool._chunkAlignment },
           _initialAlignmentPadding{ pool._initialAlignmentPadding },
           _chunkCount{ pool._chunkCount },
           _head{ std::exchange(pool._head, nullptr) },
           _telemetry{ std::exchange(pool._telemetry,
-                                    getTelemetryInstance<TelemetryPolicy>(_poolSize, _chunkSize, _chunkAlignment)) },
+                                    getTelemetryInstance<TelemetryPolicy>(_size, _chunkSize, _chunkAlignment)) },
           _mutex{}
     {}
 
@@ -117,19 +117,19 @@ namespace pmm
         if constexpr (MemoryPolicy == MemPolicy::Internal)
         {
             // Release the buffer held by the current pool (ONLY applicable for managed pool)
-            memFree(_buffer, _poolSize);
+            memFree(_buffer, _size);
         }
 
         // Move the data members and null-out the moved data members.
         _buffer                  = std::exchange(pool._buffer, nullptr);
-        _poolSize                = pool._poolSize;
+        _size                    = pool._size;
         _chunkSize               = pool._chunkSize;
         _chunkAlignment          = pool._chunkAlignment;
         _initialAlignmentPadding = pool._initialAlignmentPadding;
         _chunkCount              = pool._chunkCount;
         _head                    = std::exchange(pool._head, nullptr);
-        _telemetry = std::exchange(pool._telemetry,
-                                   getTelemetryInstance<TelemetryPolicy>(_poolSize, _chunkSize, _chunkAlignment));
+        _telemetry =
+            std::exchange(pool._telemetry, getTelemetryInstance<TelemetryPolicy>(_size, _chunkSize, _chunkAlignment));
 
         return *this;
     }
@@ -238,7 +238,7 @@ namespace pmm
               mt::MTPolicy MultithreadingPolicy>
     PMM_INLINE Pool<MemoryPolicy, TelemetryPolicy, SafeMode, MultithreadingPolicy>::~Pool() noexcept
         requires(MemoryPolicy == MemPolicy::Internal)
-    { memFree(_buffer, _poolSize); }
+    { memFree(_buffer, _size); }
 
 
     template <MemPolicy MemoryPolicy, TelPolicy TelemetryPolicy, SafeModePolicy SafeMode,
@@ -282,7 +282,7 @@ namespace pmm
         void* ptr) noexcept
     {
         [[maybe_unused]] const auto minFreeAddr = _buffer + _initialAlignmentPadding;
-        [[maybe_unused]] const auto maxFreeAddr = _buffer + _poolSize - _initialAlignmentPadding - _chunkSize;
+        [[maybe_unused]] const auto maxFreeAddr = _buffer + _size - _initialAlignmentPadding - _chunkSize;
         PMM_ASSERT_MSG(ptr >= minFreeAddr && ptr <= maxFreeAddr, "Out of bounds free");
         if constexpr (SafeMode == SafeModePolicy::Safe)
         {

@@ -799,7 +799,7 @@ namespace pmm
         EXPECT_EQ(initialPointer, arena2._buffer);
         EXPECT_EQ(initialOffset, arena2._offset);
         EXPECT_EQ(initialPrevOffset, arena2._prevOffset);
-        EXPECT_EQ(arenaSize, arena2._arenaSize);
+        EXPECT_EQ(arenaSize, arena2._size);
     }
 
 
@@ -821,7 +821,7 @@ namespace pmm
 
         EXPECT_EQ(initialPointer, arena2._buffer);
         EXPECT_EQ(0, arena2._offset);
-        EXPECT_EQ(arenaSize, arena2._arenaSize);
+        EXPECT_EQ(arenaSize, arena2._size);
         EXPECT_EQ(0, arena2._prevOffset);
     }
 

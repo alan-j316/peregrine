@@ -212,6 +212,16 @@ namespace pmm
         template <typename Allocator>
         constexpr void free(Allocator& allocator) noexcept;
 
+        // /**
+        //  * @brief Resize an allocator created from this memory manager.
+        //  * @details Resize the allocator's capacity.
+        //  *
+        //  * @tparam Allocator The type of allocator to resize.
+        //  * @param[in,out] allocator The allocator to resize. Must be an allocator allocated from the memory manager.
+        //  */
+        // template <typename Allocator>
+        // constexpr bool resize(Allocator& allocator) noexcept;
+
 
         /**
          * @brief Get telemetry data for the memory manager.
@@ -226,7 +236,7 @@ namespace pmm
         size_t _totalSize;
         mt::SpinLock _lock{}; // TODO: Add MT support and tests
         /// Internal TLSF allocator for managing memory for the other allocators.
-        MTTLSF<MemPolicy::External, TelemetryPolicy> _internalAllocator;
+        SafeMTTLSF<MemPolicy::External, TelemetryPolicy> _internalAllocator;
         // TODO: Add allocator tags(make tags owned by allocators)
     };
 } // namespace pmm
