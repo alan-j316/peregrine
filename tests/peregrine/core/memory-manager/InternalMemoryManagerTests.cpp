@@ -8,26 +8,11 @@
  * @copyright Copyright (c) 2026 Alan Abraham P Kochumon
  */
 
+#include "MemoryManagerTestSetup.h"
 #include "Utils.h"
 
 #include <gtest/gtest.h>
 #include <peregrine/Peregrine.h>
-
-
-/// Test Setup
-namespace
-{
-
-    using namespace pmm::constants;
-    class InternalMemoryManagerTests: public testing::Test
-    {
-    public:
-        static constexpr size_t SIZE = 100_MB;
-        pmm::MemoryManager<> manager{ SIZE };
-    };
-
-} // namespace
-
 
 
 /// +---------------------------------------------------------------------------------------+

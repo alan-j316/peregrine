@@ -8,8 +8,10 @@ target_sources(
         AliasTests.cpp
         PoolRegistry.cpp
 
+        memory-manager/MemoryManagerTestSetup.h
         memory-manager/InternalMemoryManagerTests.cpp
         memory-manager/ExternalMemoryManagerTests.cpp
+        memory-manager/MultithreadedTests.cpp
 )
 
 # Disable padded warning for Mock.h
