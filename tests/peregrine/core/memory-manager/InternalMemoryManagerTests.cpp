@@ -22,7 +22,7 @@ namespace
     class InternalMemoryManagerTests: public testing::Test
     {
     public:
-        static constexpr size_t SIZE = 50_MB;
+        static constexpr size_t SIZE = 100_MB;
         pmm::MemoryManager<> manager{ SIZE };
     };
 
@@ -130,6 +130,308 @@ TEST_F(InternalMemoryManagerTests, Free_FreesMemoryHeldBySafeMTArena)
 }
 
 
+
+TEST_F(InternalMemoryManagerTests, ResizeToSmallerSize_ResizesMemoryHeldByLocalArena)
+{
+    auto arena        = manager.createLocalArena(40_MB);
+    const auto result = manager.resize(arena, 20_MB);
+    EXPECT_TRUE(result);
+    // Ensure that the allocation is successful.
+    const auto ptr = arena.malloc(5_MB);
+    EXPECT_NE(nullptr, ptr);
+}
+
+
+TEST_F(InternalMemoryManagerTests, ResizeToSmallerSize_LocalArena_UpdatesTelemetry)
+{
+    auto arena = manager.createLocalArena(40_MB);
+    manager.resize(arena, 20_MB);
+    const auto telemetry = arena.getTelemetry();
+    EXPECT_EQ(0, telemetry.getUsedSize());
+    EXPECT_EQ(0, telemetry.getPeakUsage());
+    EXPECT_EQ(0, telemetry.getTotalPadding());
+    EXPECT_EQ(20_MB, telemetry.getFreeSize());
+}
+
+
+TEST_F(InternalMemoryManagerTests, ResizeToSameSize_ResizesMemoryHeldByLocalArena)
+{
+    auto arena        = manager.createLocalArena(40_MB);
+    const auto result = manager.resize(arena, 40_MB);
+    EXPECT_TRUE(result);
+    // Ensure that the allocation is successful.
+    const auto ptr = arena.malloc(10_MB);
+    EXPECT_NE(nullptr, ptr);
+}
+
+
+TEST_F(InternalMemoryManagerTests, ResizeToSameSize_LocalArena_DoesNotUpdateTelemetry)
+{
+    auto arena = manager.createLocalArena(40_MB);
+    static_cast<void>(arena.malloc(1_KB));
+    static_cast<void>(arena.malloc(1_KB, 128));
+    static_cast<void>(arena.malloc(1_KB));
+    const auto oldTelemetry = arena.getTelemetry();
+
+    manager.resize(arena, 40_MB);
+    const auto telemetry = arena.getTelemetry();
+    EXPECT_EQ(oldTelemetry.getUsedSize(), telemetry.getUsedSize());
+    EXPECT_EQ(oldTelemetry.getPeakUsage(), telemetry.getPeakUsage());
+    EXPECT_EQ(oldTelemetry.getMinUsage(), telemetry.getMinUsage());
+    EXPECT_EQ(oldTelemetry.getTotalPadding(), telemetry.getTotalPadding());
+    EXPECT_EQ(oldTelemetry.getFreeSize(), telemetry.getFreeSize());
+}
+
+
+TEST_F(InternalMemoryManagerTests, ResizeToLargerSize_ResizesMemoryHeldByLocalArena)
+{
+    auto arena        = manager.createLocalArena(40_MB);
+    const auto result = manager.resize(arena, 50_MB);
+    EXPECT_TRUE(result);
+    // Ensure that the allocation is successful.
+    const auto ptr = arena.malloc(45_MB);
+    EXPECT_NE(nullptr, ptr);
+}
+
+
+TEST_F(InternalMemoryManagerTests, ResizeToLargerSize_LocalArena_UpdatesTelemetry)
+{
+    auto arena = manager.createLocalArena(40_MB);
+    manager.resize(arena, 50_MB);
+    const auto telemetry = arena.getTelemetry();
+    EXPECT_EQ(0, telemetry.getUsedSize());
+    EXPECT_EQ(0, telemetry.getPeakUsage());
+    EXPECT_EQ(0, telemetry.getTotalPadding());
+    EXPECT_EQ(50_MB, telemetry.getFreeSize());
+}
+
+
+TEST_F(InternalMemoryManagerTests, ResizeToSmallerSize_ResizesMemoryHeldBySafeLocalArena)
+{
+    auto arena        = manager.createSafeLocalArena(40_MB);
+    const auto result = manager.resize(arena, 20_MB);
+    EXPECT_TRUE(result);
+    // Ensure that the allocation is successful.
+    const auto ptr = arena.malloc(5_MB);
+    EXPECT_NE(nullptr, ptr);
+}
+
+
+TEST_F(InternalMemoryManagerTests, ResizeToSmallerSize_SafeLocalArena_UpdatesTelemetry)
+{
+    auto arena = manager.createSafeLocalArena(40_MB);
+    manager.resize(arena, 20_MB);
+    const auto telemetry = arena.getTelemetry();
+    EXPECT_EQ(0, telemetry.getUsedSize());
+    EXPECT_EQ(0, telemetry.getPeakUsage());
+    EXPECT_EQ(0, telemetry.getTotalPadding());
+    EXPECT_EQ(20_MB, telemetry.getFreeSize());
+}
+
+
+TEST_F(InternalMemoryManagerTests, ResizeToSameSize_ResizesMemoryHeldBySafeLocalArena)
+{
+    auto arena        = manager.createSafeLocalArena(40_MB);
+    const auto result = manager.resize(arena, 40_MB);
+    EXPECT_TRUE(result);
+    // Ensure that the allocation is successful.
+    const auto ptr = arena.malloc(10_MB);
+    EXPECT_NE(nullptr, ptr);
+}
+
+
+TEST_F(InternalMemoryManagerTests, ResizeToSameSize_SafeLocalArena_DoesNotUpdateTelemetry)
+{
+    auto arena = manager.createSafeLocalArena(40_MB);
+    static_cast<void>(arena.malloc(1_KB));
+    static_cast<void>(arena.malloc(1_KB, 128));
+    static_cast<void>(arena.malloc(1_KB));
+    const auto oldTelemetry = arena.getTelemetry();
+
+    manager.resize(arena, 40_MB);
+    const auto telemetry = arena.getTelemetry();
+    EXPECT_EQ(oldTelemetry.getUsedSize(), telemetry.getUsedSize());
+    EXPECT_EQ(oldTelemetry.getPeakUsage(), telemetry.getPeakUsage());
+    EXPECT_EQ(oldTelemetry.getMinUsage(), telemetry.getMinUsage());
+    EXPECT_EQ(oldTelemetry.getTotalPadding(), telemetry.getTotalPadding());
+    EXPECT_EQ(oldTelemetry.getFreeSize(), telemetry.getFreeSize());
+}
+
+
+TEST_F(InternalMemoryManagerTests, ResizeToLargerSize_ResizesMemoryHeldBySafeLocalArena)
+{
+    auto arena        = manager.createSafeLocalArena(40_MB);
+    const auto result = manager.resize(arena, 50_MB);
+    EXPECT_TRUE(result);
+    // Ensure that the allocation is successful.
+    const auto ptr = arena.malloc(45_MB);
+    EXPECT_NE(nullptr, ptr);
+}
+
+
+TEST_F(InternalMemoryManagerTests, ResizeToLargerSize_SafeLocalArena_UpdatesTelemetry)
+{
+    auto arena = manager.createSafeLocalArena(40_MB);
+    manager.resize(arena, 50_MB);
+    const auto telemetry = arena.getTelemetry();
+    EXPECT_EQ(0, telemetry.getUsedSize());
+    EXPECT_EQ(0, telemetry.getPeakUsage());
+    EXPECT_EQ(0, telemetry.getTotalPadding());
+    EXPECT_EQ(50_MB, telemetry.getFreeSize());
+}
+
+
+TEST_F(InternalMemoryManagerTests, ResizeToSmallerSize_ResizesMemoryHeldByMTArena)
+{
+    auto arena        = manager.createMTArena(40_MB);
+    const auto result = manager.resize(arena, 20_MB);
+    EXPECT_TRUE(result);
+    // Ensure that the allocation is successful.
+    const auto ptr = arena.malloc(5_MB);
+    EXPECT_NE(nullptr, ptr);
+}
+
+
+TEST_F(InternalMemoryManagerTests, ResizeToSmallerSize_MTArena_UpdatesTelemetry)
+{
+    auto arena = manager.createMTArena(40_MB);
+    manager.resize(arena, 20_MB);
+    const auto telemetry = arena.getTelemetry();
+    EXPECT_EQ(0, telemetry.getUsedSize());
+    EXPECT_EQ(0, telemetry.getPeakUsage());
+    EXPECT_EQ(0, telemetry.getTotalPadding());
+    EXPECT_EQ(20_MB, telemetry.getFreeSize());
+}
+
+
+TEST_F(InternalMemoryManagerTests, ResizeToSameSize_ResizesMemoryHeldByMTArena)
+{
+    auto arena        = manager.createMTArena(40_MB);
+    const auto result = manager.resize(arena, 40_MB);
+    EXPECT_TRUE(result);
+    // Ensure that the allocation is successful.
+    const auto ptr = arena.malloc(10_MB);
+    EXPECT_NE(nullptr, ptr);
+}
+
+
+TEST_F(InternalMemoryManagerTests, ResizeToSameSize_MTArena_DoesNotUpdateTelemetry)
+{
+    auto arena = manager.createMTArena(40_MB);
+    static_cast<void>(arena.malloc(1_KB));
+    static_cast<void>(arena.malloc(1_KB, 128));
+    static_cast<void>(arena.malloc(1_KB));
+    const auto oldTelemetry = arena.getTelemetry();
+
+    manager.resize(arena, 40_MB);
+    const auto telemetry = arena.getTelemetry();
+    EXPECT_EQ(oldTelemetry.getUsedSize(), telemetry.getUsedSize());
+    EXPECT_EQ(oldTelemetry.getPeakUsage(), telemetry.getPeakUsage());
+    EXPECT_EQ(oldTelemetry.getMinUsage(), telemetry.getMinUsage());
+    EXPECT_EQ(oldTelemetry.getTotalPadding(), telemetry.getTotalPadding());
+    EXPECT_EQ(oldTelemetry.getFreeSize(), telemetry.getFreeSize());
+}
+
+
+TEST_F(InternalMemoryManagerTests, ResizeToLargerSize_ResizesMemoryHeldByMTArena)
+{
+    auto arena        = manager.createMTArena(40_MB);
+    const auto result = manager.resize(arena, 50_MB);
+    EXPECT_TRUE(result);
+    // Ensure that the allocation is successful.
+    const auto ptr = arena.malloc(45_MB);
+    EXPECT_NE(nullptr, ptr);
+}
+
+
+TEST_F(InternalMemoryManagerTests, ResizeToLargerSize_MTArena_UpdatesTelemetry)
+{
+    auto arena = manager.createMTArena(40_MB);
+    manager.resize(arena, 50_MB);
+    const auto telemetry = arena.getTelemetry();
+    EXPECT_EQ(0, telemetry.getUsedSize());
+    EXPECT_EQ(0, telemetry.getPeakUsage());
+    EXPECT_EQ(0, telemetry.getTotalPadding());
+    EXPECT_EQ(50_MB, telemetry.getFreeSize());
+}
+
+
+TEST_F(InternalMemoryManagerTests, ResizeToSmallerSize_ResizesMemoryHeldBySafeMTArena)
+{
+    auto arena        = manager.createSafeMTArena(40_MB);
+    const auto result = manager.resize(arena, 20_MB);
+    EXPECT_TRUE(result);
+    // Ensure that the allocation is successful.
+    const auto ptr = arena.malloc(5_MB);
+    EXPECT_NE(nullptr, ptr);
+}
+
+
+TEST_F(InternalMemoryManagerTests, ResizeToSmallerSize_SafeMTArena_UpdatesTelemetry)
+{
+    auto arena = manager.createSafeMTArena(40_MB);
+    manager.resize(arena, 20_MB);
+    const auto telemetry = arena.getTelemetry();
+    EXPECT_EQ(0, telemetry.getUsedSize());
+    EXPECT_EQ(0, telemetry.getPeakUsage());
+    EXPECT_EQ(0, telemetry.getTotalPadding());
+    EXPECT_EQ(20_MB, telemetry.getFreeSize());
+}
+
+
+TEST_F(InternalMemoryManagerTests, ResizeToSameSize_ResizesMemoryHeldBySafeMTArena)
+{
+    auto arena        = manager.createSafeMTArena(40_MB);
+    const auto result = manager.resize(arena, 40_MB);
+    EXPECT_TRUE(result);
+    // Ensure that the allocation is successful.
+    const auto ptr = arena.malloc(10_MB);
+    EXPECT_NE(nullptr, ptr);
+}
+
+
+TEST_F(InternalMemoryManagerTests, ResizeToSameSize_SafeMTArena_DoesNotUpdateTelemetry)
+{
+    auto arena = manager.createSafeMTArena(40_MB);
+    static_cast<void>(arena.malloc(1_KB));
+    static_cast<void>(arena.malloc(1_KB, 128));
+    static_cast<void>(arena.malloc(1_KB));
+    const auto oldTelemetry = arena.getTelemetry();
+
+    manager.resize(arena, 40_MB);
+    const auto telemetry = arena.getTelemetry();
+    EXPECT_EQ(oldTelemetry.getUsedSize(), telemetry.getUsedSize());
+    EXPECT_EQ(oldTelemetry.getPeakUsage(), telemetry.getPeakUsage());
+    EXPECT_EQ(oldTelemetry.getMinUsage(), telemetry.getMinUsage());
+    EXPECT_EQ(oldTelemetry.getTotalPadding(), telemetry.getTotalPadding());
+    EXPECT_EQ(oldTelemetry.getFreeSize(), telemetry.getFreeSize());
+}
+
+
+TEST_F(InternalMemoryManagerTests, ResizeToLargerSize_ResizesMemoryHeldBySafeMTArena)
+{
+    auto arena        = manager.createSafeMTArena(40_MB);
+    const auto result = manager.resize(arena, 50_MB);
+    EXPECT_TRUE(result);
+    // Ensure that the allocation is successful.
+    const auto ptr = arena.malloc(45_MB);
+    EXPECT_NE(nullptr, ptr);
+}
+
+
+TEST_F(InternalMemoryManagerTests, ResizeToLargerSize_SafeMTArena_UpdatesTelemetry)
+{
+    auto arena = manager.createSafeMTArena(40_MB);
+    manager.resize(arena, 50_MB);
+    const auto telemetry = arena.getTelemetry();
+    EXPECT_EQ(0, telemetry.getUsedSize());
+    EXPECT_EQ(0, telemetry.getPeakUsage());
+    EXPECT_EQ(0, telemetry.getTotalPadding());
+    EXPECT_EQ(50_MB, telemetry.getFreeSize());
+}
+
+
+
 /// +---------------------------------------------------------------------------------------+
 /// |                                  STACK TESTS                                          |
 /// +---------------------------------------------------------------------------------------+
@@ -227,6 +529,316 @@ TEST_F(InternalMemoryManagerTests, Free_FreesMemoryHeldBySafeMTStack)
     auto newStack  = manager.createSafeMTStack(45_MB);
     const auto ptr = newStack.malloc(5_MB);
     EXPECT_NE(nullptr, ptr);
+}
+
+
+
+
+TEST_F(InternalMemoryManagerTests, ResizeToSmallerSize_ResizesMemoryHeldByLocalStack)
+{
+    auto stack        = manager.createLocalStack(40_MB);
+    const auto result = manager.resize(stack, 20_MB);
+    EXPECT_TRUE(result);
+    // Ensure that the allocation is successful.
+    const auto ptr = stack.malloc(5_MB);
+    EXPECT_NE(nullptr, ptr);
+}
+
+
+TEST_F(InternalMemoryManagerTests, ResizeToSmallerSize_LocalStack_UpdatesTelemetry)
+{
+    auto stack = manager.createLocalStack(40_MB);
+    manager.resize(stack, 20_MB);
+    const auto telemetry = stack.getTelemetry();
+    EXPECT_EQ(0, telemetry.getCurrentMemoryUsage());
+    EXPECT_EQ(0, telemetry.getPeakMemoryUsage());
+    EXPECT_EQ(0, telemetry.getCurrentPadding());
+    EXPECT_EQ(0, telemetry.getTotalUsage());
+    EXPECT_EQ(20_MB, telemetry.getStackSize());
+}
+
+
+TEST_F(InternalMemoryManagerTests, ResizeToSameSize_ResizesMemoryHeldByLocalStack)
+{
+    auto stack        = manager.createLocalStack(40_MB);
+    const auto result = manager.resize(stack, 40_MB);
+    EXPECT_TRUE(result);
+    // Ensure that the allocation is successful.
+    const auto ptr = stack.malloc(10_MB);
+    EXPECT_NE(nullptr, ptr);
+}
+
+
+TEST_F(InternalMemoryManagerTests, ResizeToSameSize_LocalStack_DoesNotUpdateTelemetry)
+{
+    auto stack = manager.createLocalStack(40_MB);
+    static_cast<void>(stack.malloc(1_KB));
+    static_cast<void>(stack.malloc(1_KB, 128));
+    static_cast<void>(stack.malloc(1_KB));
+    const auto oldTelemetry = stack.getTelemetry();
+
+    manager.resize(stack, 40_MB);
+    const auto telemetry = stack.getTelemetry();
+    EXPECT_EQ(oldTelemetry.getCurrentMemoryUsage(), telemetry.getCurrentMemoryUsage());
+    EXPECT_EQ(oldTelemetry.getPeakMemoryUsage(), telemetry.getPeakMemoryUsage());
+    EXPECT_EQ(oldTelemetry.getCurrentPadding(), telemetry.getCurrentPadding());
+    EXPECT_EQ(oldTelemetry.getTotalUsage(), telemetry.getTotalUsage());
+    EXPECT_EQ(oldTelemetry.getStackSize(), telemetry.getStackSize());
+}
+
+
+TEST_F(InternalMemoryManagerTests, ResizeToLargerSize_ResizesMemoryHeldByLocalStack)
+{
+    auto stack        = manager.createLocalStack(40_MB);
+    const auto result = manager.resize(stack, 50_MB);
+    EXPECT_TRUE(result);
+    // Ensure that the allocation is successful.
+    const auto ptr = stack.malloc(45_MB);
+    EXPECT_NE(nullptr, ptr);
+}
+
+
+TEST_F(InternalMemoryManagerTests, ResizeToLargerSize_LocalStack_UpdatesTelemetry)
+{
+    auto stack = manager.createLocalStack(40_MB);
+    manager.resize(stack, 50_MB);
+    const auto telemetry = stack.getTelemetry();
+    EXPECT_EQ(0, telemetry.getCurrentMemoryUsage());
+    EXPECT_EQ(0, telemetry.getPeakMemoryUsage());
+    EXPECT_EQ(0, telemetry.getCurrentPadding());
+    EXPECT_EQ(0, telemetry.getTotalUsage());
+    EXPECT_EQ(50_MB, telemetry.getStackSize());
+}
+
+
+TEST_F(InternalMemoryManagerTests, ResizeToSmallerSize_ResizesMemoryHeldBySafeLocalStack)
+{
+    auto stack        = manager.createSafeLocalStack(40_MB);
+    const auto result = manager.resize(stack, 20_MB);
+    EXPECT_TRUE(result);
+    // Ensure that the allocation is successful.
+    const auto ptr = stack.malloc(5_MB);
+    EXPECT_NE(nullptr, ptr);
+}
+
+
+TEST_F(InternalMemoryManagerTests, ResizeToSmallerSize_SafeLocalStack_UpdatesTelemetry)
+{
+    auto stack = manager.createSafeLocalStack(40_MB);
+    manager.resize(stack, 20_MB);
+    const auto telemetry = stack.getTelemetry();
+    EXPECT_EQ(0, telemetry.getCurrentMemoryUsage());
+    EXPECT_EQ(0, telemetry.getPeakMemoryUsage());
+    EXPECT_EQ(0, telemetry.getCurrentPadding());
+    EXPECT_EQ(0, telemetry.getTotalUsage());
+    EXPECT_EQ(20_MB, telemetry.getStackSize());
+}
+
+
+TEST_F(InternalMemoryManagerTests, ResizeToSameSize_ResizesMemoryHeldBySafeLocalStack)
+{
+    auto stack        = manager.createSafeLocalStack(40_MB);
+    const auto result = manager.resize(stack, 40_MB);
+    EXPECT_TRUE(result);
+    // Ensure that the allocation is successful.
+    const auto ptr = stack.malloc(10_MB);
+    EXPECT_NE(nullptr, ptr);
+}
+
+
+TEST_F(InternalMemoryManagerTests, ResizeToSameSize_SafeLocalStack_DoesNotUpdateTelemetry)
+{
+    auto stack = manager.createSafeLocalStack(40_MB);
+    static_cast<void>(stack.malloc(1_KB));
+    static_cast<void>(stack.malloc(1_KB, 128));
+    static_cast<void>(stack.malloc(1_KB));
+    const auto oldTelemetry = stack.getTelemetry();
+
+    manager.resize(stack, 40_MB);
+    const auto telemetry = stack.getTelemetry();
+    EXPECT_EQ(oldTelemetry.getCurrentMemoryUsage(), telemetry.getCurrentMemoryUsage());
+    EXPECT_EQ(oldTelemetry.getPeakMemoryUsage(), telemetry.getPeakMemoryUsage());
+    EXPECT_EQ(oldTelemetry.getCurrentPadding(), telemetry.getCurrentPadding());
+    EXPECT_EQ(oldTelemetry.getTotalUsage(), telemetry.getTotalUsage());
+    EXPECT_EQ(oldTelemetry.getStackSize(), telemetry.getStackSize());
+}
+
+
+TEST_F(InternalMemoryManagerTests, ResizeToLargerSize_ResizesMemoryHeldBySafeLocalStack)
+{
+    auto stack        = manager.createSafeLocalStack(40_MB);
+    const auto result = manager.resize(stack, 50_MB);
+    EXPECT_TRUE(result);
+    // Ensure that the allocation is successful.
+    const auto ptr = stack.malloc(45_MB);
+    EXPECT_NE(nullptr, ptr);
+}
+
+
+TEST_F(InternalMemoryManagerTests, ResizeToLargerSize_SafeLocalStack_UpdatesTelemetry)
+{
+    auto stack = manager.createSafeLocalStack(40_MB);
+    manager.resize(stack, 50_MB);
+    const auto telemetry = stack.getTelemetry();
+    EXPECT_EQ(0, telemetry.getCurrentMemoryUsage());
+    EXPECT_EQ(0, telemetry.getPeakMemoryUsage());
+    EXPECT_EQ(0, telemetry.getCurrentPadding());
+    EXPECT_EQ(0, telemetry.getTotalUsage());
+    EXPECT_EQ(50_MB, telemetry.getStackSize());
+}
+
+
+TEST_F(InternalMemoryManagerTests, ResizeToSmallerSize_ResizesMemoryHeldByMTStack)
+{
+    auto stack        = manager.createMTStack(40_MB);
+    const auto result = manager.resize(stack, 20_MB);
+    EXPECT_TRUE(result);
+    // Ensure that the allocation is successful.
+    const auto ptr = stack.malloc(5_MB);
+    EXPECT_NE(nullptr, ptr);
+}
+
+
+TEST_F(InternalMemoryManagerTests, ResizeToSmallerSize_MTStack_UpdatesTelemetry)
+{
+    auto stack = manager.createMTStack(40_MB);
+    manager.resize(stack, 20_MB);
+    const auto telemetry = stack.getTelemetry();
+    EXPECT_EQ(0, telemetry.getCurrentMemoryUsage());
+    EXPECT_EQ(0, telemetry.getPeakMemoryUsage());
+    EXPECT_EQ(0, telemetry.getCurrentPadding());
+    EXPECT_EQ(0, telemetry.getTotalUsage());
+    EXPECT_EQ(20_MB, telemetry.getStackSize());
+}
+
+
+TEST_F(InternalMemoryManagerTests, ResizeToSameSize_ResizesMemoryHeldByMTStack)
+{
+    auto stack        = manager.createMTStack(40_MB);
+    const auto result = manager.resize(stack, 40_MB);
+    EXPECT_TRUE(result);
+    // Ensure that the allocation is successful.
+    const auto ptr = stack.malloc(10_MB);
+    EXPECT_NE(nullptr, ptr);
+}
+
+
+TEST_F(InternalMemoryManagerTests, ResizeToSameSize_MTStack_DoesNotUpdateTelemetry)
+{
+    auto stack = manager.createMTStack(40_MB);
+    static_cast<void>(stack.malloc(1_KB));
+    static_cast<void>(stack.malloc(1_KB, 128));
+    static_cast<void>(stack.malloc(1_KB));
+    const auto oldTelemetry = stack.getTelemetry();
+
+    manager.resize(stack, 40_MB);
+    const auto telemetry = stack.getTelemetry();
+    EXPECT_EQ(oldTelemetry.getCurrentMemoryUsage(), telemetry.getCurrentMemoryUsage());
+    EXPECT_EQ(oldTelemetry.getPeakMemoryUsage(), telemetry.getPeakMemoryUsage());
+    EXPECT_EQ(oldTelemetry.getCurrentPadding(), telemetry.getCurrentPadding());
+    EXPECT_EQ(oldTelemetry.getTotalUsage(), telemetry.getTotalUsage());
+    EXPECT_EQ(oldTelemetry.getStackSize(), telemetry.getStackSize());
+}
+
+
+TEST_F(InternalMemoryManagerTests, ResizeToLargerSize_ResizesMemoryHeldByMTStack)
+{
+    auto stack        = manager.createMTStack(40_MB);
+    const auto result = manager.resize(stack, 50_MB);
+    EXPECT_TRUE(result);
+    // Ensure that the allocation is successful.
+    const auto ptr = stack.malloc(45_MB);
+    EXPECT_NE(nullptr, ptr);
+}
+
+
+TEST_F(InternalMemoryManagerTests, ResizeToLargerSize_MTStack_UpdatesTelemetry)
+{
+    auto stack = manager.createMTStack(40_MB);
+    manager.resize(stack, 50_MB);
+    const auto telemetry = stack.getTelemetry();
+    EXPECT_EQ(0, telemetry.getCurrentMemoryUsage());
+    EXPECT_EQ(0, telemetry.getPeakMemoryUsage());
+    EXPECT_EQ(0, telemetry.getCurrentPadding());
+    EXPECT_EQ(0, telemetry.getTotalUsage());
+    EXPECT_EQ(50_MB, telemetry.getStackSize());
+}
+
+
+TEST_F(InternalMemoryManagerTests, ResizeToSmallerSize_ResizesMemoryHeldBySafeMTStack)
+{
+    auto stack        = manager.createSafeMTStack(40_MB);
+    const auto result = manager.resize(stack, 20_MB);
+    EXPECT_TRUE(result);
+    // Ensure that the allocation is successful.
+    const auto ptr = stack.malloc(5_MB);
+    EXPECT_NE(nullptr, ptr);
+}
+
+
+TEST_F(InternalMemoryManagerTests, ResizeToSmallerSize_SafeMTStack_UpdatesTelemetry)
+{
+    auto stack = manager.createSafeMTStack(40_MB);
+    manager.resize(stack, 20_MB);
+    const auto telemetry = stack.getTelemetry();
+    EXPECT_EQ(0, telemetry.getCurrentMemoryUsage());
+    EXPECT_EQ(0, telemetry.getPeakMemoryUsage());
+    EXPECT_EQ(0, telemetry.getCurrentPadding());
+    EXPECT_EQ(0, telemetry.getTotalUsage());
+    EXPECT_EQ(20_MB, telemetry.getStackSize());
+}
+
+
+TEST_F(InternalMemoryManagerTests, ResizeToSameSize_ResizesMemoryHeldBySafeMTStack)
+{
+    auto stack        = manager.createSafeMTStack(40_MB);
+    const auto result = manager.resize(stack, 40_MB);
+    EXPECT_TRUE(result);
+    // Ensure that the allocation is successful.
+    const auto ptr = stack.malloc(10_MB);
+    EXPECT_NE(nullptr, ptr);
+}
+
+
+TEST_F(InternalMemoryManagerTests, ResizeToSameSize_SafeMTStack_DoesNotUpdateTelemetry)
+{
+    auto stack = manager.createSafeMTStack(40_MB);
+    static_cast<void>(stack.malloc(1_KB));
+    static_cast<void>(stack.malloc(1_KB, 128));
+    static_cast<void>(stack.malloc(1_KB));
+    const auto oldTelemetry = stack.getTelemetry();
+
+    manager.resize(stack, 40_MB);
+    const auto telemetry = stack.getTelemetry();
+    EXPECT_EQ(oldTelemetry.getCurrentMemoryUsage(), telemetry.getCurrentMemoryUsage());
+    EXPECT_EQ(oldTelemetry.getPeakMemoryUsage(), telemetry.getPeakMemoryUsage());
+    EXPECT_EQ(oldTelemetry.getCurrentPadding(), telemetry.getCurrentPadding());
+    EXPECT_EQ(oldTelemetry.getTotalUsage(), telemetry.getTotalUsage());
+    EXPECT_EQ(oldTelemetry.getStackSize(), telemetry.getStackSize());
+}
+
+
+TEST_F(InternalMemoryManagerTests, ResizeToLargerSize_ResizesMemoryHeldBySafeMTStack)
+{
+    auto stack        = manager.createSafeMTStack(40_MB);
+    const auto result = manager.resize(stack, 50_MB);
+    EXPECT_TRUE(result);
+    // Ensure that the allocation is successful.
+    const auto ptr = stack.malloc(45_MB);
+    EXPECT_NE(nullptr, ptr);
+}
+
+
+TEST_F(InternalMemoryManagerTests, ResizeToLargerSize_SafeMTStack_UpdatesTelemetry)
+{
+    auto stack = manager.createSafeMTStack(40_MB);
+    manager.resize(stack, 50_MB);
+    const auto telemetry = stack.getTelemetry();
+    EXPECT_EQ(0, telemetry.getCurrentMemoryUsage());
+    EXPECT_EQ(0, telemetry.getPeakMemoryUsage());
+    EXPECT_EQ(0, telemetry.getCurrentPadding());
+    EXPECT_EQ(0, telemetry.getTotalUsage());
+    EXPECT_EQ(50_MB, telemetry.getStackSize());
 }
 
 
@@ -418,11 +1030,381 @@ TEST_F(InternalMemoryManagerTests, Free_FreesMemoryHeldBySafeMTPool)
     auto pool = manager.createSafeMTPool(40, 1_MB);
     manager.free(pool);
     // Ensure that the allocation is successful. Set the value is returned by copy
-    // we can try mallocing a small chunk and it shouldn't be a nulltpr.
+    // we can try mallocing a small chunk, and it shouldn't be a nulltpr.
     auto newPool   = manager.createSafeMTPool(45, 1_MB);
     const auto ptr = newPool.malloc();
     EXPECT_NE(nullptr, ptr);
 }
+
+
+TEST_F(InternalMemoryManagerTests, ResizeToSmallerSize_ResizesMemoryHeldByLocalPool)
+{
+    constexpr auto newCapacity(1000);
+    auto pool         = manager.createLocalPool(4000, 1_KB, 128);
+    const auto result = manager.resize(pool, newCapacity, 2_KB, 16);
+    EXPECT_TRUE(result);
+    // Ensure that the allocation is successful.
+    for (uint32_t i{ 0 }; i < newCapacity; ++i)
+    {
+        const auto ptr = pool.malloc();
+        EXPECT_NE(nullptr, ptr);
+    }
+}
+
+
+TEST_F(InternalMemoryManagerTests, ResizeToSmallerSize_LocalPool_UpdatesTelemetry)
+{
+    constexpr auto newCapacity(1000);
+    auto pool = manager.createLocalPool(4000, 1_KB, 128);
+    manager.resize(pool, newCapacity, 2_KB, 16);
+    const auto telemetry = pool.getTelemetry();
+    EXPECT_EQ(0, telemetry.getUsedSize());
+    EXPECT_EQ(2_KB, telemetry.getChunkSize());
+    EXPECT_EQ(0, telemetry.getPadding());
+    EXPECT_EQ(0, telemetry.getWastedSize());
+    EXPECT_EQ(newCapacity * 2_KB, telemetry.getPoolSize());
+}
+
+
+TEST_F(InternalMemoryManagerTests, ResizeToSameSize_ResizesMemoryHeldByLocalPool)
+{
+    constexpr auto newCapacity(4000);
+    auto pool         = manager.createLocalPool(4000, 1_KB, 128);
+    const auto result = manager.resize(pool, newCapacity, 1_KB, 128);
+    EXPECT_TRUE(result);
+    // Ensure that the allocation is successful.
+    for (uint32_t i{ 0 }; i < newCapacity; ++i)
+    {
+        const auto ptr = pool.malloc();
+        EXPECT_NE(nullptr, ptr);
+    }
+}
+
+
+TEST_F(InternalMemoryManagerTests, ResizeToSameSize_LocalPool_DoesNotUpdatesTelemetry)
+{
+    constexpr auto newCapacity(4000);
+    auto pool = manager.createLocalPool(4000, 1_KB, 128);
+    static_cast<void>(pool.malloc());
+    static_cast<void>(pool.malloc());
+    static_cast<void>(pool.malloc());
+    const auto oldTelemetry = pool.getTelemetry();
+
+    manager.resize(pool, newCapacity, 1_KB, 128);
+    const auto telemetry = pool.getTelemetry();
+    EXPECT_EQ(oldTelemetry.getUsedSize(), telemetry.getUsedSize());
+    EXPECT_EQ(oldTelemetry.getChunkSize(), telemetry.getChunkSize());
+    EXPECT_EQ(oldTelemetry.getPadding(), telemetry.getPadding());
+    EXPECT_EQ(oldTelemetry.getWastedSize(), telemetry.getWastedSize());
+    EXPECT_EQ(oldTelemetry.getPoolSize(), telemetry.getPoolSize());
+}
+
+
+TEST_F(InternalMemoryManagerTests, ResizeToLargerSize_ResizesMemoryHeldByLocalPool)
+{
+    constexpr auto newCapacity(5000);
+    auto pool         = manager.createLocalPool(4000, 1_KB, 128);
+    const auto result = manager.resize(pool, newCapacity, 2_KB, 16);
+    EXPECT_TRUE(result);
+    // Ensure that the allocation is successful.
+    for (uint32_t i{ 0 }; i < newCapacity; ++i)
+    {
+        const auto ptr = pool.malloc();
+        EXPECT_NE(nullptr, ptr);
+    }
+}
+
+
+TEST_F(InternalMemoryManagerTests, ResizeToLargerSize_LocalPool_UpdatesTelemetry)
+{
+    constexpr auto newCapacity(5000);
+    auto pool = manager.createLocalPool(4000, 1_KB, 128);
+    manager.resize(pool, newCapacity, 2_KB, 16);
+    const auto telemetry = pool.getTelemetry();
+    EXPECT_EQ(0, telemetry.getUsedSize());
+    EXPECT_EQ(2_KB, telemetry.getChunkSize());
+    EXPECT_EQ(0, telemetry.getPadding());
+    EXPECT_EQ(0, telemetry.getWastedSize());
+    EXPECT_EQ(newCapacity * 2_KB, telemetry.getPoolSize());
+}
+
+
+TEST_F(InternalMemoryManagerTests, ResizeToSmallerSize_ResizesMemoryHeldBySafeLocalPool)
+{
+    constexpr auto newCapacity(1000);
+    auto pool         = manager.createSafeLocalPool(4000, 1_KB, 128);
+    const auto result = manager.resize(pool, newCapacity, 2_KB, 16);
+    EXPECT_TRUE(result);
+    // Ensure that the allocation is successful.
+    for (uint32_t i{ 0 }; i < newCapacity; ++i)
+    {
+        const auto ptr = pool.malloc();
+        EXPECT_NE(nullptr, ptr);
+    }
+}
+
+
+TEST_F(InternalMemoryManagerTests, ResizeToSmallerSize_SafeLocalPool_UpdatesTelemetry)
+{
+    constexpr auto newCapacity(1000);
+    auto pool = manager.createSafeLocalPool(4000, 1_KB, 128);
+    manager.resize(pool, newCapacity, 2_KB, 16);
+    const auto telemetry = pool.getTelemetry();
+    EXPECT_EQ(0, telemetry.getUsedSize());
+    EXPECT_EQ(2_KB, telemetry.getChunkSize());
+    EXPECT_EQ(0, telemetry.getPadding());
+    EXPECT_EQ(0, telemetry.getWastedSize());
+    EXPECT_EQ(newCapacity * 2_KB, telemetry.getPoolSize());
+}
+
+
+TEST_F(InternalMemoryManagerTests, ResizeToSameSize_ResizesMemoryHeldBySafeLocalPool)
+{
+    constexpr auto newCapacity(4000);
+    auto pool         = manager.createSafeLocalPool(4000, 1_KB, 128);
+    const auto result = manager.resize(pool, newCapacity, 1_KB, 128);
+    EXPECT_TRUE(result);
+    // Ensure that the allocation is successful.
+    for (uint32_t i{ 0 }; i < newCapacity; ++i)
+    {
+        const auto ptr = pool.malloc();
+        EXPECT_NE(nullptr, ptr);
+    }
+}
+
+
+TEST_F(InternalMemoryManagerTests, ResizeToSameSize_SafeLocalPool_DoesNotUpdatesTelemetry)
+{
+    constexpr auto newCapacity(4000);
+    auto pool = manager.createSafeLocalPool(4000, 1_KB, 128);
+    static_cast<void>(pool.malloc());
+    static_cast<void>(pool.malloc());
+    static_cast<void>(pool.malloc());
+    const auto oldTelemetry = pool.getTelemetry();
+
+    manager.resize(pool, newCapacity, 1_KB, 128);
+    const auto telemetry = pool.getTelemetry();
+    EXPECT_EQ(oldTelemetry.getUsedSize(), telemetry.getUsedSize());
+    EXPECT_EQ(oldTelemetry.getChunkSize(), telemetry.getChunkSize());
+    EXPECT_EQ(oldTelemetry.getPadding(), telemetry.getPadding());
+    EXPECT_EQ(oldTelemetry.getWastedSize(), telemetry.getWastedSize());
+    EXPECT_EQ(oldTelemetry.getPoolSize(), telemetry.getPoolSize());
+}
+
+
+TEST_F(InternalMemoryManagerTests, ResizeToLargerSize_ResizesMemoryHeldBySafeLocalPool)
+{
+    constexpr auto newCapacity(5000);
+    auto pool         = manager.createSafeLocalPool(4000, 1_KB, 128);
+    const auto result = manager.resize(pool, newCapacity, 2_KB, 16);
+    EXPECT_TRUE(result);
+    // Ensure that the allocation is successful.
+    for (uint32_t i{ 0 }; i < newCapacity; ++i)
+    {
+        const auto ptr = pool.malloc();
+        EXPECT_NE(nullptr, ptr);
+    }
+}
+
+
+TEST_F(InternalMemoryManagerTests, ResizeToLargerSize_SafeLocalPool_UpdatesTelemetry)
+{
+    constexpr auto newCapacity(5000);
+    auto pool = manager.createSafeLocalPool(4000, 1_KB, 128);
+    manager.resize(pool, newCapacity, 2_KB, 16);
+    const auto telemetry = pool.getTelemetry();
+    EXPECT_EQ(0, telemetry.getUsedSize());
+    EXPECT_EQ(2_KB, telemetry.getChunkSize());
+    EXPECT_EQ(0, telemetry.getPadding());
+    EXPECT_EQ(0, telemetry.getWastedSize());
+    EXPECT_EQ(newCapacity * 2_KB, telemetry.getPoolSize());
+}
+
+
+
+TEST_F(InternalMemoryManagerTests, ResizeToSmallerSize_ResizesMemoryHeldByMTPool)
+{
+    constexpr auto newCapacity(1000);
+    auto pool         = manager.createMTPool(4000, 1_KB, 128);
+    const auto result = manager.resize(pool, newCapacity, 2_KB, 16);
+    EXPECT_TRUE(result);
+    // Ensure that the allocation is successful.
+    for (uint32_t i{ 0 }; i < newCapacity; ++i)
+    {
+        const auto ptr = pool.malloc();
+        EXPECT_NE(nullptr, ptr);
+    }
+}
+
+
+TEST_F(InternalMemoryManagerTests, ResizeToSmallerSize_MTPool_UpdatesTelemetry)
+{
+    constexpr auto newCapacity(1000);
+    auto pool = manager.createMTPool(4000, 1_KB, 128);
+    manager.resize(pool, newCapacity, 2_KB, 16);
+    const auto telemetry = pool.getTelemetry();
+    EXPECT_EQ(0, telemetry.getUsedSize());
+    EXPECT_EQ(2_KB, telemetry.getChunkSize());
+    EXPECT_EQ(0, telemetry.getPadding());
+    EXPECT_EQ(0, telemetry.getWastedSize());
+    EXPECT_EQ(newCapacity * 2_KB, telemetry.getPoolSize());
+}
+
+
+TEST_F(InternalMemoryManagerTests, ResizeToSameSize_ResizesMemoryHeldByMTPool)
+{
+    constexpr auto newCapacity(4000);
+    auto pool         = manager.createMTPool(4000, 1_KB, 128);
+    const auto result = manager.resize(pool, newCapacity, 1_KB, 128);
+    EXPECT_TRUE(result);
+    // Ensure that the allocation is successful.
+    for (uint32_t i{ 0 }; i < newCapacity; ++i)
+    {
+        const auto ptr = pool.malloc();
+        EXPECT_NE(nullptr, ptr);
+    }
+}
+
+
+TEST_F(InternalMemoryManagerTests, ResizeToSameSize_MTPool_DoesNotUpdatesTelemetry)
+{
+    constexpr auto newCapacity(4000);
+    auto pool = manager.createMTPool(4000, 1_KB, 128);
+    static_cast<void>(pool.malloc());
+    static_cast<void>(pool.malloc());
+    static_cast<void>(pool.malloc());
+    const auto oldTelemetry = pool.getTelemetry();
+
+    manager.resize(pool, newCapacity, 1_KB, 128);
+    const auto telemetry = pool.getTelemetry();
+    EXPECT_EQ(oldTelemetry.getUsedSize(), telemetry.getUsedSize());
+    EXPECT_EQ(oldTelemetry.getChunkSize(), telemetry.getChunkSize());
+    EXPECT_EQ(oldTelemetry.getPadding(), telemetry.getPadding());
+    EXPECT_EQ(oldTelemetry.getWastedSize(), telemetry.getWastedSize());
+    EXPECT_EQ(oldTelemetry.getPoolSize(), telemetry.getPoolSize());
+}
+
+
+TEST_F(InternalMemoryManagerTests, ResizeToLargerSize_ResizesMemoryHeldByMTPool)
+{
+    constexpr auto newCapacity(5000);
+    auto pool         = manager.createMTPool(4000, 1_KB, 128);
+    const auto result = manager.resize(pool, newCapacity, 2_KB, 16);
+    EXPECT_TRUE(result);
+    // Ensure that the allocation is successful.
+    for (uint32_t i{ 0 }; i < newCapacity; ++i)
+    {
+        const auto ptr = pool.malloc();
+        EXPECT_NE(nullptr, ptr);
+    }
+}
+
+
+TEST_F(InternalMemoryManagerTests, ResizeToLargerSize_MTPool_UpdatesTelemetry)
+{
+    constexpr auto newCapacity(5000);
+    auto pool = manager.createMTPool(4000, 1_KB, 128);
+    manager.resize(pool, newCapacity, 2_KB, 16);
+    const auto telemetry = pool.getTelemetry();
+    EXPECT_EQ(0, telemetry.getUsedSize());
+    EXPECT_EQ(2_KB, telemetry.getChunkSize());
+    EXPECT_EQ(0, telemetry.getPadding());
+    EXPECT_EQ(0, telemetry.getWastedSize());
+    EXPECT_EQ(newCapacity * 2_KB, telemetry.getPoolSize());
+}
+
+
+TEST_F(InternalMemoryManagerTests, ResizeToSmallerSize_ResizesMemoryHeldBySafeMTPool)
+{
+    constexpr auto newCapacity(1000);
+    auto pool         = manager.createSafeMTPool(4000, 1_KB, 128);
+    const auto result = manager.resize(pool, newCapacity, 2_KB, 16);
+    EXPECT_TRUE(result);
+    // Ensure that the allocation is successful.
+    for (uint32_t i{ 0 }; i < newCapacity; ++i)
+    {
+        const auto ptr = pool.malloc();
+        EXPECT_NE(nullptr, ptr);
+    }
+}
+
+
+TEST_F(InternalMemoryManagerTests, ResizeToSmallerSize_SafeMTPool_UpdatesTelemetry)
+{
+    constexpr auto newCapacity(1000);
+    auto pool = manager.createSafeMTPool(4000, 1_KB, 128);
+    manager.resize(pool, newCapacity, 2_KB, 16);
+    const auto telemetry = pool.getTelemetry();
+    EXPECT_EQ(0, telemetry.getUsedSize());
+    EXPECT_EQ(2_KB, telemetry.getChunkSize());
+    EXPECT_EQ(0, telemetry.getPadding());
+    EXPECT_EQ(0, telemetry.getWastedSize());
+    EXPECT_EQ(newCapacity * 2_KB, telemetry.getPoolSize());
+}
+
+
+TEST_F(InternalMemoryManagerTests, ResizeToSameSize_ResizesMemoryHeldBySafeMTPool)
+{
+    constexpr auto newCapacity(4000);
+    auto pool         = manager.createSafeMTPool(4000, 1_KB, 128);
+    const auto result = manager.resize(pool, newCapacity, 1_KB, 128);
+    EXPECT_TRUE(result);
+    // Ensure that the allocation is successful.
+    for (uint32_t i{ 0 }; i < newCapacity; ++i)
+    {
+        const auto ptr = pool.malloc();
+        EXPECT_NE(nullptr, ptr);
+    }
+}
+
+
+TEST_F(InternalMemoryManagerTests, ResizeToSameSize_SafeMTPool_DoesNotUpdatesTelemetry)
+{
+    constexpr auto newCapacity(4000);
+    auto pool = manager.createSafeMTPool(4000, 1_KB, 128);
+    static_cast<void>(pool.malloc());
+    static_cast<void>(pool.malloc());
+    static_cast<void>(pool.malloc());
+    const auto oldTelemetry = pool.getTelemetry();
+
+    manager.resize(pool, newCapacity, 1_KB, 128);
+    const auto telemetry = pool.getTelemetry();
+    EXPECT_EQ(oldTelemetry.getUsedSize(), telemetry.getUsedSize());
+    EXPECT_EQ(oldTelemetry.getChunkSize(), telemetry.getChunkSize());
+    EXPECT_EQ(oldTelemetry.getPadding(), telemetry.getPadding());
+    EXPECT_EQ(oldTelemetry.getWastedSize(), telemetry.getWastedSize());
+    EXPECT_EQ(oldTelemetry.getPoolSize(), telemetry.getPoolSize());
+}
+
+
+TEST_F(InternalMemoryManagerTests, ResizeToLargerSize_ResizesMemoryHeldBySafeMTPool)
+{
+    constexpr auto newCapacity(5000);
+    auto pool         = manager.createSafeMTPool(4000, 1_KB, 128);
+    const auto result = manager.resize(pool, newCapacity, 2_KB, 16);
+    EXPECT_TRUE(result);
+    // Ensure that the allocation is successful.
+    for (uint32_t i{ 0 }; i < newCapacity; ++i)
+    {
+        const auto ptr = pool.malloc();
+        EXPECT_NE(nullptr, ptr);
+    }
+}
+
+
+TEST_F(InternalMemoryManagerTests, ResizeToLargerSize_SafeMTPool_UpdatesTelemetry)
+{
+    constexpr auto newCapacity(5000);
+    auto pool = manager.createSafeMTPool(4000, 1_KB, 128);
+    manager.resize(pool, newCapacity, 2_KB, 16);
+    const auto telemetry = pool.getTelemetry();
+    EXPECT_EQ(0, telemetry.getUsedSize());
+    EXPECT_EQ(2_KB, telemetry.getChunkSize());
+    EXPECT_EQ(0, telemetry.getPadding());
+    EXPECT_EQ(0, telemetry.getWastedSize());
+    EXPECT_EQ(newCapacity * 2_KB, telemetry.getPoolSize());
+}
+
 
 
 /// +---------------------------------------------------------------------------------------+
@@ -522,6 +1504,318 @@ TEST_F(InternalMemoryManagerTests, Free_FreesMemoryHeldBySafeMTTLSF)
     auto newTLSF   = manager.createSafeMTTLSF(45_MB);
     const auto ptr = newTLSF.malloc(5_MB);
     EXPECT_NE(nullptr, ptr);
+}
+
+
+TEST_F(InternalMemoryManagerTests, ResizeToSmallerSize_ResizesMemoryHeldByLocalTLSF)
+{
+    auto tlsf         = manager.createLocalTLSF(40_MB);
+    const auto result = manager.resize(tlsf, 20_MB);
+    EXPECT_TRUE(result);
+    // Ensure that the allocation is successful.
+    const auto ptr = tlsf.malloc(5_MB);
+    EXPECT_NE(nullptr, ptr);
+}
+
+
+TEST_F(InternalMemoryManagerTests, ResizeToSmallerSize_LocalTLSF_UpdatesTelemetry)
+{
+    auto tlsf = manager.createLocalTLSF(40_MB);
+    manager.resize(tlsf, 20_MB);
+    const auto telemetry = tlsf.getTelemetry();
+    EXPECT_EQ(0, telemetry.getActiveAllocations());
+    EXPECT_EQ(0, telemetry.getCurrentBufferUsage());
+    EXPECT_EQ(0, telemetry.getCurrentMetadataUsage());
+    EXPECT_EQ(0, telemetry.getLifetimeAllocations());
+    EXPECT_EQ(20_MB, telemetry.getSize());
+}
+
+
+TEST_F(InternalMemoryManagerTests, ResizeToSameSize_ResizesMemoryHeldByLocalTLSF)
+{
+    auto tlsf         = manager.createLocalTLSF(40_MB);
+    const auto result = manager.resize(tlsf, 40_MB);
+    EXPECT_TRUE(result);
+    // Ensure that the allocation is successful.
+    const auto ptr = tlsf.malloc(10_MB);
+    EXPECT_NE(nullptr, ptr);
+}
+
+
+TEST_F(InternalMemoryManagerTests, ResizeToSameSize_LocalTLSF_DoesNotUpdateTelemetry)
+{
+    auto tlsf = manager.createLocalTLSF(40_MB);
+    static_cast<void>(tlsf.malloc(1_KB));
+    static_cast<void>(tlsf.malloc(1_KB, 128));
+    static_cast<void>(tlsf.malloc(1_KB));
+    const auto oldTelemetry = tlsf.getTelemetry();
+
+    manager.resize(tlsf, 40_MB);
+    const auto telemetry = tlsf.getTelemetry();
+
+    EXPECT_EQ(oldTelemetry.getActiveAllocations(), telemetry.getActiveAllocations());
+    EXPECT_EQ(oldTelemetry.getCurrentBufferUsage(), telemetry.getCurrentBufferUsage());
+    EXPECT_EQ(oldTelemetry.getCurrentMetadataUsage(), telemetry.getCurrentMetadataUsage());
+    EXPECT_EQ(oldTelemetry.getLifetimeAllocations(), telemetry.getLifetimeAllocations());
+    EXPECT_EQ(oldTelemetry.getSize(), telemetry.getSize());
+}
+
+
+TEST_F(InternalMemoryManagerTests, ResizeToLargerSize_ResizesMemoryHeldByLocalTLSF)
+{
+    auto tlsf         = manager.createLocalTLSF(40_MB);
+    const auto result = manager.resize(tlsf, 50_MB);
+    EXPECT_TRUE(result);
+    // Ensure that the allocation is successful.
+    const auto ptr = tlsf.malloc(45_MB);
+    EXPECT_NE(nullptr, ptr);
+}
+
+
+TEST_F(InternalMemoryManagerTests, ResizeToLargerSize_LocalTLSF_UpdatesTelemetry)
+{
+    auto tlsf = manager.createLocalTLSF(40_MB);
+    manager.resize(tlsf, 50_MB);
+    const auto telemetry = tlsf.getTelemetry();
+    EXPECT_EQ(0, telemetry.getActiveAllocations());
+    EXPECT_EQ(0, telemetry.getCurrentBufferUsage());
+    EXPECT_EQ(0, telemetry.getCurrentMetadataUsage());
+    EXPECT_EQ(0, telemetry.getLifetimeAllocations());
+    EXPECT_EQ(50_MB, telemetry.getSize());
+}
+
+
+TEST_F(InternalMemoryManagerTests, ResizeToSmallerSize_ResizesMemoryHeldBySafeLocalTLSF)
+{
+    auto tlsf         = manager.createSafeLocalTLSF(40_MB);
+    const auto result = manager.resize(tlsf, 20_MB);
+    EXPECT_TRUE(result);
+    // Ensure that the allocation is successful.
+    const auto ptr = tlsf.malloc(5_MB);
+    EXPECT_NE(nullptr, ptr);
+}
+
+
+TEST_F(InternalMemoryManagerTests, ResizeToSmallerSize_SafeLocalTLSF_UpdatesTelemetry)
+{
+    auto tlsf = manager.createSafeLocalTLSF(40_MB);
+    manager.resize(tlsf, 20_MB);
+    const auto telemetry = tlsf.getTelemetry();
+    EXPECT_EQ(0, telemetry.getActiveAllocations());
+    EXPECT_EQ(0, telemetry.getCurrentBufferUsage());
+    EXPECT_EQ(0, telemetry.getCurrentMetadataUsage());
+    EXPECT_EQ(0, telemetry.getLifetimeAllocations());
+    EXPECT_EQ(20_MB, telemetry.getSize());
+}
+
+
+TEST_F(InternalMemoryManagerTests, ResizeToSameSize_ResizesMemoryHeldBySafeLocalTLSF)
+{
+    auto tlsf         = manager.createSafeLocalTLSF(40_MB);
+    const auto result = manager.resize(tlsf, 40_MB);
+    EXPECT_TRUE(result);
+    // Ensure that the allocation is successful.
+    const auto ptr = tlsf.malloc(10_MB);
+    EXPECT_NE(nullptr, ptr);
+}
+
+
+TEST_F(InternalMemoryManagerTests, ResizeToSameSize_SafeLocalTLSF_DoesNotUpdateTelemetry)
+{
+    auto tlsf = manager.createSafeLocalTLSF(40_MB);
+    static_cast<void>(tlsf.malloc(1_KB));
+    static_cast<void>(tlsf.malloc(1_KB, 128));
+    static_cast<void>(tlsf.malloc(1_KB));
+    const auto oldTelemetry = tlsf.getTelemetry();
+
+    manager.resize(tlsf, 40_MB);
+    const auto telemetry = tlsf.getTelemetry();
+
+    EXPECT_EQ(oldTelemetry.getActiveAllocations(), telemetry.getActiveAllocations());
+    EXPECT_EQ(oldTelemetry.getCurrentBufferUsage(), telemetry.getCurrentBufferUsage());
+    EXPECT_EQ(oldTelemetry.getCurrentMetadataUsage(), telemetry.getCurrentMetadataUsage());
+    EXPECT_EQ(oldTelemetry.getLifetimeAllocations(), telemetry.getLifetimeAllocations());
+    EXPECT_EQ(oldTelemetry.getSize(), telemetry.getSize());
+}
+
+
+TEST_F(InternalMemoryManagerTests, ResizeToLargerSize_ResizesMemoryHeldBySafeLocalTLSF)
+{
+    auto tlsf         = manager.createSafeLocalTLSF(40_MB);
+    const auto result = manager.resize(tlsf, 50_MB);
+    EXPECT_TRUE(result);
+    // Ensure that the allocation is successful.
+    const auto ptr = tlsf.malloc(45_MB);
+    EXPECT_NE(nullptr, ptr);
+}
+
+
+TEST_F(InternalMemoryManagerTests, ResizeToLargerSize_SafeLocalTLSF_UpdatesTelemetry)
+{
+    auto tlsf = manager.createSafeLocalTLSF(40_MB);
+    manager.resize(tlsf, 50_MB);
+    const auto telemetry = tlsf.getTelemetry();
+    EXPECT_EQ(0, telemetry.getActiveAllocations());
+    EXPECT_EQ(0, telemetry.getCurrentBufferUsage());
+    EXPECT_EQ(0, telemetry.getCurrentMetadataUsage());
+    EXPECT_EQ(0, telemetry.getLifetimeAllocations());
+    EXPECT_EQ(50_MB, telemetry.getSize());
+}
+
+
+TEST_F(InternalMemoryManagerTests, ResizeToSmallerSize_ResizesMemoryHeldByMTTLSF)
+{
+    auto tlsf         = manager.createMTTLSF(40_MB);
+    const auto result = manager.resize(tlsf, 20_MB);
+    EXPECT_TRUE(result);
+    // Ensure that the allocation is successful.
+    const auto ptr = tlsf.malloc(5_MB);
+    EXPECT_NE(nullptr, ptr);
+}
+
+
+TEST_F(InternalMemoryManagerTests, ResizeToSmallerSize_MTTLSF_UpdatesTelemetry)
+{
+    auto tlsf = manager.createMTTLSF(40_MB);
+    manager.resize(tlsf, 20_MB);
+    const auto telemetry = tlsf.getTelemetry();
+    EXPECT_EQ(0, telemetry.getActiveAllocations());
+    EXPECT_EQ(0, telemetry.getCurrentBufferUsage());
+    EXPECT_EQ(0, telemetry.getCurrentMetadataUsage());
+    EXPECT_EQ(0, telemetry.getLifetimeAllocations());
+    EXPECT_EQ(20_MB, telemetry.getSize());
+}
+
+
+TEST_F(InternalMemoryManagerTests, ResizeToSameSize_ResizesMemoryHeldByMTTLSF)
+{
+    auto tlsf         = manager.createMTTLSF(40_MB);
+    const auto result = manager.resize(tlsf, 40_MB);
+    EXPECT_TRUE(result);
+    // Ensure that the allocation is successful.
+    const auto ptr = tlsf.malloc(10_MB);
+    EXPECT_NE(nullptr, ptr);
+}
+
+
+TEST_F(InternalMemoryManagerTests, ResizeToSameSize_MTTLSF_DoesNotUpdateTelemetry)
+{
+    auto tlsf = manager.createMTTLSF(40_MB);
+    static_cast<void>(tlsf.malloc(1_KB));
+    static_cast<void>(tlsf.malloc(1_KB, 128));
+    static_cast<void>(tlsf.malloc(1_KB));
+    const auto oldTelemetry = tlsf.getTelemetry();
+
+    manager.resize(tlsf, 40_MB);
+    const auto telemetry = tlsf.getTelemetry();
+
+    EXPECT_EQ(oldTelemetry.getActiveAllocations(), telemetry.getActiveAllocations());
+    EXPECT_EQ(oldTelemetry.getCurrentBufferUsage(), telemetry.getCurrentBufferUsage());
+    EXPECT_EQ(oldTelemetry.getCurrentMetadataUsage(), telemetry.getCurrentMetadataUsage());
+    EXPECT_EQ(oldTelemetry.getLifetimeAllocations(), telemetry.getLifetimeAllocations());
+    EXPECT_EQ(oldTelemetry.getSize(), telemetry.getSize());
+}
+
+
+TEST_F(InternalMemoryManagerTests, ResizeToLargerSize_ResizesMemoryHeldByMTTLSF)
+{
+    auto tlsf         = manager.createMTTLSF(40_MB);
+    const auto result = manager.resize(tlsf, 50_MB);
+    EXPECT_TRUE(result);
+    // Ensure that the allocation is successful.
+    const auto ptr = tlsf.malloc(45_MB);
+    EXPECT_NE(nullptr, ptr);
+}
+
+
+TEST_F(InternalMemoryManagerTests, ResizeToLargerSize_MTTLSF_UpdatesTelemetry)
+{
+    auto tlsf = manager.createMTTLSF(40_MB);
+    manager.resize(tlsf, 50_MB);
+    const auto telemetry = tlsf.getTelemetry();
+    EXPECT_EQ(0, telemetry.getActiveAllocations());
+    EXPECT_EQ(0, telemetry.getCurrentBufferUsage());
+    EXPECT_EQ(0, telemetry.getCurrentMetadataUsage());
+    EXPECT_EQ(0, telemetry.getLifetimeAllocations());
+    EXPECT_EQ(50_MB, telemetry.getSize());
+}
+
+
+TEST_F(InternalMemoryManagerTests, ResizeToSmallerSize_ResizesMemoryHeldBySafeMTTLSF)
+{
+    auto tlsf         = manager.createSafeMTTLSF(40_MB);
+    const auto result = manager.resize(tlsf, 20_MB);
+    EXPECT_TRUE(result);
+    // Ensure that the allocation is successful.
+    const auto ptr = tlsf.malloc(5_MB);
+    EXPECT_NE(nullptr, ptr);
+}
+
+
+TEST_F(InternalMemoryManagerTests, ResizeToSmallerSize_SafeMTTLSF_UpdatesTelemetry)
+{
+    auto tlsf = manager.createSafeMTTLSF(40_MB);
+    manager.resize(tlsf, 20_MB);
+    const auto telemetry = tlsf.getTelemetry();
+    EXPECT_EQ(0, telemetry.getActiveAllocations());
+    EXPECT_EQ(0, telemetry.getCurrentBufferUsage());
+    EXPECT_EQ(0, telemetry.getCurrentMetadataUsage());
+    EXPECT_EQ(0, telemetry.getLifetimeAllocations());
+    EXPECT_EQ(20_MB, telemetry.getSize());
+}
+
+
+TEST_F(InternalMemoryManagerTests, ResizeToSameSize_ResizesMemoryHeldBySafeMTTLSF)
+{
+    auto tlsf         = manager.createSafeMTTLSF(40_MB);
+    const auto result = manager.resize(tlsf, 40_MB);
+    EXPECT_TRUE(result);
+    // Ensure that the allocation is successful.
+    const auto ptr = tlsf.malloc(10_MB);
+    EXPECT_NE(nullptr, ptr);
+}
+
+
+TEST_F(InternalMemoryManagerTests, ResizeToSameSize_SafeMTTLSF_DoesNotUpdateTelemetry)
+{
+    auto tlsf = manager.createSafeMTTLSF(40_MB);
+    static_cast<void>(tlsf.malloc(1_KB));
+    static_cast<void>(tlsf.malloc(1_KB, 128));
+    static_cast<void>(tlsf.malloc(1_KB));
+    const auto oldTelemetry = tlsf.getTelemetry();
+
+    manager.resize(tlsf, 40_MB);
+    const auto telemetry = tlsf.getTelemetry();
+
+    EXPECT_EQ(oldTelemetry.getActiveAllocations(), telemetry.getActiveAllocations());
+    EXPECT_EQ(oldTelemetry.getCurrentBufferUsage(), telemetry.getCurrentBufferUsage());
+    EXPECT_EQ(oldTelemetry.getCurrentMetadataUsage(), telemetry.getCurrentMetadataUsage());
+    EXPECT_EQ(oldTelemetry.getLifetimeAllocations(), telemetry.getLifetimeAllocations());
+    EXPECT_EQ(oldTelemetry.getSize(), telemetry.getSize());
+}
+
+
+TEST_F(InternalMemoryManagerTests, ResizeToLargerSize_ResizesMemoryHeldBySafeMTTLSF)
+{
+    auto tlsf         = manager.createSafeMTTLSF(40_MB);
+    const auto result = manager.resize(tlsf, 50_MB);
+    EXPECT_TRUE(result);
+    // Ensure that the allocation is successful.
+    const auto ptr = tlsf.malloc(45_MB);
+    EXPECT_NE(nullptr, ptr);
+}
+
+
+TEST_F(InternalMemoryManagerTests, ResizeToLargerSize_SafeMTTLSF_UpdatesTelemetry)
+{
+    auto tlsf = manager.createSafeMTTLSF(40_MB);
+    manager.resize(tlsf, 50_MB);
+    const auto telemetry = tlsf.getTelemetry();
+    EXPECT_EQ(0, telemetry.getActiveAllocations());
+    EXPECT_EQ(0, telemetry.getCurrentBufferUsage());
+    EXPECT_EQ(0, telemetry.getCurrentMetadataUsage());
+    EXPECT_EQ(0, telemetry.getLifetimeAllocations());
+    EXPECT_EQ(50_MB, telemetry.getSize());
 }
 
 
