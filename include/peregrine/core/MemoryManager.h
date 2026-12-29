@@ -210,14 +210,15 @@ namespace pmm
          * @param[in] allocator The allocator to free. Must be an allocator allocated from the memory manager.
          */
         template <typename Allocator>
-            requires PeregrineExternalAllocator<Allocator, TelemetryPolicy>
+            requires ExternalAllocator<Allocator, TelemetryPolicy>
         constexpr void free(const Allocator& allocator) noexcept;
 
 
         /**
          * @brief Resize an allocator created from this memory manager.
          * @details Resize the allocator's capacity. The passed in allocator will be resized to the new size.
-         * @note In case of resize failures, the allocator will not be modified.
+         * @note In case of resize failures or if the allocator has the same capacity,
+         *       the allocator and telemetry will not be modified.
          * @warning Resizing an allocator will invalidate all the allocations made from it.
          *
          * @tparam Allocator The type of allocator to resize.
@@ -229,14 +230,16 @@ namespace pmm
          * @return False otherwise.
          */
         template <typename Allocator>
-            requires(PeregrineExternalAllocator<Allocator, TelemetryPolicy> &&
-                     !PeregrineExternalPoolAllocator<Allocator, TelemetryPolicy>)
+            requires(ExternalAllocator<Allocator, TelemetryPolicy> &&
+                     !ExternalPoolAllocator<Allocator, TelemetryPolicy>)
         constexpr bool resize(Allocator& allocator, size_t newSize) noexcept;
+
 
         /**
          * @brief Resize a pool allocator created from this memory manager.
          * @details Resize the allocator's capacity. The passed in allocator will be resized to the new size.
-         * @note In case of resize failures, the allocator will not be modified.
+         * @note In case of resize failures or if the allocator has the same capacity,
+         *       the allocator and telemetry will not be modified.
          * @warning Resizing an allocator will invalidate all the allocations made from it.
          *
          * @tparam Allocator The type of allocator to resize.
@@ -250,7 +253,7 @@ namespace pmm
          * @return False otherwise.
          */
         template <typename Allocator>
-            requires PeregrineExternalPoolAllocator<Allocator, TelemetryPolicy>
+            requires ExternalPoolAllocator<Allocator, TelemetryPolicy>
         constexpr bool resize(Allocator& allocator, size_t newCapacity, size_t newChunkSize,
                               size_t newAlignment) noexcept;
 

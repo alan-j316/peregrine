@@ -1108,7 +1108,6 @@ TEST_F(ExternalMemoryManagerTests, ResizeToLargerSize_ResizesMemoryHeldBySafeMTT
 }
 
 
-
 TEST_F(ExternalMemoryManagerTests, GetTelemetry_ReturnsATelemetryInstance)
 {
     static_cast<void>(manager.createLocalArena(20_MB));

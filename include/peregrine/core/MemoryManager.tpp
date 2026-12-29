@@ -236,7 +236,7 @@ namespace pmm
 
     template <TelPolicy TelemetryPolicy, MemPolicy MemoryPolicy>
     template <typename Allocator>
-        requires PeregrineExternalAllocator<Allocator, TelemetryPolicy>
+        requires ExternalAllocator<Allocator, TelemetryPolicy>
     PMM_INLINE constexpr void MemoryManager<TelemetryPolicy, MemoryPolicy>::free(const Allocator& allocator) noexcept
     {
         [[maybe_unused]] const auto baseManagerAddress   = reinterpret_cast<uintptr_t>(_buffer);
@@ -257,8 +257,7 @@ namespace pmm
 
     template <TelPolicy TelemetryPolicy, MemPolicy MemoryPolicy>
     template <typename Allocator>
-        requires(PeregrineExternalAllocator<Allocator, TelemetryPolicy> &&
-                 !PeregrineExternalPoolAllocator<Allocator, TelemetryPolicy>)
+        requires(ExternalAllocator<Allocator, TelemetryPolicy> && !ExternalPoolAllocator<Allocator, TelemetryPolicy>)
     PMM_INLINE constexpr bool MemoryManager<TelemetryPolicy, MemoryPolicy>::resize(Allocator& allocator,
                                                                                    size_t newSize) noexcept
     {
@@ -287,7 +286,7 @@ namespace pmm
 
     template <TelPolicy TelemetryPolicy, MemPolicy MemoryPolicy>
     template <typename Allocator>
-        requires PeregrineExternalPoolAllocator<Allocator, TelemetryPolicy>
+        requires ExternalPoolAllocator<Allocator, TelemetryPolicy>
     PMM_INLINE constexpr bool MemoryManager<TelemetryPolicy, MemoryPolicy>::resize(Allocator& allocator,
                                                                                    size_t newCapacity,
                                                                                    size_t newChunkSize,
