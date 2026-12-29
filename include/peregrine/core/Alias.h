@@ -112,11 +112,11 @@ namespace pmm
 
 
 
-    /// @brief Hard constraint for a Peregrine Allocator
+    /// @brief Hard constraint for an externally memory-managed Peregrine allocator
     /// @tparam Allocator       Allocator.
     /// @tparam TelemetryPolicy Telemetry Policy.
     template <typename Allocator, TelPolicy TelemetryPolicy>
-    concept PeregrineAllocator = std::is_same_v<Allocator, LocalArena<MemPolicy::External, TelemetryPolicy>> ||
+    concept PeregrineExternalAllocator = std::is_same_v<Allocator, LocalArena<MemPolicy::External, TelemetryPolicy>> ||
         std::is_same_v<Allocator, SafeLocalArena<MemPolicy::External, TelemetryPolicy>> ||
         std::is_same_v<Allocator, MTArena<MemPolicy::External, TelemetryPolicy>> ||
         std::is_same_v<Allocator, SafeMTArena<MemPolicy::External, TelemetryPolicy>> ||
@@ -132,6 +132,36 @@ namespace pmm
         std::is_same_v<Allocator, SafeLocalTLSF<MemPolicy::External, TelemetryPolicy>> ||
         std::is_same_v<Allocator, MTTLSF<MemPolicy::External, TelemetryPolicy>> ||
         std::is_same_v<Allocator, SafeMTTLSF<MemPolicy::External, TelemetryPolicy>>;
+
+
+    /// @brief Hard constraint for an internally memory-managed Peregrine allocator
+    /// @tparam Allocator       Allocator.
+    /// @tparam TelemetryPolicy Telemetry Policy.
+    template <typename Allocator, TelPolicy TelemetryPolicy>
+    concept PeregrineInternalAllocator = std::is_same_v<Allocator, LocalArena<MemPolicy::Internal, TelemetryPolicy>> ||
+        std::is_same_v<Allocator, SafeLocalArena<MemPolicy::Internal, TelemetryPolicy>> ||
+        std::is_same_v<Allocator, MTArena<MemPolicy::Internal, TelemetryPolicy>> ||
+        std::is_same_v<Allocator, SafeMTArena<MemPolicy::Internal, TelemetryPolicy>> ||
+        std::is_same_v<Allocator, LocalStack<MemPolicy::Internal, TelemetryPolicy>> ||
+        std::is_same_v<Allocator, SafeLocalStack<MemPolicy::Internal, TelemetryPolicy>> ||
+        std::is_same_v<Allocator, MTStack<MemPolicy::Internal, TelemetryPolicy>> ||
+        std::is_same_v<Allocator, SafeMTStack<MemPolicy::Internal, TelemetryPolicy>> ||
+        std::is_same_v<Allocator, LocalPool<MemPolicy::Internal, TelemetryPolicy>> ||
+        std::is_same_v<Allocator, SafeLocalPool<MemPolicy::Internal, TelemetryPolicy>> ||
+        std::is_same_v<Allocator, MTPool<MemPolicy::Internal, TelemetryPolicy>> ||
+        std::is_same_v<Allocator, SafeMTPool<MemPolicy::Internal, TelemetryPolicy>> ||
+        std::is_same_v<Allocator, LocalTLSF<MemPolicy::Internal, TelemetryPolicy>> ||
+        std::is_same_v<Allocator, SafeLocalTLSF<MemPolicy::Internal, TelemetryPolicy>> ||
+        std::is_same_v<Allocator, MTTLSF<MemPolicy::Internal, TelemetryPolicy>> ||
+        std::is_same_v<Allocator, SafeMTTLSF<MemPolicy::Internal, TelemetryPolicy>>;
+
+
+    /// @brief Hard constraint for a Peregrine allocator
+    /// @tparam Allocator       Allocator.
+    /// @tparam TelemetryPolicy Telemetry Policy.
+    template <typename Allocator, TelPolicy TelemetryPolicy>
+    concept PeregrineAllocator = PeregrineInternalAllocator<Allocator, TelemetryPolicy> ||
+        PeregrineExternalAllocator<Allocator, TelemetryPolicy>;
 
 
     /// @} Peregrine_Alias

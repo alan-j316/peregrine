@@ -210,7 +210,7 @@ namespace pmm
          * @param[in] allocator The allocator to free. Must be an allocator allocated from the memory manager.
          */
         template <typename Allocator>
-            requires PeregrineAllocator<Allocator, TelemetryPolicy>
+            requires PeregrineExternalAllocator<Allocator, TelemetryPolicy>
         constexpr void free(Allocator& allocator) noexcept;
 
 
@@ -229,7 +229,7 @@ namespace pmm
          * @return False otherwise.
          */
         template <typename Allocator>
-            requires PeregrineAllocator<Allocator, TelemetryPolicy>
+            requires PeregrineExternalAllocator<Allocator, TelemetryPolicy>
         constexpr bool resize(Allocator& allocator, size_t newSize) noexcept;
 
 

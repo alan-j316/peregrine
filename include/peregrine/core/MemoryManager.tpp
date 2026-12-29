@@ -235,13 +235,19 @@ namespace pmm
 
     template <TelPolicy TelemetryPolicy, MemPolicy MemoryPolicy>
     template <typename Allocator>
-        requires PeregrineAllocator<Allocator, TelemetryPolicy>
+        requires PeregrineExternalAllocator<Allocator, TelemetryPolicy>
     PMM_INLINE constexpr void MemoryManager<TelemetryPolicy, MemoryPolicy>::free(Allocator& allocator) noexcept
     {
+        // TODO: Add death test
+        PMM_ASSERT_MSG(reinterpret_cast<uintptr_t>(allocator._buffer) < reinterpret_cast<uintptr_t>(_buffer) ||
+                           reinterpret_cast<uintptr_t>(allocator._buffer) + allocator._size >
+                               reinterpret_cast<uintptr_t>(_buffer) + _totalSize,
+                       "[Memory Manager/Free]: Cannot free an allocator that is not allocated using Memory Manager");
         if constexpr (!std::is_trivially_destructible_v<Allocator>)
         {
             allocator.~Allocator();
         }
+
         // Free the memory held by the allocator.
         _internalAllocator.mfree(allocator._buffer);
     }
@@ -249,18 +255,15 @@ namespace pmm
 
     template <TelPolicy TelemetryPolicy, MemPolicy MemoryPolicy>
     template <typename Allocator>
-        requires PeregrineAllocator<Allocator, TelemetryPolicy>
+        requires PeregrineExternalAllocator<Allocator, TelemetryPolicy>
     PMM_INLINE constexpr bool MemoryManager<TelemetryPolicy, MemoryPolicy>::resize(Allocator& allocator,
                                                                                    size_t newSize) noexcept
     {
-        const auto address = reinterpret_cast<uintptr_t>(allocator._buffer);
-
-        // Ensure the allocator in allocated from manager's buffer. TODO: Add check to free
-        if (address < reinterpret_cast<uintptr_t>(_buffer) ||
-            address + allocator._size > reinterpret_cast<uintptr_t>(_buffer) + _totalSize)
-        {
-            return false;
-        }
+        // TODO: Add death test
+        PMM_ASSERT_MSG(reinterpret_cast<uintptr_t>(allocator._buffer) < reinterpret_cast<uintptr_t>(_buffer) ||
+                           reinterpret_cast<uintptr_t>(allocator._buffer) + allocator._size >
+                               reinterpret_cast<uintptr_t>(_buffer) + _totalSize,
+                       "[Memory Manager/Free]: Cannot free an allocator that is not allocated using Memory Manager");
 
         const auto resizedBuffer = _internalAllocator.resize(allocator._buffer, newSize);
         if (resizedBuffer == nullptr)
