@@ -233,6 +233,27 @@ namespace pmm
                      !PeregrineExternalPoolAllocator<Allocator, TelemetryPolicy>)
         constexpr bool resize(Allocator& allocator, size_t newSize) noexcept;
 
+        /**
+         * @brief Resize a pool allocator created from this memory manager.
+         * @details Resize the allocator's capacity. The passed in allocator will be resized to the new size.
+         * @note In case of resize failures, the allocator will not be modified.
+         * @warning Resizing an allocator will invalidate all the allocations made from it.
+         *
+         * @tparam Allocator The type of allocator to resize.
+         *
+         * @param[in,out] allocator    The allocator to resize. Must be an allocator allocated from the memory manager.
+         * @param[in]     newCapacity  The new capacity(number of allocatable chunks) of the allocator.
+         * @param[in]     newChunkSize The new chunk size of the allocator.
+         * @param[in]     newAlignment The new chunk alignment of the allocator.
+         *
+         * @return True if the resize was successful.
+         * @return False otherwise.
+         */
+        template <typename Allocator>
+            requires PeregrineExternalPoolAllocator<Allocator, TelemetryPolicy>
+        constexpr bool resize(Allocator& allocator, size_t newCapacity, size_t newChunkSize,
+                              size_t newAlignment) noexcept;
+
 
         /**
          * @brief Get telemetry data for the memory manager.

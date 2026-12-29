@@ -239,7 +239,6 @@ namespace pmm
         requires PeregrineExternalAllocator<Allocator, TelemetryPolicy>
     PMM_INLINE constexpr void MemoryManager<TelemetryPolicy, MemoryPolicy>::free(const Allocator& allocator) noexcept
     {
-        // TODO: Add death test
         [[maybe_unused]] const auto baseManagerAddress   = reinterpret_cast<uintptr_t>(_buffer);
         [[maybe_unused]] const auto baseAllocatorAddress = reinterpret_cast<uintptr_t>(allocator._buffer);
         PMM_ASSERT_MSG(
@@ -258,11 +257,11 @@ namespace pmm
 
     template <TelPolicy TelemetryPolicy, MemPolicy MemoryPolicy>
     template <typename Allocator>
-        requires (PeregrineExternalAllocator<Allocator, TelemetryPolicy> && !PeregrineExternalPoolAllocator<Allocator, TelemetryPolicy>)
+        requires(PeregrineExternalAllocator<Allocator, TelemetryPolicy> &&
+                 !PeregrineExternalPoolAllocator<Allocator, TelemetryPolicy>)
     PMM_INLINE constexpr bool MemoryManager<TelemetryPolicy, MemoryPolicy>::resize(Allocator& allocator,
                                                                                    size_t newSize) noexcept
     {
-        // TODO: Add death test
         [[maybe_unused]] const auto baseManagerAddress   = reinterpret_cast<uintptr_t>(_buffer);
         [[maybe_unused]] const auto baseAllocatorAddress = reinterpret_cast<uintptr_t>(allocator._buffer);
         PMM_ASSERT_MSG(
@@ -285,6 +284,46 @@ namespace pmm
         allocator._buffer = static_cast<uint8_t*>(resizedBuffer);
         allocator._size   = newSize;
 
+        return true;
+    }
+
+
+    template <TelPolicy TelemetryPolicy, MemPolicy MemoryPolicy>
+    template <typename Allocator>
+        requires PeregrineExternalPoolAllocator<Allocator, TelemetryPolicy>
+    PMM_INLINE constexpr bool MemoryManager<TelemetryPolicy, MemoryPolicy>::resize(Allocator& allocator,
+                                                                                   size_t newCapacity,
+                                                                                   size_t newChunkSize,
+                                                                                   size_t newAlignment) noexcept
+    {
+        [[maybe_unused]] const auto baseManagerAddress   = reinterpret_cast<uintptr_t>(_buffer);
+        [[maybe_unused]] const auto baseAllocatorAddress = reinterpret_cast<uintptr_t>(allocator._buffer);
+        PMM_ASSERT_MSG(
+            baseAllocatorAddress >= baseManagerAddress &&
+                baseAllocatorAddress + allocator._size <= baseManagerAddress + _totalSize,
+            "[Memory Manager/Resize]: Cannot resize an allocator that is not allocated from this Memory Manager");
+
+        // No need to resize a same size pool
+        if (newChunkSize == allocator._chunkSize && newAlignment == allocator._chunkAlignment &&
+            newCapacity == allocator._chunkCount)
+        {
+            return true;
+        }
+
+        // [Chunk 0 + Chunk Misalignment][Chunk 1 + Chunk Misalignment]...
+        // Hackers Delight [3-2]
+        // NOTE: The original equation is (x + 7) & -8, where 8 is the rounding factor.
+        //       But MSVC gives warnings about "unary minus applied to unsigned type",
+        //       so, we can use ~(chunkAlignment - 1) which gives the same result.
+        const auto alignedChunkSize = (newChunkSize + (newAlignment - 1)) & ~(newAlignment - 1);
+        const auto totalSize        = alignedChunkSize * newCapacity;
+
+        const auto resizedBuffer = _internalAllocator.resize(allocator._buffer, totalSize);
+        if (resizedBuffer == nullptr)
+        {
+            return false;
+        }
+        allocator = std::move(Allocator(resizedBuffer, totalSize, newChunkSize, newAlignment));
         return true;
     }
 

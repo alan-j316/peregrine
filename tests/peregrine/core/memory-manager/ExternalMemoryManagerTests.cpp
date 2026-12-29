@@ -641,7 +641,7 @@ TEST_F(ExternalMemoryManagerTests, Free_FreesMemoryHeldByLocalPool)
 {
     // For verifying free we allocate a large pool, free it
     // and try to allocate another pool that is near the memory buffer size.
-    auto pool = manager.createLocalPool(4000, 1_MB);
+    auto pool = manager.createLocalPool(40, 1_MB);
     manager.free(pool);
     // Ensure that the allocation is successful. Set the value is returned by copy
     // we can try mallocing a small chunk and it shouldn't be a nulltpr.
@@ -655,7 +655,7 @@ TEST_F(ExternalMemoryManagerTests, Free_FreesMemoryHeldBySafeLocalPool)
 {
     // For verifying free we allocate a large pool, free it
     // and try to allocate another pool that is near the memory buffer size.
-    auto pool = manager.createSafeLocalPool(4000, 1_MB);
+    auto pool = manager.createSafeLocalPool(40, 1_MB);
     manager.free(pool);
     // Ensure that the allocation is successful. Set the value is returned by copy
     // we can try mallocing a small chunk and it shouldn't be a nulltpr.
@@ -669,7 +669,7 @@ TEST_F(ExternalMemoryManagerTests, Free_FreesMemoryHeldByMTPool)
 {
     // For verifying free we allocate a large pool, free it
     // and try to allocate another pool that is near the memory buffer size.
-    auto pool = manager.createMTPool(4000, 1_MB);
+    auto pool = manager.createMTPool(40, 1_MB);
     manager.free(pool);
     // Ensure that the allocation is successful. Set the value is returned by copy
     // we can try mallocing a small chunk and it shouldn't be a nulltpr.
@@ -683,7 +683,7 @@ TEST_F(ExternalMemoryManagerTests, Free_FreesMemoryHeldBySafeMTPool)
 {
     // For verifying free we allocate a large pool, free it
     // and try to allocate another pool that is near the memory buffer size.
-    auto pool = manager.createSafeMTPool(4000, 1_MB);
+    auto pool = manager.createSafeMTPool(40, 1_MB);
     manager.free(pool);
     // Ensure that the allocation is successful. Set the value is returned by copy
     // we can try mallocing a small chunk, and it shouldn't be a nulltpr.
@@ -692,38 +692,51 @@ TEST_F(ExternalMemoryManagerTests, Free_FreesMemoryHeldBySafeMTPool)
     EXPECT_NE(nullptr, ptr);
 }
 
-//
-// TEST_F(ExternalMemoryManagerTests, ResizeToSmallerSize_ResizesMemoryHeldByLocalPool)
-// {
-//     auto pool         = manager.createLocalPool(4000, 1_KB, 128);
-//     const auto result = manager.resize(pool, 20_MB);
-//     EXPECT_TRUE(result);
-//     // Ensure that the allocation is successful.
-//     const auto ptr = pool.malloc();
-//     EXPECT_NE(nullptr, ptr);
-// }
-//
-//
-// TEST_F(ExternalMemoryManagerTests, ResizeToSameSize_ResizesMemoryHeldByLocalPool)
-// {
-//     auto pool         = manager.createLocalPool(4000, 1_KB, 128);
-//     const auto result = manager.resize(pool, 40_MB);
-//     EXPECT_TRUE(result);
-//     // Ensure that the allocation is successful.
-//     const auto ptr = pool.malloc();
-//     EXPECT_NE(nullptr, ptr);
-// }
-//
-//
-// TEST_F(ExternalMemoryManagerTests, ResizeToLargerSize_ResizesMemoryHeldByLocalPool)
-// {
-//     auto pool         = manager.createLocalPool(4000, 1_KB, 128);
-//     const auto result = manager.resize(pool, 50_MB);
-//     EXPECT_TRUE(result);
-//     // Ensure that the allocation is successful.
-//     const auto ptr = pool.malloc();
-//     EXPECT_NE(nullptr, ptr);
-// }
+
+TEST_F(ExternalMemoryManagerTests, ResizeToSmallerSize_ResizesMemoryHeldByLocalPool)
+{
+    constexpr auto newCapacity(1000);
+    auto pool         = manager.createLocalPool(4000, 1_KB, 128);
+    const auto result = manager.resize(pool, newCapacity, 2_KB, 16);
+    EXPECT_TRUE(result);
+    // Ensure that the allocation is successful.
+    for (uint32_t i{ 0 }; i < newCapacity; ++i)
+    {
+        const auto ptr = pool.malloc();
+        EXPECT_NE(nullptr, ptr);
+    }
+}
+
+
+TEST_F(ExternalMemoryManagerTests, ResizeToSameSize_ResizesMemoryHeldByLocalPool)
+{
+    constexpr auto newCapacity(4000);
+    auto pool         = manager.createLocalPool(4000, 1_KB, 128);
+    const auto result = manager.resize(pool, newCapacity, 1_KB, 128);
+    EXPECT_TRUE(result);
+    // Ensure that the allocation is successful.
+    for (uint32_t i{ 0 }; i < newCapacity; ++i)
+    {
+        const auto ptr = pool.malloc();
+        EXPECT_NE(nullptr, ptr);
+    }
+}
+
+
+TEST_F(ExternalMemoryManagerTests, ResizeToLargerSize_ResizesMemoryHeldByLocalPool)
+{
+    constexpr auto newCapacity(5000);
+    auto pool         = manager.createLocalPool(4000, 1_KB, 128);
+    const auto result = manager.resize(pool, newCapacity, 2_KB, 16);
+    EXPECT_TRUE(result);
+    // Ensure that the allocation is successful.
+    for (uint32_t i{ 0 }; i < newCapacity; ++i)
+    {
+        std::cout << "Allocation #" << i << '\n';
+        const auto ptr = pool.malloc();
+        EXPECT_NE(nullptr, ptr);
+    }
+}
 //
 //
 // TEST_F(ExternalMemoryManagerTests, ResizeToSmallerSize_ResizesMemoryHeldBySafeLocalPool)

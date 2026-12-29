@@ -194,7 +194,7 @@ namespace pmm
 
 
         /**
-         * @brief Transfer a TLSF allocator's memory to a this object.
+         * @brief Transfer a TLSF allocator's memory to this object.
          * @note Moving allocators with mutex in locked state(malloc, mfree,... haven't returned)
          *       is Undefined Behavior as the mutex won't transfer.
          *
