@@ -236,13 +236,15 @@ namespace pmm
     template <TelPolicy TelemetryPolicy, MemPolicy MemoryPolicy>
     template <typename Allocator>
         requires PeregrineExternalAllocator<Allocator, TelemetryPolicy>
-    PMM_INLINE constexpr void MemoryManager<TelemetryPolicy, MemoryPolicy>::free(Allocator& allocator) noexcept
+    PMM_INLINE constexpr void MemoryManager<TelemetryPolicy, MemoryPolicy>::free(const Allocator& allocator) noexcept
     {
         // TODO: Add death test
-        PMM_ASSERT_MSG(reinterpret_cast<uintptr_t>(allocator._buffer) < reinterpret_cast<uintptr_t>(_buffer) ||
-                           reinterpret_cast<uintptr_t>(allocator._buffer) + allocator._size >
-                               reinterpret_cast<uintptr_t>(_buffer) + _totalSize,
-                       "[Memory Manager/Free]: Cannot free an allocator that is not allocated using Memory Manager");
+        [[maybe_unused]] const auto baseManagerAddress   = reinterpret_cast<uintptr_t>(_buffer);
+        [[maybe_unused]] const auto baseAllocatorAddress = reinterpret_cast<uintptr_t>(allocator._buffer);
+        PMM_ASSERT_MSG(
+            baseAllocatorAddress >= baseManagerAddress &&
+                baseAllocatorAddress + allocator._size <= baseManagerAddress + _totalSize,
+            "[Memory Manager/Free]: Cannot free an allocator that is not allocated from this Memory Manager");
         if constexpr (!std::is_trivially_destructible_v<Allocator>)
         {
             allocator.~Allocator();
@@ -260,10 +262,12 @@ namespace pmm
                                                                                    size_t newSize) noexcept
     {
         // TODO: Add death test
-        PMM_ASSERT_MSG(reinterpret_cast<uintptr_t>(allocator._buffer) < reinterpret_cast<uintptr_t>(_buffer) ||
-                           reinterpret_cast<uintptr_t>(allocator._buffer) + allocator._size >
-                               reinterpret_cast<uintptr_t>(_buffer) + _totalSize,
-                       "[Memory Manager/Free]: Cannot free an allocator that is not allocated using Memory Manager");
+        [[maybe_unused]] const auto baseManagerAddress   = reinterpret_cast<uintptr_t>(_buffer);
+        [[maybe_unused]] const auto baseAllocatorAddress = reinterpret_cast<uintptr_t>(allocator._buffer);
+        PMM_ASSERT_MSG(
+            baseAllocatorAddress >= baseManagerAddress &&
+                baseAllocatorAddress + allocator._size <= baseManagerAddress + _totalSize,
+            "[Memory Manager/Resize]: Cannot resize an allocator that is not allocated from this Memory Manager");
 
         const auto resizedBuffer = _internalAllocator.resize(allocator._buffer, newSize);
         if (resizedBuffer == nullptr)
@@ -272,7 +276,7 @@ namespace pmm
         }
         // NOTE: The internal  data will be copied over to the new buffer, but the address of allocation made from
         //       the buffer may not match the original allocation address.
-        allocator._buffer = resizedBuffer;
+        allocator._buffer = static_cast<uint8_t*>(resizedBuffer);
         allocator._size   = newSize;
 
         return true;

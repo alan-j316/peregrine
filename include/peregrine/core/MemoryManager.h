@@ -211,7 +211,7 @@ namespace pmm
          */
         template <typename Allocator>
             requires PeregrineExternalAllocator<Allocator, TelemetryPolicy>
-        constexpr void free(Allocator& allocator) noexcept;
+        constexpr void free(const Allocator& allocator) noexcept;
 
 
         /**
