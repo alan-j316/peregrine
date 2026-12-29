@@ -114,54 +114,40 @@ namespace pmm
 
 
 
+    /// @name Concepts
+    /// @{
 
-    /// @brief Hard constraint for an externally memory-managed Peregrine allocator
+    /// @brief Hard constraint for an externally memory-managed Arena allocator
     /// @tparam Alloc           Allocator.
     /// @tparam TelemetryPolicy Telemetry Policy.
     template <typename Alloc, TelPolicy TelemetryPolicy>
-    concept ExternalAllocator =
+    concept ExternalArenaAllocator =
         std::same_as<std::remove_cv_t<Alloc>, LocalArena<MemPolicy::External, TelemetryPolicy>> ||
         std::same_as<std::remove_cv_t<Alloc>, SafeLocalArena<MemPolicy::External, TelemetryPolicy>> ||
         std::same_as<std::remove_cv_t<Alloc>, MTArena<MemPolicy::External, TelemetryPolicy>> ||
-        std::same_as<std::remove_cv_t<Alloc>, SafeMTArena<MemPolicy::External, TelemetryPolicy>> ||
-        std::same_as<std::remove_cv_t<Alloc>, LocalStack<MemPolicy::External, TelemetryPolicy>> ||
-        std::same_as<std::remove_cv_t<Alloc>, SafeLocalStack<MemPolicy::External, TelemetryPolicy>> ||
-        std::same_as<std::remove_cv_t<Alloc>, MTStack<MemPolicy::External, TelemetryPolicy>> ||
-        std::same_as<std::remove_cv_t<Alloc>, SafeMTStack<MemPolicy::External, TelemetryPolicy>> ||
-        std::same_as<std::remove_cv_t<Alloc>, LocalPool<MemPolicy::External, TelemetryPolicy>> ||
-        std::same_as<std::remove_cv_t<Alloc>, SafeLocalPool<MemPolicy::External, TelemetryPolicy>> ||
-        std::same_as<std::remove_cv_t<Alloc>, MTPool<MemPolicy::External, TelemetryPolicy>> ||
-        std::same_as<std::remove_cv_t<Alloc>, SafeMTPool<MemPolicy::External, TelemetryPolicy>> ||
-        std::same_as<std::remove_cv_t<Alloc>, LocalTLSF<MemPolicy::External, TelemetryPolicy>> ||
-        std::same_as<std::remove_cv_t<Alloc>, SafeLocalTLSF<MemPolicy::External, TelemetryPolicy>> ||
-        std::same_as<std::remove_cv_t<Alloc>, MTTLSF<MemPolicy::External, TelemetryPolicy>> ||
-        std::same_as<std::remove_cv_t<Alloc>, SafeMTTLSF<MemPolicy::External, TelemetryPolicy>>;
+        std::same_as<std::remove_cv_t<Alloc>, SafeMTArena<MemPolicy::External, TelemetryPolicy>>;
 
 
-    /// @brief Hard constraint for an internally memory-managed Peregrine allocator
+    /// @brief Hard constraint for an internally memory-managed Arena allocator
     /// @tparam Alloc           Allocator.
     /// @tparam TelemetryPolicy Telemetry Policy.
     template <typename Alloc, TelPolicy TelemetryPolicy>
-    concept InternalAllocator =
+    concept InternalArenaAllocator =
         std::same_as<std::remove_cv_t<Alloc>, LocalArena<MemPolicy::Internal, TelemetryPolicy>> ||
         std::same_as<std::remove_cv_t<Alloc>, SafeLocalArena<MemPolicy::Internal, TelemetryPolicy>> ||
         std::same_as<std::remove_cv_t<Alloc>, MTArena<MemPolicy::Internal, TelemetryPolicy>> ||
-        std::same_as<std::remove_cv_t<Alloc>, SafeMTArena<MemPolicy::Internal, TelemetryPolicy>> ||
-        std::same_as<std::remove_cv_t<Alloc>, LocalStack<MemPolicy::Internal, TelemetryPolicy>> ||
-        std::same_as<std::remove_cv_t<Alloc>, SafeLocalStack<MemPolicy::Internal, TelemetryPolicy>> ||
-        std::same_as<std::remove_cv_t<Alloc>, MTStack<MemPolicy::Internal, TelemetryPolicy>> ||
-        std::same_as<std::remove_cv_t<Alloc>, SafeMTStack<MemPolicy::Internal, TelemetryPolicy>> ||
-        std::same_as<std::remove_cv_t<Alloc>, LocalPool<MemPolicy::Internal, TelemetryPolicy>> ||
-        std::same_as<std::remove_cv_t<Alloc>, SafeLocalPool<MemPolicy::Internal, TelemetryPolicy>> ||
-        std::same_as<std::remove_cv_t<Alloc>, MTPool<MemPolicy::Internal, TelemetryPolicy>> ||
-        std::same_as<std::remove_cv_t<Alloc>, SafeMTPool<MemPolicy::Internal, TelemetryPolicy>> ||
-        std::same_as<std::remove_cv_t<Alloc>, LocalTLSF<MemPolicy::Internal, TelemetryPolicy>> ||
-        std::same_as<std::remove_cv_t<Alloc>, SafeLocalTLSF<MemPolicy::Internal, TelemetryPolicy>> ||
-        std::same_as<std::remove_cv_t<Alloc>, MTTLSF<MemPolicy::Internal, TelemetryPolicy>> ||
-        std::same_as<std::remove_cv_t<Alloc>, SafeMTTLSF<MemPolicy::Internal, TelemetryPolicy>>;
+        std::same_as<std::remove_cv_t<Alloc>, SafeMTArena<MemPolicy::Internal, TelemetryPolicy>>;
 
 
-    /// @brief Hard constraint for an externally memory-managed Peregrine pool allocator
+    /// @brief Hard constraint for Arena allocator
+    /// @tparam Alloc           Allocator.
+    /// @tparam TelemetryPolicy Telemetry Policy.
+    template <typename Alloc, TelPolicy TelemetryPolicy>
+    concept ArenaAllocator =
+        ExternalArenaAllocator<Alloc, TelemetryPolicy> || InternalArenaAllocator<Alloc, TelemetryPolicy>;
+
+
+    /// @brief Hard constraint for an externally memory-managed Pool allocator
     /// @tparam Alloc           Allocator.
     /// @tparam TelemetryPolicy Telemetry Policy.
     template <typename Alloc, TelPolicy TelemetryPolicy>
@@ -172,7 +158,7 @@ namespace pmm
         std::same_as<std::remove_cv_t<Alloc>, SafeMTPool<MemPolicy::External, TelemetryPolicy>>;
 
 
-    /// @brief Hard constraint for an internally memory-managed Peregrine pool allocator
+    /// @brief Hard constraint for an internally memory-managed Pool allocator
     /// @tparam Alloc           Allocator.
     /// @tparam TelemetryPolicy Telemetry Policy.
     template <typename Alloc, TelPolicy TelemetryPolicy>
@@ -183,12 +169,99 @@ namespace pmm
         std::same_as<std::remove_cv_t<Alloc>, SafeMTPool<MemPolicy::Internal, TelemetryPolicy>>;
 
 
+    /// @brief Hard constraint for Pool allocator
+    /// @tparam Alloc           Allocator.
+    /// @tparam TelemetryPolicy Telemetry Policy.
+    template <typename Alloc, TelPolicy TelemetryPolicy>
+    concept PoolAllocator =
+        ExternalPoolAllocator<Alloc, TelemetryPolicy> || InternalPoolAllocator<Alloc, TelemetryPolicy>;
+
+
+    /// @brief Hard constraint for an externally memory-managed Stack allocator
+    /// @tparam Alloc           Allocator.
+    /// @tparam TelemetryPolicy Telemetry Policy.
+    template <typename Alloc, TelPolicy TelemetryPolicy>
+    concept ExternalStackAllocator =
+        std::same_as<std::remove_cv_t<Alloc>, LocalStack<MemPolicy::External, TelemetryPolicy>> ||
+        std::same_as<std::remove_cv_t<Alloc>, SafeLocalStack<MemPolicy::External, TelemetryPolicy>> ||
+        std::same_as<std::remove_cv_t<Alloc>, MTStack<MemPolicy::External, TelemetryPolicy>> ||
+        std::same_as<std::remove_cv_t<Alloc>, SafeMTStack<MemPolicy::External, TelemetryPolicy>>;
+
+
+    /// @brief Hard constraint for an internally memory-managed Stack allocator
+    /// @tparam Alloc           Allocator.
+    /// @tparam TelemetryPolicy Telemetry Policy.
+    template <typename Alloc, TelPolicy TelemetryPolicy>
+    concept InternalStackAllocator =
+        std::same_as<std::remove_cv_t<Alloc>, LocalStack<MemPolicy::Internal, TelemetryPolicy>> ||
+        std::same_as<std::remove_cv_t<Alloc>, SafeLocalStack<MemPolicy::Internal, TelemetryPolicy>> ||
+        std::same_as<std::remove_cv_t<Alloc>, MTStack<MemPolicy::Internal, TelemetryPolicy>> ||
+        std::same_as<std::remove_cv_t<Alloc>, SafeMTStack<MemPolicy::Internal, TelemetryPolicy>>;
+
+
+    /// @brief Hard constraint for Stack allocator
+    /// @tparam Alloc           Allocator.
+    /// @tparam TelemetryPolicy Telemetry Policy.
+    template <typename Alloc, TelPolicy TelemetryPolicy>
+    concept StackAllocator =
+        ExternalStackAllocator<Alloc, TelemetryPolicy> || InternalStackAllocator<Alloc, TelemetryPolicy>;
+
+
+    /// @brief Hard constraint for an externally memory-managed TLSF allocator
+    /// @tparam Alloc           Allocator.
+    /// @tparam TelemetryPolicy Telemetry Policy.
+    template <typename Alloc, TelPolicy TelemetryPolicy>
+    concept ExternalTLSFAllocator =
+        std::same_as<std::remove_cv_t<Alloc>, LocalTLSF<MemPolicy::External, TelemetryPolicy>> ||
+        std::same_as<std::remove_cv_t<Alloc>, SafeLocalTLSF<MemPolicy::External, TelemetryPolicy>> ||
+        std::same_as<std::remove_cv_t<Alloc>, MTTLSF<MemPolicy::External, TelemetryPolicy>> ||
+        std::same_as<std::remove_cv_t<Alloc>, SafeMTTLSF<MemPolicy::External, TelemetryPolicy>>;
+
+
+    /// @brief Hard constraint for an internally memory-managed TLSF allocator
+    /// @tparam Alloc           Allocator.
+    /// @tparam TelemetryPolicy Telemetry Policy.
+    template <typename Alloc, TelPolicy TelemetryPolicy>
+    concept InternalTLSFAllocator =
+        std::same_as<std::remove_cv_t<Alloc>, LocalTLSF<MemPolicy::Internal, TelemetryPolicy>> ||
+        std::same_as<std::remove_cv_t<Alloc>, SafeLocalTLSF<MemPolicy::Internal, TelemetryPolicy>> ||
+        std::same_as<std::remove_cv_t<Alloc>, MTTLSF<MemPolicy::Internal, TelemetryPolicy>> ||
+        std::same_as<std::remove_cv_t<Alloc>, SafeMTTLSF<MemPolicy::Internal, TelemetryPolicy>>;
+
+
+    /// @brief Hard constraint for TLSF allocator
+    /// @tparam Alloc           Allocator.
+    /// @tparam TelemetryPolicy Telemetry Policy.
+    template <typename Alloc, TelPolicy TelemetryPolicy>
+    concept TLSFAllocator =
+        ExternalTLSFAllocator<Alloc, TelemetryPolicy> || InternalTLSFAllocator<Alloc, TelemetryPolicy>;
+
+
+    /// @brief Hard constraint for an externally memory-managed allocator
+    /// @tparam Alloc           Allocator.
+    /// @tparam TelemetryPolicy Telemetry Policy.
+    template <typename Alloc, TelPolicy TelemetryPolicy>
+    concept ExternalAllocator =
+        ExternalArenaAllocator<Alloc, TelemetryPolicy> || ExternalPoolAllocator<Alloc, TelemetryPolicy> ||
+        ExternalStackAllocator<Alloc, TelemetryPolicy> || ExternalTLSFAllocator<Alloc, TelemetryPolicy>;
+
+
+    /// @brief Hard constraint for an internally memory-managed allocator
+    /// @tparam Alloc           Allocator.
+    /// @tparam TelemetryPolicy Telemetry Policy.
+    template <typename Alloc, TelPolicy TelemetryPolicy>
+    concept InternalAllocator =
+        InternalArenaAllocator<Alloc, TelemetryPolicy> || InternalPoolAllocator<Alloc, TelemetryPolicy> ||
+        InternalStackAllocator<Alloc, TelemetryPolicy> || InternalTLSFAllocator<Alloc, TelemetryPolicy>;
+
+
     /// @brief Hard constraint for a Peregrine allocator
     /// @tparam Alloc           Allocator.
     /// @tparam TelemetryPolicy Telemetry Policy.
     template <typename Alloc, TelPolicy TelemetryPolicy>
     concept PeregrineAllocator = InternalAllocator<Alloc, TelemetryPolicy> || ExternalAllocator<Alloc, TelemetryPolicy>;
 
+    /// @} Concepts
 
     /// @} Peregrine_Alias
 
