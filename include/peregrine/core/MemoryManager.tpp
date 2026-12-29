@@ -9,6 +9,7 @@
  * @copyright Copyright (c) 2026 Alan Abraham P Kochumon
  */
 
+#include "Alias.h"
 #include "peregrine/utils/Preprocessors.h"
 
 namespace pmm
@@ -257,7 +258,7 @@ namespace pmm
 
     template <TelPolicy TelemetryPolicy, MemPolicy MemoryPolicy>
     template <typename Allocator>
-        requires PeregrineExternalAllocator<Allocator, TelemetryPolicy>
+        requires (PeregrineExternalAllocator<Allocator, TelemetryPolicy> && !PeregrineExternalPoolAllocator<Allocator, TelemetryPolicy>)
     PMM_INLINE constexpr bool MemoryManager<TelemetryPolicy, MemoryPolicy>::resize(Allocator& allocator,
                                                                                    size_t newSize) noexcept
     {
@@ -268,6 +269,11 @@ namespace pmm
             baseAllocatorAddress >= baseManagerAddress &&
                 baseAllocatorAddress + allocator._size <= baseManagerAddress + _totalSize,
             "[Memory Manager/Resize]: Cannot resize an allocator that is not allocated from this Memory Manager");
+
+        if (newSize == allocator._size)
+        {
+            return true;
+        }
 
         const auto resizedBuffer = _internalAllocator.resize(allocator._buffer, newSize);
         if (resizedBuffer == nullptr)

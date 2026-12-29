@@ -229,7 +229,8 @@ namespace pmm
          * @return False otherwise.
          */
         template <typename Allocator>
-            requires PeregrineExternalAllocator<Allocator, TelemetryPolicy>
+            requires(PeregrineExternalAllocator<Allocator, TelemetryPolicy> &&
+                     !PeregrineExternalPoolAllocator<Allocator, TelemetryPolicy>)
         constexpr bool resize(Allocator& allocator, size_t newSize) noexcept;
 
 

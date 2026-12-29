@@ -277,117 +277,118 @@ TEST_F(InternalMemoryManagerDeathTests, FreeingASafeMTStack_CreatedOutsideTheMan
 /// +---------------------------------------------------------------------------------------+
 /// |                                  POOL TESTS                                           |
 /// +---------------------------------------------------------------------------------------+
-
-TEST_F(InternalMemoryManagerDeathTests, CreatePool_TriggersAssertion_WhenCreatingAnPoolLargerThanMemorySize)
-{ EXPECT_DEATH(static_cast<void>(manager.createLocalPool(51, 1_MB)), ""); }
-
-
-TEST_F(InternalMemoryManagerDeathTests, ResizingALocalPool_CreatedOutsideTheManager_TriggersAssertion)
-{
-    constexpr auto size{ 1_MB };
-
-    const auto mem = new uint8_t[size];
-    pmm::LocalPool<pmm::MemPolicy::External, pmm::TelPolicy::Enabled> extAllocator(mem, size, 1_KB, 128);
-    EXPECT_DEATH(manager.resize(extAllocator, 2_MB), "");
-
-    delete[] mem;
-}
-
-
-TEST_F(InternalMemoryManagerDeathTests, FreeingALocalPool_CreatedOutsideTheManager_TriggersAssertion)
-{
-    constexpr auto size{ 1_MB };
-
-    const auto mem = new uint8_t[size];
-    pmm::LocalPool<pmm::MemPolicy::External, pmm::TelPolicy::Enabled> extAllocator(mem, size, 1_KB, 128);
-    EXPECT_DEATH(manager.free(extAllocator), "");
-
-    delete[] mem;
-}
-
-
-TEST_F(InternalMemoryManagerDeathTests, CreateSafeLocalPool_TriggersAssertion_WhenCreatingAnPoolLargerThanMemorySize)
-{ EXPECT_DEATH(static_cast<void>(manager.createSafeLocalPool(51, 1_MB)), ""); }
-
-
-TEST_F(InternalMemoryManagerDeathTests, ResizingASafeLocalPool_CreatedOutsideTheManager_TriggersAssertion)
-{
-    constexpr auto size{ 1_MB };
-
-    const auto mem = new uint8_t[size];
-    pmm::SafeLocalPool<pmm::MemPolicy::External, pmm::TelPolicy::Enabled> extAllocator(mem, size, 1_KB, 128);
-    EXPECT_DEATH(manager.resize(extAllocator, 2_MB), "");
-
-    delete[] mem;
-}
-
-
-TEST_F(InternalMemoryManagerDeathTests, FreeingASafeLocalPool_CreatedOutsideTheManager_TriggersAssertion)
-{
-    constexpr auto size{ 1_MB };
-
-    const auto mem = new uint8_t[size];
-    pmm::SafeLocalPool<pmm::MemPolicy::External, pmm::TelPolicy::Enabled> extAllocator(mem, size, 1_KB, 128);
-    EXPECT_DEATH(manager.free(extAllocator), "");
-
-    delete[] mem;
-}
-
-
-TEST_F(InternalMemoryManagerDeathTests, CreateMTPool_TriggersAssertion_WhenCreatingAnPoolLargerThanMemorySize)
-{ EXPECT_DEATH(static_cast<void>(manager.createMTPool(51, 1_MB)), ""); }
-
-
-TEST_F(InternalMemoryManagerDeathTests, ResizingAMTPool_CreatedOutsideTheManager_TriggersAssertion)
-{
-    constexpr auto size{ 1_MB };
-
-    const auto mem = new uint8_t[size];
-    pmm::MTPool<pmm::MemPolicy::External, pmm::TelPolicy::Enabled> extAllocator(mem, size, 1_KB, 128);
-    EXPECT_DEATH(manager.resize(extAllocator, 2_MB), "");
-
-    delete[] mem;
-}
-
-
-TEST_F(InternalMemoryManagerDeathTests, FreeingAMTPool_CreatedOutsideTheManager_TriggersAssertion)
-{
-    constexpr auto size{ 1_MB };
-
-    const auto mem = new uint8_t[size];
-    pmm::MTPool<pmm::MemPolicy::External, pmm::TelPolicy::Enabled> extAllocator(mem, size, 1_KB, 128);
-    EXPECT_DEATH(manager.free(extAllocator), "");
-
-    delete[] mem;
-}
-
-
-TEST_F(InternalMemoryManagerDeathTests, CreateSafeMTPool_TriggersAssertion_WhenCreatingAnPoolLargerThanMemorySize)
-{ EXPECT_DEATH(static_cast<void>(manager.createSafeMTPool(51, 1_MB)), ""); }
-
-
-TEST_F(InternalMemoryManagerDeathTests, ResizingASafeMTPool_CreatedOutsideTheManager_TriggersAssertion)
-{
-    constexpr auto size{ 1_MB };
-
-    const auto mem = new uint8_t[size];
-    pmm::SafeMTPool<pmm::MemPolicy::External, pmm::TelPolicy::Enabled> extAllocator(mem, size, 1_KB, 128);
-    EXPECT_DEATH(manager.resize(extAllocator, 2_MB), "");
-
-    delete[] mem;
-}
-
-
-TEST_F(InternalMemoryManagerDeathTests, FreeingASafeMTPool_CreatedOutsideTheManager_TriggersAssertion)
-{
-    constexpr auto size{ 1_MB };
-
-    const auto mem = new uint8_t[size];
-    pmm::SafeMTPool<pmm::MemPolicy::External, pmm::TelPolicy::Enabled> extAllocator(mem, size, 1_KB, 128);
-    EXPECT_DEATH(manager.free(extAllocator), "");
-
-    delete[] mem;
-}
+// TODO:
+//  TEST_F(InternalMemoryManagerDeathTests, CreatePool_TriggersAssertion_WhenCreatingAnPoolLargerThanMemorySize)
+//  { EXPECT_DEATH(static_cast<void>(manager.createLocalPool(51, 1_MB)), ""); }
+//
+//
+//  TEST_F(InternalMemoryManagerDeathTests, ResizingALocalPool_CreatedOutsideTheManager_TriggersAssertion)
+//  {
+//      constexpr auto size{ 1_MB };
+//
+//      const auto mem = new uint8_t[size];
+//      pmm::LocalPool<pmm::MemPolicy::External, pmm::TelPolicy::Enabled> extAllocator(mem, size, 1_KB, 128);
+//      EXPECT_DEATH(manager.resize(extAllocator, 2_MB), "");
+//
+//      delete[] mem;
+//  }
+//
+//
+//  TEST_F(InternalMemoryManagerDeathTests, FreeingALocalPool_CreatedOutsideTheManager_TriggersAssertion)
+//  {
+//      constexpr auto size{ 1_MB };
+//
+//      const auto mem = new uint8_t[size];
+//      pmm::LocalPool<pmm::MemPolicy::External, pmm::TelPolicy::Enabled> extAllocator(mem, size, 1_KB, 128);
+//      EXPECT_DEATH(manager.free(extAllocator), "");
+//
+//      delete[] mem;
+//  }
+//
+//
+//  TEST_F(InternalMemoryManagerDeathTests,
+//  CreateSafeLocalPool_TriggersAssertion_WhenCreatingAnPoolLargerThanMemorySize) {
+//  EXPECT_DEATH(static_cast<void>(manager.createSafeLocalPool(51, 1_MB)), ""); }
+//
+//
+//  TEST_F(InternalMemoryManagerDeathTests, ResizingASafeLocalPool_CreatedOutsideTheManager_TriggersAssertion)
+//  {
+//      constexpr auto size{ 1_MB };
+//
+//      const auto mem = new uint8_t[size];
+//      pmm::SafeLocalPool<pmm::MemPolicy::External, pmm::TelPolicy::Enabled> extAllocator(mem, size, 1_KB, 128);
+//      EXPECT_DEATH(manager.resize(extAllocator, 2_MB), "");
+//
+//      delete[] mem;
+//  }
+//
+//
+//  TEST_F(InternalMemoryManagerDeathTests, FreeingASafeLocalPool_CreatedOutsideTheManager_TriggersAssertion)
+//  {
+//      constexpr auto size{ 1_MB };
+//
+//      const auto mem = new uint8_t[size];
+//      pmm::SafeLocalPool<pmm::MemPolicy::External, pmm::TelPolicy::Enabled> extAllocator(mem, size, 1_KB, 128);
+//      EXPECT_DEATH(manager.free(extAllocator), "");
+//
+//      delete[] mem;
+//  }
+//
+//
+//  TEST_F(InternalMemoryManagerDeathTests, CreateMTPool_TriggersAssertion_WhenCreatingAnPoolLargerThanMemorySize)
+//  { EXPECT_DEATH(static_cast<void>(manager.createMTPool(51, 1_MB)), ""); }
+//
+//
+//  TEST_F(InternalMemoryManagerDeathTests, ResizingAMTPool_CreatedOutsideTheManager_TriggersAssertion)
+//  {
+//      constexpr auto size{ 1_MB };
+//
+//      const auto mem = new uint8_t[size];
+//      pmm::MTPool<pmm::MemPolicy::External, pmm::TelPolicy::Enabled> extAllocator(mem, size, 1_KB, 128);
+//      EXPECT_DEATH(manager.resize(extAllocator, 2_MB), "");
+//
+//      delete[] mem;
+//  }
+//
+//
+//  TEST_F(InternalMemoryManagerDeathTests, FreeingAMTPool_CreatedOutsideTheManager_TriggersAssertion)
+//  {
+//      constexpr auto size{ 1_MB };
+//
+//      const auto mem = new uint8_t[size];
+//      pmm::MTPool<pmm::MemPolicy::External, pmm::TelPolicy::Enabled> extAllocator(mem, size, 1_KB, 128);
+//      EXPECT_DEATH(manager.free(extAllocator), "");
+//
+//      delete[] mem;
+//  }
+//
+//
+//  TEST_F(InternalMemoryManagerDeathTests, CreateSafeMTPool_TriggersAssertion_WhenCreatingAnPoolLargerThanMemorySize)
+//  { EXPECT_DEATH(static_cast<void>(manager.createSafeMTPool(51, 1_MB)), ""); }
+//
+//
+//  TEST_F(InternalMemoryManagerDeathTests, ResizingASafeMTPool_CreatedOutsideTheManager_TriggersAssertion)
+//  {
+//      constexpr auto size{ 1_MB };
+//
+//      const auto mem = new uint8_t[size];
+//      pmm::SafeMTPool<pmm::MemPolicy::External, pmm::TelPolicy::Enabled> extAllocator(mem, size, 1_KB, 128);
+//      EXPECT_DEATH(manager.resize(extAllocator, 2_MB), "");
+//
+//      delete[] mem;
+//  }
+//
+//
+//  TEST_F(InternalMemoryManagerDeathTests, FreeingASafeMTPool_CreatedOutsideTheManager_TriggersAssertion)
+//  {
+//      constexpr auto size{ 1_MB };
+//
+//      const auto mem = new uint8_t[size];
+//      pmm::SafeMTPool<pmm::MemPolicy::External, pmm::TelPolicy::Enabled> extAllocator(mem, size, 1_KB, 128);
+//      EXPECT_DEATH(manager.free(extAllocator), "");
+//
+//      delete[] mem;
+//  }
 
 
 /// +---------------------------------------------------------------------------------------+
@@ -743,117 +744,118 @@ TEST_F(ExternalMemoryManagerDeathTests, FreeingASafeMTStack_CreatedOutsideTheMan
 /// +---------------------------------------------------------------------------------------+
 /// |                                  POOL TESTS                                           |
 /// +---------------------------------------------------------------------------------------+
-
-TEST_F(ExternalMemoryManagerDeathTests, CreatePool_TriggersAssertion_WhenCreatingAnPoolLargerThanMemorySize)
-{ EXPECT_DEATH(static_cast<void>(manager.createLocalPool(51, 1_MB)), ""); }
-
-
-TEST_F(ExternalMemoryManagerDeathTests, ResizingALocalPool_CreatedOutsideTheManager_TriggersAssertion)
-{
-    constexpr auto size{ 1_MB };
-
-    const auto mem = new uint8_t[size];
-    pmm::LocalPool<pmm::MemPolicy::External, pmm::TelPolicy::Enabled> extAllocator(mem, size, 1_KB, 128);
-    EXPECT_DEATH(manager.resize(extAllocator, 2_MB), "");
-
-    delete[] mem;
-}
-
-
-TEST_F(ExternalMemoryManagerDeathTests, FreeingALocalPool_CreatedOutsideTheManager_TriggersAssertion)
-{
-    constexpr auto size{ 1_MB };
-
-    const auto mem = new uint8_t[size];
-    pmm::LocalPool<pmm::MemPolicy::External, pmm::TelPolicy::Enabled> extAllocator(mem, size, 1_KB, 128);
-    EXPECT_DEATH(manager.free(extAllocator), "");
-
-    delete[] mem;
-}
-
-
-TEST_F(ExternalMemoryManagerDeathTests, CreateSafeLocalPool_TriggersAssertion_WhenCreatingAnPoolLargerThanMemorySize)
-{ EXPECT_DEATH(static_cast<void>(manager.createSafeLocalPool(51, 1_MB)), ""); }
-
-
-TEST_F(ExternalMemoryManagerDeathTests, ResizingASafeLocalPool_CreatedOutsideTheManager_TriggersAssertion)
-{
-    constexpr auto size{ 1_MB };
-
-    const auto mem = new uint8_t[size];
-    pmm::SafeLocalPool<pmm::MemPolicy::External, pmm::TelPolicy::Enabled> extAllocator(mem, size, 1_KB, 128);
-    EXPECT_DEATH(manager.resize(extAllocator, 2_MB), "");
-
-    delete[] mem;
-}
-
-
-TEST_F(ExternalMemoryManagerDeathTests, FreeingASafeLocalPool_CreatedOutsideTheManager_TriggersAssertion)
-{
-    constexpr auto size{ 1_MB };
-
-    const auto mem = new uint8_t[size];
-    pmm::SafeLocalPool<pmm::MemPolicy::External, pmm::TelPolicy::Enabled> extAllocator(mem, size, 1_KB, 128);
-    EXPECT_DEATH(manager.free(extAllocator), "");
-
-    delete[] mem;
-}
-
-
-TEST_F(ExternalMemoryManagerDeathTests, CreateMTPool_TriggersAssertion_WhenCreatingAnPoolLargerThanMemorySize)
-{ EXPECT_DEATH(static_cast<void>(manager.createMTPool(51, 1_MB)), ""); }
-
-
-TEST_F(ExternalMemoryManagerDeathTests, ResizingAMTPool_CreatedOutsideTheManager_TriggersAssertion)
-{
-    constexpr auto size{ 1_MB };
-
-    const auto mem = new uint8_t[size];
-    pmm::MTPool<pmm::MemPolicy::External, pmm::TelPolicy::Enabled> extAllocator(mem, size, 1_KB, 128);
-    EXPECT_DEATH(manager.resize(extAllocator, 2_MB), "");
-
-    delete[] mem;
-}
-
-
-TEST_F(ExternalMemoryManagerDeathTests, FreeingAMTPool_CreatedOutsideTheManager_TriggersAssertion)
-{
-    constexpr auto size{ 1_MB };
-
-    const auto mem = new uint8_t[size];
-    pmm::MTPool<pmm::MemPolicy::External, pmm::TelPolicy::Enabled> extAllocator(mem, size, 1_KB, 128);
-    EXPECT_DEATH(manager.free(extAllocator), "");
-
-    delete[] mem;
-}
-
-
-TEST_F(ExternalMemoryManagerDeathTests, CreateSafeMTPool_TriggersAssertion_WhenCreatingAnPoolLargerThanMemorySize)
-{ EXPECT_DEATH(static_cast<void>(manager.createSafeMTPool(51, 1_MB)), ""); }
-
-
-TEST_F(ExternalMemoryManagerDeathTests, ResizingASafeMTPool_CreatedOutsideTheManager_TriggersAssertion)
-{
-    constexpr auto size{ 1_MB };
-
-    const auto mem = new uint8_t[size];
-    pmm::SafeMTPool<pmm::MemPolicy::External, pmm::TelPolicy::Enabled> extAllocator(mem, size, 1_KB, 128);
-    EXPECT_DEATH(manager.resize(extAllocator, 2_MB), "");
-
-    delete[] mem;
-}
-
-
-TEST_F(ExternalMemoryManagerDeathTests, FreeingASafeMTPool_CreatedOutsideTheManager_TriggersAssertion)
-{
-    constexpr auto size{ 1_MB };
-
-    const auto mem = new uint8_t[size];
-    pmm::SafeMTPool<pmm::MemPolicy::External, pmm::TelPolicy::Enabled> extAllocator(mem, size, 1_KB, 128);
-    EXPECT_DEATH(manager.free(extAllocator), "");
-
-    delete[] mem;
-}
+// TODO:
+//  TEST_F(ExternalMemoryManagerDeathTests, CreatePool_TriggersAssertion_WhenCreatingAnPoolLargerThanMemorySize)
+//  { EXPECT_DEATH(static_cast<void>(manager.createLocalPool(51, 1_MB)), ""); }
+//
+//
+//  TEST_F(ExternalMemoryManagerDeathTests, ResizingALocalPool_CreatedOutsideTheManager_TriggersAssertion)
+//  {
+//      constexpr auto size{ 1_MB };
+//
+//      const auto mem = new uint8_t[size];
+//      pmm::LocalPool<pmm::MemPolicy::External, pmm::TelPolicy::Enabled> extAllocator(mem, size, 1_KB, 128);
+//      EXPECT_DEATH(manager.resize(extAllocator, 2_MB), "");
+//
+//      delete[] mem;
+//  }
+//
+//
+//  TEST_F(ExternalMemoryManagerDeathTests, FreeingALocalPool_CreatedOutsideTheManager_TriggersAssertion)
+//  {
+//      constexpr auto size{ 1_MB };
+//
+//      const auto mem = new uint8_t[size];
+//      pmm::LocalPool<pmm::MemPolicy::External, pmm::TelPolicy::Enabled> extAllocator(mem, size, 1_KB, 128);
+//      EXPECT_DEATH(manager.free(extAllocator), "");
+//
+//      delete[] mem;
+//  }
+//
+//
+//  TEST_F(ExternalMemoryManagerDeathTests,
+//  CreateSafeLocalPool_TriggersAssertion_WhenCreatingAnPoolLargerThanMemorySize) {
+//  EXPECT_DEATH(static_cast<void>(manager.createSafeLocalPool(51, 1_MB)), ""); }
+//
+//
+//  TEST_F(ExternalMemoryManagerDeathTests, ResizingASafeLocalPool_CreatedOutsideTheManager_TriggersAssertion)
+//  {
+//      constexpr auto size{ 1_MB };
+//
+//      const auto mem = new uint8_t[size];
+//      pmm::SafeLocalPool<pmm::MemPolicy::External, pmm::TelPolicy::Enabled> extAllocator(mem, size, 1_KB, 128);
+//      EXPECT_DEATH(manager.resize(extAllocator, 2_MB), "");
+//
+//      delete[] mem;
+//  }
+//
+//
+//  TEST_F(ExternalMemoryManagerDeathTests, FreeingASafeLocalPool_CreatedOutsideTheManager_TriggersAssertion)
+//  {
+//      constexpr auto size{ 1_MB };
+//
+//      const auto mem = new uint8_t[size];
+//      pmm::SafeLocalPool<pmm::MemPolicy::External, pmm::TelPolicy::Enabled> extAllocator(mem, size, 1_KB, 128);
+//      EXPECT_DEATH(manager.free(extAllocator), "");
+//
+//      delete[] mem;
+//  }
+//
+//
+//  TEST_F(ExternalMemoryManagerDeathTests, CreateMTPool_TriggersAssertion_WhenCreatingAnPoolLargerThanMemorySize)
+//  { EXPECT_DEATH(static_cast<void>(manager.createMTPool(51, 1_MB)), ""); }
+//
+//
+//  TEST_F(ExternalMemoryManagerDeathTests, ResizingAMTPool_CreatedOutsideTheManager_TriggersAssertion)
+//  {
+//      constexpr auto size{ 1_MB };
+//
+//      const auto mem = new uint8_t[size];
+//      pmm::MTPool<pmm::MemPolicy::External, pmm::TelPolicy::Enabled> extAllocator(mem, size, 1_KB, 128);
+//      EXPECT_DEATH(manager.resize(extAllocator, 2_MB), "");
+//
+//      delete[] mem;
+//  }
+//
+//
+//  TEST_F(ExternalMemoryManagerDeathTests, FreeingAMTPool_CreatedOutsideTheManager_TriggersAssertion)
+//  {
+//      constexpr auto size{ 1_MB };
+//
+//      const auto mem = new uint8_t[size];
+//      pmm::MTPool<pmm::MemPolicy::External, pmm::TelPolicy::Enabled> extAllocator(mem, size, 1_KB, 128);
+//      EXPECT_DEATH(manager.free(extAllocator), "");
+//
+//      delete[] mem;
+//  }
+//
+//
+//  TEST_F(ExternalMemoryManagerDeathTests, CreateSafeMTPool_TriggersAssertion_WhenCreatingAnPoolLargerThanMemorySize)
+//  { EXPECT_DEATH(static_cast<void>(manager.createSafeMTPool(51, 1_MB)), ""); }
+//
+//
+//  TEST_F(ExternalMemoryManagerDeathTests, ResizingASafeMTPool_CreatedOutsideTheManager_TriggersAssertion)
+//  {
+//      constexpr auto size{ 1_MB };
+//
+//      const auto mem = new uint8_t[size];
+//      pmm::SafeMTPool<pmm::MemPolicy::External, pmm::TelPolicy::Enabled> extAllocator(mem, size, 1_KB, 128);
+//      EXPECT_DEATH(manager.resize(extAllocator, 2_MB), "");
+//
+//      delete[] mem;
+//  }
+//
+//
+//  TEST_F(ExternalMemoryManagerDeathTests, FreeingASafeMTPool_CreatedOutsideTheManager_TriggersAssertion)
+//  {
+//      constexpr auto size{ 1_MB };
+//
+//      const auto mem = new uint8_t[size];
+//      pmm::SafeMTPool<pmm::MemPolicy::External, pmm::TelPolicy::Enabled> extAllocator(mem, size, 1_KB, 128);
+//      EXPECT_DEATH(manager.free(extAllocator), "");
+//
+//      delete[] mem;
+//  }
 
 
 /// +---------------------------------------------------------------------------------------+

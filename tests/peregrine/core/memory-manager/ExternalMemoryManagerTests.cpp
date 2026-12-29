@@ -22,7 +22,7 @@ namespace
     class ExternalMemoryManagerTests: public testing::Test
     {
     public:
-        static constexpr size_t SIZE = 50_MB;
+        static constexpr size_t SIZE = 100_MB;
         uint8_t* managerBuffer       = new uint8_t[SIZE];
         pmm::MemoryManager<pmm::TelPolicy::Enabled, pmm::MemPolicy::External> manager{ managerBuffer, SIZE };
 
@@ -133,6 +133,138 @@ TEST_F(ExternalMemoryManagerTests, Free_FreesMemoryHeldBySafeMTArena)
 }
 
 
+TEST_F(ExternalMemoryManagerTests, ResizeToSmallerSize_ResizesMemoryHeldByLocalArena)
+{
+    auto arena        = manager.createLocalArena(40_MB);
+    const auto result = manager.resize(arena, 20_MB);
+    EXPECT_TRUE(result);
+    // Ensure that the allocation is successful.
+    const auto ptr = arena.malloc(5_MB);
+    EXPECT_NE(nullptr, ptr);
+}
+
+
+TEST_F(ExternalMemoryManagerTests, ResizeToSameSize_ResizesMemoryHeldByLocalArena)
+{
+    auto arena        = manager.createLocalArena(40_MB);
+    const auto result = manager.resize(arena, 40_MB);
+    EXPECT_TRUE(result);
+    // Ensure that the allocation is successful.
+    const auto ptr = arena.malloc(10_MB);
+    EXPECT_NE(nullptr, ptr);
+}
+
+
+TEST_F(ExternalMemoryManagerTests, ResizeToLargerSize_ResizesMemoryHeldByLocalArena)
+{
+    auto arena        = manager.createLocalArena(40_MB);
+    const auto result = manager.resize(arena, 50_MB);
+    EXPECT_TRUE(result);
+    // Ensure that the allocation is successful.
+    const auto ptr = arena.malloc(45_MB);
+    EXPECT_NE(nullptr, ptr);
+}
+
+
+TEST_F(ExternalMemoryManagerTests, ResizeToSmallerSize_ResizesMemoryHeldBySafeLocalArena)
+{
+    auto arena        = manager.createSafeLocalArena(40_MB);
+    const auto result = manager.resize(arena, 20_MB);
+    EXPECT_TRUE(result);
+    // Ensure that the allocation is successful.
+    const auto ptr = arena.malloc(5_MB);
+    EXPECT_NE(nullptr, ptr);
+}
+
+
+TEST_F(ExternalMemoryManagerTests, ResizeToSameSize_ResizesMemoryHeldBySafeLocalArena)
+{
+    auto arena        = manager.createSafeLocalArena(40_MB);
+    const auto result = manager.resize(arena, 40_MB);
+    EXPECT_TRUE(result);
+    // Ensure that the allocation is successful.
+    const auto ptr = arena.malloc(10_MB);
+    EXPECT_NE(nullptr, ptr);
+}
+
+
+TEST_F(ExternalMemoryManagerTests, ResizeToLargerSize_ResizesMemoryHeldBySafeLocalArena)
+{
+    auto arena        = manager.createSafeLocalArena(40_MB);
+    const auto result = manager.resize(arena, 50_MB);
+    EXPECT_TRUE(result);
+    // Ensure that the allocation is successful.
+    const auto ptr = arena.malloc(45_MB);
+    EXPECT_NE(nullptr, ptr);
+}
+
+
+TEST_F(ExternalMemoryManagerTests, ResizeToSmallerSize_ResizesMemoryHeldByMTArena)
+{
+    auto arena        = manager.createMTArena(40_MB);
+    const auto result = manager.resize(arena, 20_MB);
+    EXPECT_TRUE(result);
+    // Ensure that the allocation is successful.
+    const auto ptr = arena.malloc(5_MB);
+    EXPECT_NE(nullptr, ptr);
+}
+
+
+TEST_F(ExternalMemoryManagerTests, ResizeToSameSize_ResizesMemoryHeldByMTArena)
+{
+    auto arena        = manager.createMTArena(40_MB);
+    const auto result = manager.resize(arena, 40_MB);
+    EXPECT_TRUE(result);
+    // Ensure that the allocation is successful.
+    const auto ptr = arena.malloc(10_MB);
+    EXPECT_NE(nullptr, ptr);
+}
+
+
+TEST_F(ExternalMemoryManagerTests, ResizeToLargerSize_ResizesMemoryHeldByMTArena)
+{
+    auto arena        = manager.createMTArena(40_MB);
+    const auto result = manager.resize(arena, 50_MB);
+    EXPECT_TRUE(result);
+    // Ensure that the allocation is successful.
+    const auto ptr = arena.malloc(45_MB);
+    EXPECT_NE(nullptr, ptr);
+}
+
+
+TEST_F(ExternalMemoryManagerTests, ResizeToSmallerSize_ResizesMemoryHeldBySafeMTArena)
+{
+    auto arena        = manager.createSafeMTArena(40_MB);
+    const auto result = manager.resize(arena, 20_MB);
+    EXPECT_TRUE(result);
+    // Ensure that the allocation is successful.
+    const auto ptr = arena.malloc(5_MB);
+    EXPECT_NE(nullptr, ptr);
+}
+
+
+TEST_F(ExternalMemoryManagerTests, ResizeToSameSize_ResizesMemoryHeldBySafeMTArena)
+{
+    auto arena        = manager.createSafeMTArena(40_MB);
+    const auto result = manager.resize(arena, 40_MB);
+    EXPECT_TRUE(result);
+    // Ensure that the allocation is successful.
+    const auto ptr = arena.malloc(10_MB);
+    EXPECT_NE(nullptr, ptr);
+}
+
+
+TEST_F(ExternalMemoryManagerTests, ResizeToLargerSize_ResizesMemoryHeldBySafeMTArena)
+{
+    auto arena        = manager.createSafeMTArena(40_MB);
+    const auto result = manager.resize(arena, 50_MB);
+    EXPECT_TRUE(result);
+    // Ensure that the allocation is successful.
+    const auto ptr = arena.malloc(45_MB);
+    EXPECT_NE(nullptr, ptr);
+}
+
+
 /// +---------------------------------------------------------------------------------------+
 /// |                                  STACK TESTS                                          |
 /// +---------------------------------------------------------------------------------------+
@@ -229,6 +361,139 @@ TEST_F(ExternalMemoryManagerTests, Free_FreesMemoryHeldBySafeMTStack)
     // we can try mallocing a small chunk and it shouldn't be a nulltpr.
     auto newStack  = manager.createSafeMTStack(45_MB);
     const auto ptr = newStack.malloc(5_MB);
+    EXPECT_NE(nullptr, ptr);
+}
+
+
+
+TEST_F(ExternalMemoryManagerTests, ResizeToSmallerSize_ResizesMemoryHeldByLocalStack)
+{
+    auto stack        = manager.createLocalStack(40_MB);
+    const auto result = manager.resize(stack, 20_MB);
+    EXPECT_TRUE(result);
+    // Ensure that the allocation is successful.
+    const auto ptr = stack.malloc(5_MB);
+    EXPECT_NE(nullptr, ptr);
+}
+
+
+TEST_F(ExternalMemoryManagerTests, ResizeToSameSize_ResizesMemoryHeldByLocalStack)
+{
+    auto stack        = manager.createLocalStack(40_MB);
+    const auto result = manager.resize(stack, 40_MB);
+    EXPECT_TRUE(result);
+    // Ensure that the allocation is successful.
+    const auto ptr = stack.malloc(10_MB);
+    EXPECT_NE(nullptr, ptr);
+}
+
+
+TEST_F(ExternalMemoryManagerTests, ResizeToLargerSize_ResizesMemoryHeldByLocalStack)
+{
+    auto stack        = manager.createLocalStack(40_MB);
+    const auto result = manager.resize(stack, 50_MB);
+    EXPECT_TRUE(result);
+    // Ensure that the allocation is successful.
+    const auto ptr = stack.malloc(45_MB);
+    EXPECT_NE(nullptr, ptr);
+}
+
+
+TEST_F(ExternalMemoryManagerTests, ResizeToSmallerSize_ResizesMemoryHeldBySafeLocalStack)
+{
+    auto stack        = manager.createSafeLocalStack(40_MB);
+    const auto result = manager.resize(stack, 20_MB);
+    EXPECT_TRUE(result);
+    // Ensure that the allocation is successful.
+    const auto ptr = stack.malloc(5_MB);
+    EXPECT_NE(nullptr, ptr);
+}
+
+
+TEST_F(ExternalMemoryManagerTests, ResizeToSameSize_ResizesMemoryHeldBySafeLocalStack)
+{
+    auto stack        = manager.createSafeLocalStack(40_MB);
+    const auto result = manager.resize(stack, 40_MB);
+    EXPECT_TRUE(result);
+    // Ensure that the allocation is successful.
+    const auto ptr = stack.malloc(10_MB);
+    EXPECT_NE(nullptr, ptr);
+}
+
+
+TEST_F(ExternalMemoryManagerTests, ResizeToLargerSize_ResizesMemoryHeldBySafeLocalStack)
+{
+    auto stack        = manager.createSafeLocalStack(40_MB);
+    const auto result = manager.resize(stack, 50_MB);
+    EXPECT_TRUE(result);
+    // Ensure that the allocation is successful.
+    const auto ptr = stack.malloc(45_MB);
+    EXPECT_NE(nullptr, ptr);
+}
+
+
+TEST_F(ExternalMemoryManagerTests, ResizeToSmallerSize_ResizesMemoryHeldByMTStack)
+{
+    auto stack        = manager.createMTStack(40_MB);
+    const auto result = manager.resize(stack, 20_MB);
+    EXPECT_TRUE(result);
+    // Ensure that the allocation is successful.
+    const auto ptr = stack.malloc(5_MB);
+    EXPECT_NE(nullptr, ptr);
+}
+
+
+TEST_F(ExternalMemoryManagerTests, ResizeToSameSize_ResizesMemoryHeldByMTStack)
+{
+    auto stack        = manager.createMTStack(40_MB);
+    const auto result = manager.resize(stack, 40_MB);
+    EXPECT_TRUE(result);
+    // Ensure that the allocation is successful.
+    const auto ptr = stack.malloc(10_MB);
+    EXPECT_NE(nullptr, ptr);
+}
+
+
+TEST_F(ExternalMemoryManagerTests, ResizeToLargerSize_ResizesMemoryHeldByMTStack)
+{
+    auto stack        = manager.createMTStack(40_MB);
+    const auto result = manager.resize(stack, 50_MB);
+    EXPECT_TRUE(result);
+    // Ensure that the allocation is successful.
+    const auto ptr = stack.malloc(45_MB);
+    EXPECT_NE(nullptr, ptr);
+}
+
+
+TEST_F(ExternalMemoryManagerTests, ResizeToSmallerSize_ResizesMemoryHeldBySafeMTStack)
+{
+    auto stack        = manager.createSafeMTStack(40_MB);
+    const auto result = manager.resize(stack, 20_MB);
+    EXPECT_TRUE(result);
+    // Ensure that the allocation is successful.
+    const auto ptr = stack.malloc(5_MB);
+    EXPECT_NE(nullptr, ptr);
+}
+
+
+TEST_F(ExternalMemoryManagerTests, ResizeToSameSize_ResizesMemoryHeldBySafeMTStack)
+{
+    auto stack        = manager.createSafeMTStack(40_MB);
+    const auto result = manager.resize(stack, 40_MB);
+    EXPECT_TRUE(result);
+    // Ensure that the allocation is successful.
+    const auto ptr = stack.malloc(10_MB);
+    EXPECT_NE(nullptr, ptr);
+}
+
+
+TEST_F(ExternalMemoryManagerTests, ResizeToLargerSize_ResizesMemoryHeldBySafeMTStack)
+{
+    auto stack        = manager.createSafeMTStack(40_MB);
+    const auto result = manager.resize(stack, 50_MB);
+    EXPECT_TRUE(result);
+    // Ensure that the allocation is successful.
+    const auto ptr = stack.malloc(45_MB);
     EXPECT_NE(nullptr, ptr);
 }
 
@@ -376,7 +641,7 @@ TEST_F(ExternalMemoryManagerTests, Free_FreesMemoryHeldByLocalPool)
 {
     // For verifying free we allocate a large pool, free it
     // and try to allocate another pool that is near the memory buffer size.
-    auto pool = manager.createLocalPool(40, 1_MB);
+    auto pool = manager.createLocalPool(4000, 1_MB);
     manager.free(pool);
     // Ensure that the allocation is successful. Set the value is returned by copy
     // we can try mallocing a small chunk and it shouldn't be a nulltpr.
@@ -390,7 +655,7 @@ TEST_F(ExternalMemoryManagerTests, Free_FreesMemoryHeldBySafeLocalPool)
 {
     // For verifying free we allocate a large pool, free it
     // and try to allocate another pool that is near the memory buffer size.
-    auto pool = manager.createSafeLocalPool(40, 1_MB);
+    auto pool = manager.createSafeLocalPool(4000, 1_MB);
     manager.free(pool);
     // Ensure that the allocation is successful. Set the value is returned by copy
     // we can try mallocing a small chunk and it shouldn't be a nulltpr.
@@ -404,7 +669,7 @@ TEST_F(ExternalMemoryManagerTests, Free_FreesMemoryHeldByMTPool)
 {
     // For verifying free we allocate a large pool, free it
     // and try to allocate another pool that is near the memory buffer size.
-    auto pool = manager.createMTPool(40, 1_MB);
+    auto pool = manager.createMTPool(4000, 1_MB);
     manager.free(pool);
     // Ensure that the allocation is successful. Set the value is returned by copy
     // we can try mallocing a small chunk and it shouldn't be a nulltpr.
@@ -418,14 +683,147 @@ TEST_F(ExternalMemoryManagerTests, Free_FreesMemoryHeldBySafeMTPool)
 {
     // For verifying free we allocate a large pool, free it
     // and try to allocate another pool that is near the memory buffer size.
-    auto pool = manager.createSafeMTPool(40, 1_MB);
+    auto pool = manager.createSafeMTPool(4000, 1_MB);
     manager.free(pool);
     // Ensure that the allocation is successful. Set the value is returned by copy
-    // we can try mallocing a small chunk and it shouldn't be a nulltpr.
+    // we can try mallocing a small chunk, and it shouldn't be a nulltpr.
     auto newPool   = manager.createSafeMTPool(45, 1_MB);
     const auto ptr = newPool.malloc();
     EXPECT_NE(nullptr, ptr);
 }
+
+//
+// TEST_F(ExternalMemoryManagerTests, ResizeToSmallerSize_ResizesMemoryHeldByLocalPool)
+// {
+//     auto pool         = manager.createLocalPool(4000, 1_KB, 128);
+//     const auto result = manager.resize(pool, 20_MB);
+//     EXPECT_TRUE(result);
+//     // Ensure that the allocation is successful.
+//     const auto ptr = pool.malloc();
+//     EXPECT_NE(nullptr, ptr);
+// }
+//
+//
+// TEST_F(ExternalMemoryManagerTests, ResizeToSameSize_ResizesMemoryHeldByLocalPool)
+// {
+//     auto pool         = manager.createLocalPool(4000, 1_KB, 128);
+//     const auto result = manager.resize(pool, 40_MB);
+//     EXPECT_TRUE(result);
+//     // Ensure that the allocation is successful.
+//     const auto ptr = pool.malloc();
+//     EXPECT_NE(nullptr, ptr);
+// }
+//
+//
+// TEST_F(ExternalMemoryManagerTests, ResizeToLargerSize_ResizesMemoryHeldByLocalPool)
+// {
+//     auto pool         = manager.createLocalPool(4000, 1_KB, 128);
+//     const auto result = manager.resize(pool, 50_MB);
+//     EXPECT_TRUE(result);
+//     // Ensure that the allocation is successful.
+//     const auto ptr = pool.malloc();
+//     EXPECT_NE(nullptr, ptr);
+// }
+//
+//
+// TEST_F(ExternalMemoryManagerTests, ResizeToSmallerSize_ResizesMemoryHeldBySafeLocalPool)
+// {
+//     auto pool         = manager.createSafeLocalPool(4000, 1_KB, 128);
+//     const auto result = manager.resize(pool, 20_MB);
+//     EXPECT_TRUE(result);
+//     // Ensure that the allocation is successful.
+//     const auto ptr = pool.malloc();
+//     EXPECT_NE(nullptr, ptr);
+// }
+//
+//
+// TEST_F(ExternalMemoryManagerTests, ResizeToSameSize_ResizesMemoryHeldBySafeLocalPool)
+// {
+//     auto pool         = manager.createSafeLocalPool(4000, 1_KB, 128);
+//     const auto result = manager.resize(pool, 40_MB);
+//     EXPECT_TRUE(result);
+//     // Ensure that the allocation is successful.
+//     const auto ptr = pool.malloc();
+//     EXPECT_NE(nullptr, ptr);
+// }
+//
+//
+// TEST_F(ExternalMemoryManagerTests, ResizeToLargerSize_ResizesMemoryHeldBySafeLocalPool)
+// {
+//     auto pool         = manager.createSafeLocalPool(4000, 1_KB, 128);
+//     const auto result = manager.resize(pool, 50_MB);
+//     EXPECT_TRUE(result);
+//     // Ensure that the allocation is successful.
+//     const auto ptr = pool.malloc();
+//     EXPECT_NE(nullptr, ptr);
+// }
+//
+//
+// TEST_F(ExternalMemoryManagerTests, ResizeToSmallerSize_ResizesMemoryHeldByMTPool)
+// {
+//     auto pool         = manager.createMTPool(4000, 1_KB, 128);
+//     const auto result = manager.resize(pool, 20_MB);
+//     EXPECT_TRUE(result);
+//     // Ensure that the allocation is successful.
+//     const auto ptr = pool.malloc();
+//     EXPECT_NE(nullptr, ptr);
+// }
+//
+//
+// TEST_F(ExternalMemoryManagerTests, ResizeToSameSize_ResizesMemoryHeldByMTPool)
+// {
+//     auto pool         = manager.createMTPool(4000, 1_KB, 128);
+//     const auto result = manager.resize(pool, 40_MB);
+//     EXPECT_TRUE(result);
+//     // Ensure that the allocation is successful.
+//     const auto ptr = pool.malloc();
+//     EXPECT_NE(nullptr, ptr);
+// }
+//
+//
+// TEST_F(ExternalMemoryManagerTests, ResizeToLargerSize_ResizesMemoryHeldByMTPool)
+// {
+//     auto pool         = manager.createMTPool(4000, 1_KB, 128);
+//     const auto result = manager.resize(pool, 50_MB);
+//     EXPECT_TRUE(result);
+//     // Ensure that the allocation is successful.
+//     const auto ptr = pool.malloc();
+//     EXPECT_NE(nullptr, ptr);
+// }
+//
+//
+// TEST_F(ExternalMemoryManagerTests, ResizeToSmallerSize_ResizesMemoryHeldBySafeMTPool)
+// {
+//     auto pool         = manager.createSafeMTPool(4000, 1_KB, 128);
+//     const auto result = manager.resize(pool, 20_MB);
+//     EXPECT_TRUE(result);
+//     // Ensure that the allocation is successful.
+//     const auto ptr = pool.malloc();
+//     EXPECT_NE(nullptr, ptr);
+// }
+//
+//
+// TEST_F(ExternalMemoryManagerTests, ResizeToSameSize_ResizesMemoryHeldBySafeMTPool)
+// {
+//     auto pool         = manager.createSafeMTPool(4000, 1_KB, 128);
+//     const auto result = manager.resize(pool, 40_MB);
+//     EXPECT_TRUE(result);
+//     // Ensure that the allocation is successful.
+//     const auto ptr = pool.malloc();
+//     EXPECT_NE(nullptr, ptr);
+// }
+//
+//
+// TEST_F(ExternalMemoryManagerTests, ResizeToLargerSize_ResizesMemoryHeldBySafeMTPool)
+// {
+//     auto pool         = manager.createSafeMTPool(4000, 1_KB, 128);
+//     const auto result = manager.resize(pool, 50_MB);
+//     EXPECT_TRUE(result);
+//     // Ensure that the allocation is successful.
+//     const auto ptr = pool.malloc();
+//     EXPECT_NE(nullptr, ptr);
+// }
+
 
 
 /// +---------------------------------------------------------------------------------------+
@@ -526,6 +924,140 @@ TEST_F(ExternalMemoryManagerTests, Free_FreesMemoryHeldBySafeMTTLSF)
     const auto ptr = newTLSF.malloc(5_MB);
     EXPECT_NE(nullptr, ptr);
 }
+
+
+
+TEST_F(ExternalMemoryManagerTests, ResizeToSmallerSize_ResizesMemoryHeldByLocalTLSF)
+{
+    auto tlsf         = manager.createLocalTLSF(40_MB);
+    const auto result = manager.resize(tlsf, 20_MB);
+    EXPECT_TRUE(result);
+    // Ensure that the allocation is successful.
+    const auto ptr = tlsf.malloc(5_MB);
+    EXPECT_NE(nullptr, ptr);
+}
+
+
+TEST_F(ExternalMemoryManagerTests, ResizeToSameSize_ResizesMemoryHeldByLocalTLSF)
+{
+    auto tlsf         = manager.createLocalTLSF(40_MB);
+    const auto result = manager.resize(tlsf, 40_MB);
+    EXPECT_TRUE(result);
+    // Ensure that the allocation is successful.
+    const auto ptr = tlsf.malloc(10_MB);
+    EXPECT_NE(nullptr, ptr);
+}
+
+
+TEST_F(ExternalMemoryManagerTests, ResizeToLargerSize_ResizesMemoryHeldByLocalTLSF)
+{
+    auto tlsf         = manager.createLocalTLSF(40_MB);
+    const auto result = manager.resize(tlsf, 50_MB);
+    EXPECT_TRUE(result);
+    // Ensure that the allocation is successful.
+    const auto ptr = tlsf.malloc(45_MB);
+    EXPECT_NE(nullptr, ptr);
+}
+
+
+TEST_F(ExternalMemoryManagerTests, ResizeToSmallerSize_ResizesMemoryHeldBySafeLocalTLSF)
+{
+    auto tlsf         = manager.createSafeLocalTLSF(40_MB);
+    const auto result = manager.resize(tlsf, 20_MB);
+    EXPECT_TRUE(result);
+    // Ensure that the allocation is successful.
+    const auto ptr = tlsf.malloc(5_MB);
+    EXPECT_NE(nullptr, ptr);
+}
+
+
+TEST_F(ExternalMemoryManagerTests, ResizeToSameSize_ResizesMemoryHeldBySafeLocalTLSF)
+{
+    auto tlsf         = manager.createSafeLocalTLSF(40_MB);
+    const auto result = manager.resize(tlsf, 40_MB);
+    EXPECT_TRUE(result);
+    // Ensure that the allocation is successful.
+    const auto ptr = tlsf.malloc(10_MB);
+    EXPECT_NE(nullptr, ptr);
+}
+
+
+TEST_F(ExternalMemoryManagerTests, ResizeToLargerSize_ResizesMemoryHeldBySafeLocalTLSF)
+{
+    auto tlsf         = manager.createSafeLocalTLSF(40_MB);
+    const auto result = manager.resize(tlsf, 50_MB);
+    EXPECT_TRUE(result);
+    // Ensure that the allocation is successful.
+    const auto ptr = tlsf.malloc(45_MB);
+    EXPECT_NE(nullptr, ptr);
+}
+
+
+TEST_F(ExternalMemoryManagerTests, ResizeToSmallerSize_ResizesMemoryHeldByMTTLSF)
+{
+    auto tlsf         = manager.createMTTLSF(40_MB);
+    const auto result = manager.resize(tlsf, 20_MB);
+    EXPECT_TRUE(result);
+    // Ensure that the allocation is successful.
+    const auto ptr = tlsf.malloc(5_MB);
+    EXPECT_NE(nullptr, ptr);
+}
+
+
+TEST_F(ExternalMemoryManagerTests, ResizeToSameSize_ResizesMemoryHeldByMTTLSF)
+{
+    auto tlsf         = manager.createMTTLSF(40_MB);
+    const auto result = manager.resize(tlsf, 40_MB);
+    EXPECT_TRUE(result);
+    // Ensure that the allocation is successful.
+    const auto ptr = tlsf.malloc(10_MB);
+    EXPECT_NE(nullptr, ptr);
+}
+
+
+TEST_F(ExternalMemoryManagerTests, ResizeToLargerSize_ResizesMemoryHeldByMTTLSF)
+{
+    auto tlsf         = manager.createMTTLSF(40_MB);
+    const auto result = manager.resize(tlsf, 50_MB);
+    EXPECT_TRUE(result);
+    // Ensure that the allocation is successful.
+    const auto ptr = tlsf.malloc(45_MB);
+    EXPECT_NE(nullptr, ptr);
+}
+
+
+TEST_F(ExternalMemoryManagerTests, ResizeToSmallerSize_ResizesMemoryHeldBySafeMTTLSF)
+{
+    auto tlsf         = manager.createSafeMTTLSF(40_MB);
+    const auto result = manager.resize(tlsf, 20_MB);
+    EXPECT_TRUE(result);
+    // Ensure that the allocation is successful.
+    const auto ptr = tlsf.malloc(5_MB);
+    EXPECT_NE(nullptr, ptr);
+}
+
+
+TEST_F(ExternalMemoryManagerTests, ResizeToSameSize_ResizesMemoryHeldBySafeMTTLSF)
+{
+    auto tlsf         = manager.createSafeMTTLSF(40_MB);
+    const auto result = manager.resize(tlsf, 40_MB);
+    EXPECT_TRUE(result);
+    // Ensure that the allocation is successful.
+    const auto ptr = tlsf.malloc(10_MB);
+    EXPECT_NE(nullptr, ptr);
+}
+
+
+TEST_F(ExternalMemoryManagerTests, ResizeToLargerSize_ResizesMemoryHeldBySafeMTTLSF)
+{
+    auto tlsf         = manager.createSafeMTTLSF(40_MB);
+    const auto result = manager.resize(tlsf, 50_MB);
+    EXPECT_TRUE(result);
+    // Ensure that the allocation is successful.
+    const auto ptr = tlsf.malloc(45_MB);
+    EXPECT_NE(nullptr, ptr);
+}
+
 
 
 TEST_F(ExternalMemoryManagerTests, GetTelemetry_ReturnsATelemetryInstance)
