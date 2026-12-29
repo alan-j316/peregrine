@@ -262,7 +262,6 @@ namespace pmm
         [[nodiscard]] constexpr const TLSFTelemetryType<TelemetryPolicy>& getTelemetry() const noexcept
         { return _internalAllocator.getTelemetry(); }
 
-        // TODO: Add resize tests
     private:
         uint8_t* _buffer{};
         size_t _totalSize;

@@ -732,110 +732,146 @@ TEST_F(ExternalMemoryManagerTests, ResizeToLargerSize_ResizesMemoryHeldByLocalPo
     // Ensure that the allocation is successful.
     for (uint32_t i{ 0 }; i < newCapacity; ++i)
     {
-        std::cout << "Allocation #" << i << '\n';
         const auto ptr = pool.malloc();
         EXPECT_NE(nullptr, ptr);
     }
 }
-//
-//
-// TEST_F(ExternalMemoryManagerTests, ResizeToSmallerSize_ResizesMemoryHeldBySafeLocalPool)
-// {
-//     auto pool         = manager.createSafeLocalPool(4000, 1_KB, 128);
-//     const auto result = manager.resize(pool, 20_MB);
-//     EXPECT_TRUE(result);
-//     // Ensure that the allocation is successful.
-//     const auto ptr = pool.malloc();
-//     EXPECT_NE(nullptr, ptr);
-// }
-//
-//
-// TEST_F(ExternalMemoryManagerTests, ResizeToSameSize_ResizesMemoryHeldBySafeLocalPool)
-// {
-//     auto pool         = manager.createSafeLocalPool(4000, 1_KB, 128);
-//     const auto result = manager.resize(pool, 40_MB);
-//     EXPECT_TRUE(result);
-//     // Ensure that the allocation is successful.
-//     const auto ptr = pool.malloc();
-//     EXPECT_NE(nullptr, ptr);
-// }
-//
-//
-// TEST_F(ExternalMemoryManagerTests, ResizeToLargerSize_ResizesMemoryHeldBySafeLocalPool)
-// {
-//     auto pool         = manager.createSafeLocalPool(4000, 1_KB, 128);
-//     const auto result = manager.resize(pool, 50_MB);
-//     EXPECT_TRUE(result);
-//     // Ensure that the allocation is successful.
-//     const auto ptr = pool.malloc();
-//     EXPECT_NE(nullptr, ptr);
-// }
-//
-//
-// TEST_F(ExternalMemoryManagerTests, ResizeToSmallerSize_ResizesMemoryHeldByMTPool)
-// {
-//     auto pool         = manager.createMTPool(4000, 1_KB, 128);
-//     const auto result = manager.resize(pool, 20_MB);
-//     EXPECT_TRUE(result);
-//     // Ensure that the allocation is successful.
-//     const auto ptr = pool.malloc();
-//     EXPECT_NE(nullptr, ptr);
-// }
-//
-//
-// TEST_F(ExternalMemoryManagerTests, ResizeToSameSize_ResizesMemoryHeldByMTPool)
-// {
-//     auto pool         = manager.createMTPool(4000, 1_KB, 128);
-//     const auto result = manager.resize(pool, 40_MB);
-//     EXPECT_TRUE(result);
-//     // Ensure that the allocation is successful.
-//     const auto ptr = pool.malloc();
-//     EXPECT_NE(nullptr, ptr);
-// }
-//
-//
-// TEST_F(ExternalMemoryManagerTests, ResizeToLargerSize_ResizesMemoryHeldByMTPool)
-// {
-//     auto pool         = manager.createMTPool(4000, 1_KB, 128);
-//     const auto result = manager.resize(pool, 50_MB);
-//     EXPECT_TRUE(result);
-//     // Ensure that the allocation is successful.
-//     const auto ptr = pool.malloc();
-//     EXPECT_NE(nullptr, ptr);
-// }
-//
-//
-// TEST_F(ExternalMemoryManagerTests, ResizeToSmallerSize_ResizesMemoryHeldBySafeMTPool)
-// {
-//     auto pool         = manager.createSafeMTPool(4000, 1_KB, 128);
-//     const auto result = manager.resize(pool, 20_MB);
-//     EXPECT_TRUE(result);
-//     // Ensure that the allocation is successful.
-//     const auto ptr = pool.malloc();
-//     EXPECT_NE(nullptr, ptr);
-// }
-//
-//
-// TEST_F(ExternalMemoryManagerTests, ResizeToSameSize_ResizesMemoryHeldBySafeMTPool)
-// {
-//     auto pool         = manager.createSafeMTPool(4000, 1_KB, 128);
-//     const auto result = manager.resize(pool, 40_MB);
-//     EXPECT_TRUE(result);
-//     // Ensure that the allocation is successful.
-//     const auto ptr = pool.malloc();
-//     EXPECT_NE(nullptr, ptr);
-// }
-//
-//
-// TEST_F(ExternalMemoryManagerTests, ResizeToLargerSize_ResizesMemoryHeldBySafeMTPool)
-// {
-//     auto pool         = manager.createSafeMTPool(4000, 1_KB, 128);
-//     const auto result = manager.resize(pool, 50_MB);
-//     EXPECT_TRUE(result);
-//     // Ensure that the allocation is successful.
-//     const auto ptr = pool.malloc();
-//     EXPECT_NE(nullptr, ptr);
-// }
+
+
+TEST_F(ExternalMemoryManagerTests, ResizeToSmallerSize_ResizesMemoryHeldBySafeLocalPool)
+{
+    constexpr auto newCapacity(1000);
+    auto pool         = manager.createSafeLocalPool(4000, 1_KB, 128);
+    const auto result = manager.resize(pool, newCapacity, 2_KB, 16);
+    EXPECT_TRUE(result);
+    // Ensure that the allocation is successful.
+    for (uint32_t i{ 0 }; i < newCapacity; ++i)
+    {
+        const auto ptr = pool.malloc();
+        EXPECT_NE(nullptr, ptr);
+    }
+}
+
+
+TEST_F(ExternalMemoryManagerTests, ResizeToSameSize_ResizesMemoryHeldBySafeLocalPool)
+{
+    constexpr auto newCapacity(4000);
+    auto pool         = manager.createSafeLocalPool(4000, 1_KB, 128);
+    const auto result = manager.resize(pool, newCapacity, 1_KB, 128);
+    EXPECT_TRUE(result);
+    // Ensure that the allocation is successful.
+    for (uint32_t i{ 0 }; i < newCapacity; ++i)
+    {
+        const auto ptr = pool.malloc();
+        EXPECT_NE(nullptr, ptr);
+    }
+}
+
+
+TEST_F(ExternalMemoryManagerTests, ResizeToLargerSize_ResizesMemoryHeldBySafeLocalPool)
+{
+    constexpr auto newCapacity(5000);
+    auto pool         = manager.createSafeLocalPool(4000, 1_KB, 128);
+    const auto result = manager.resize(pool, newCapacity, 2_KB, 16);
+    EXPECT_TRUE(result);
+    // Ensure that the allocation is successful.
+    for (uint32_t i{ 0 }; i < newCapacity; ++i)
+    {
+        const auto ptr = pool.malloc();
+        EXPECT_NE(nullptr, ptr);
+    }
+}
+
+
+
+TEST_F(ExternalMemoryManagerTests, ResizeToSmallerSize_ResizesMemoryHeldByMTPool)
+{
+    constexpr auto newCapacity(1000);
+    auto pool         = manager.createMTPool(4000, 1_KB, 128);
+    const auto result = manager.resize(pool, newCapacity, 2_KB, 16);
+    EXPECT_TRUE(result);
+    // Ensure that the allocation is successful.
+    for (uint32_t i{ 0 }; i < newCapacity; ++i)
+    {
+        const auto ptr = pool.malloc();
+        EXPECT_NE(nullptr, ptr);
+    }
+}
+
+
+TEST_F(ExternalMemoryManagerTests, ResizeToSameSize_ResizesMemoryHeldByMTPool)
+{
+    constexpr auto newCapacity(4000);
+    auto pool         = manager.createMTPool(4000, 1_KB, 128);
+    const auto result = manager.resize(pool, newCapacity, 1_KB, 128);
+    EXPECT_TRUE(result);
+    // Ensure that the allocation is successful.
+    for (uint32_t i{ 0 }; i < newCapacity; ++i)
+    {
+        const auto ptr = pool.malloc();
+        EXPECT_NE(nullptr, ptr);
+    }
+}
+
+
+TEST_F(ExternalMemoryManagerTests, ResizeToLargerSize_ResizesMemoryHeldByMTPool)
+{
+    constexpr auto newCapacity(5000);
+    auto pool         = manager.createMTPool(4000, 1_KB, 128);
+    const auto result = manager.resize(pool, newCapacity, 2_KB, 16);
+    EXPECT_TRUE(result);
+    // Ensure that the allocation is successful.
+    for (uint32_t i{ 0 }; i < newCapacity; ++i)
+    {
+        const auto ptr = pool.malloc();
+        EXPECT_NE(nullptr, ptr);
+    }
+}
+
+
+TEST_F(ExternalMemoryManagerTests, ResizeToSmallerSize_ResizesMemoryHeldBySafeMTPool)
+{
+    constexpr auto newCapacity(1000);
+    auto pool         = manager.createSafeMTPool(4000, 1_KB, 128);
+    const auto result = manager.resize(pool, newCapacity, 2_KB, 16);
+    EXPECT_TRUE(result);
+    // Ensure that the allocation is successful.
+    for (uint32_t i{ 0 }; i < newCapacity; ++i)
+    {
+        const auto ptr = pool.malloc();
+        EXPECT_NE(nullptr, ptr);
+    }
+}
+
+
+TEST_F(ExternalMemoryManagerTests, ResizeToSameSize_ResizesMemoryHeldBySafeMTPool)
+{
+    constexpr auto newCapacity(4000);
+    auto pool         = manager.createSafeMTPool(4000, 1_KB, 128);
+    const auto result = manager.resize(pool, newCapacity, 1_KB, 128);
+    EXPECT_TRUE(result);
+    // Ensure that the allocation is successful.
+    for (uint32_t i{ 0 }; i < newCapacity; ++i)
+    {
+        const auto ptr = pool.malloc();
+        EXPECT_NE(nullptr, ptr);
+    }
+}
+
+
+TEST_F(ExternalMemoryManagerTests, ResizeToLargerSize_ResizesMemoryHeldBySafeMTPool)
+{
+    constexpr auto newCapacity(5000);
+    auto pool         = manager.createSafeMTPool(4000, 1_KB, 128);
+    const auto result = manager.resize(pool, newCapacity, 2_KB, 16);
+    EXPECT_TRUE(result);
+    // Ensure that the allocation is successful.
+    for (uint32_t i{ 0 }; i < newCapacity; ++i)
+    {
+        const auto ptr = pool.malloc();
+        EXPECT_NE(nullptr, ptr);
+    }
+}
 
 
 

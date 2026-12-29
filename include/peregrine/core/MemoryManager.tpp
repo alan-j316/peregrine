@@ -279,10 +279,7 @@ namespace pmm
         {
             return false;
         }
-        // NOTE: The internal  data will be copied over to the new buffer, but the address of allocation made from
-        //       the buffer may not match the original allocation address.
-        allocator._buffer = static_cast<uint8_t*>(resizedBuffer);
-        allocator._size   = newSize;
+        allocator = std::move(Allocator(resizedBuffer, newSize));
 
         return true;
     }
