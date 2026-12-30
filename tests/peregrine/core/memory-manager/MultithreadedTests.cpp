@@ -144,7 +144,7 @@ TYPED_TEST(MemoryManagerVariableSizeAllocatorMTTests, CanBeFreedInAnMTEnvironmen
     // Allocation near memory manager capacity
     // Free in an MT environment
     // Try to allocation a very large block allocator
-    constexpr auto maxAllocators{ this->THREAD_COUNT * this->ITERATIONS };
+    const auto maxAllocators{ this->THREAD_COUNT * this->ITERATIONS };
     // Create a vector of arenas
     std::vector<typename TypeParam::AllocatorSpecType::AllocatorType> allocators;
     allocators.reserve(maxAllocators);
@@ -187,10 +187,10 @@ TYPED_TEST(MemoryManagerVariableSizeAllocatorMTTests, CanBeResizedInAnMTEnvironm
     // For testing resize function
     // We can allocate a lot of blocks of memory, resize them and allocate
     // a greater than previous allocator's max size
-    constexpr auto oldSize   = this->BLOCK_SIZE;
-    constexpr auto newSize   = this->ALLOCATOR_SIZE;
-    constexpr auto blockSize = this->BLOCK_SIZE * 2;
-    constexpr auto maxAllocators{ this->THREAD_COUNT * this->ITERATIONS };
+    const auto oldSize   = this->BLOCK_SIZE;
+    const auto newSize   = this->ALLOCATOR_SIZE;
+    const auto blockSize = this->BLOCK_SIZE * 2;
+    const auto maxAllocators{ this->THREAD_COUNT * this->ITERATIONS };
 
     // Create a vector of allocators
     std::vector<typename TypeParam::AllocatorSpecType::AllocatorType> allocators;
@@ -275,7 +275,7 @@ TYPED_TEST(MemoryManagerBlockAllocatorMTTests, CanBeFreedInAnMTEnvironment)
     // Allocation near memory manager capacity
     // Free in an MT environment
     // Try to allocation a very large block allocator
-    constexpr auto maxAllocators{ this->THREAD_COUNT * this->ITERATIONS };
+    const auto maxAllocators{ this->THREAD_COUNT * this->ITERATIONS };
     // Create a vector of arenas
     std::vector<typename TypeParam::AllocatorSpecType::AllocatorType> allocators;
     allocators.reserve(maxAllocators);
@@ -318,11 +318,11 @@ TYPED_TEST(MemoryManagerBlockAllocatorMTTests, CanBeResizedInAnMTEnvironment)
     // For testing resize function
     // We can allocate a lot of blocks of memory, resize them and allocate
     // a greater than previous allocator's max size
-    constexpr auto oldCount = this->CHUNK_COUNT / 2;
-    constexpr auto newCount = this->CHUNK_COUNT;
-    constexpr auto oldSize  = this->CHUNK_SIZE / 2;
-    constexpr auto newSize  = this->CHUNK_SIZE;
-    constexpr auto maxAllocators{ this->THREAD_COUNT * this->ITERATIONS };
+    const auto oldCount = this->CHUNK_COUNT / 2;
+    const auto newCount = this->CHUNK_COUNT;
+    const auto oldSize  = this->CHUNK_SIZE / 2;
+    const auto newSize  = this->CHUNK_SIZE;
+    const auto maxAllocators{ this->THREAD_COUNT * this->ITERATIONS };
 
     // Create a vector of allocators
     std::vector<typename TypeParam::AllocatorSpecType::AllocatorType> allocators;
