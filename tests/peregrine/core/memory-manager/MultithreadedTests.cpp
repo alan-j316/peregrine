@@ -28,12 +28,11 @@ namespace
     class MemoryManagerMTTests: public testing::Test
     {
     public:
-        static constexpr size_t MANAGER_SIZE   = 100_MB;
-        static constexpr size_t THREAD_COUNT   = 8;
-        static constexpr size_t ITERATIONS     = 12500;
-        static constexpr size_t ALLOCATOR_SIZE = 1_KB;
-        static constexpr size_t BLOCK_SIZE     = 256;
-        [[maybe_unused]] uint8_t* memory       = new uint8_t[MANAGER_SIZE];
+        static constexpr size_t MANAGER_SIZE = 100_MB;
+        static constexpr size_t THREAD_COUNT = 8;
+        static constexpr size_t ITERATIONS   = 12500;
+        static constexpr size_t BLOCK_SIZE   = 256;
+        [[maybe_unused]] uint8_t* memory     = new uint8_t[MANAGER_SIZE];
 
         using AllocatorSpec = TestMatrix::AllocatorSpecType;
         using ManagerType   = MemoryManager<TelPolicy::Enabled, TestMatrix::CURRENT_MEMORY_POLICY>;
@@ -67,10 +66,11 @@ namespace
     class MemoryManagerVariableSizeAllocatorMTTests: public MemoryManagerMTTests<TestMatrix>
     {
     public:
-        using AllocatorSpec = TestMatrix::AllocatorSpecType;
+        static constexpr size_t ALLOCATOR_SIZE = 1_KB;
+        using AllocatorSpec                    = TestMatrix::AllocatorSpecType;
 
         /// Pass through function for AllocatorSpec::create
-        auto create(size_t size) { return AllocatorSpec::create(this->manager(), size); }
+        auto create(size_t size = ALLOCATOR_SIZE) { return AllocatorSpec::create(this->manager(), size); }
     };
 
 
@@ -122,7 +122,7 @@ TYPED_TEST(MemoryManagerVariableSizeAllocatorMTTests, CanBeCreatedInMTEnvironmen
             {
                 // Create an allocator and make an allocation.
                 // If the allocation is not a nullptr, increment the successful allocation counter.
-                if (auto allocator = this->create(this->ALLOCATOR_SIZE); allocator.malloc(this->BLOCK_SIZE) != nullptr)
+                if (auto allocator = this->create(); allocator.malloc(this->BLOCK_SIZE) != nullptr)
                 {
                     ++numSuccessfulAllocations;
                 }
@@ -150,7 +150,7 @@ TYPED_TEST(MemoryManagerVariableSizeAllocatorMTTests, CanBeFreedInAnMTEnvironmen
     allocators.reserve(maxAllocators);
     for (size_t i = 0; i < maxAllocators; ++i)
     {
-        allocators.emplace_back(this->create(this->ALLOCATOR_SIZE));
+        allocators.emplace_back(this->create());
     }
 
     // Use a latch to hold all threads until everyone is ready
