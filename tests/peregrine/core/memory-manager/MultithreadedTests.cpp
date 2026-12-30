@@ -9,6 +9,7 @@
  */
 
 
+#define PGN_MEMORY_MANAGER_MEM_POLICY pmm::MemPolicy::Internal
 #include "MemoryManagerTestSetup.h"
 
 #include <atomic>
@@ -16,38 +17,81 @@
 #include <thread>
 #include <vector>
 
-// NOTE: Test assumes a memory manager size of 100MB and per allocator size of approximately 1_KB
-//       which works out to around 12800 allocator creations, given 8 threads.
-//       If any variables are updated in the fixture, these values must be considered updated.
-//       Due to internal memory requirements, 12800 allocations are not possible.
-static constexpr size_t THREAD_COUNT   = 8;
-static constexpr size_t ITERATIONS     = 12500;
-static constexpr size_t ALLOCATOR_SIZE = 1_KB;
-static constexpr size_t BLOCK_SIZE     = 256; // Size of memory to allocate from the created allocator.
+
+namespace
+{
+    using namespace pmm;
+
+    /// Test fixture memory manager's multithreaded tests, scoped to linear allocators.
+    /// @tparam TestMatrix <AllocatorSpec x MemoryPolicy> Test matrix. See @ref test::AllocatorSpecTestMatrix
+    template <typename TestMatrix>
+    class MemoryManagerLinearAllocatorMTTests: public testing::Test
+    {
+    public:
+        static constexpr size_t MANAGER_SIZE   = 100_MB;
+        static constexpr size_t THREAD_COUNT   = 8;
+        static constexpr size_t ITERATIONS     = 12500;
+        static constexpr size_t ALLOCATOR_SIZE = 1_KB;
+        static constexpr size_t BLOCK_SIZE     = 256;
+        [[maybe_unused]] uint8_t* memory       = new uint8_t[MANAGER_SIZE];
+
+        using AllocatorSpec = TestMatrix::AllocatorSpecType;
+        using ManagerType   = MemoryManager<TelPolicy::Enabled, TestMatrix::CURRENT_MEMORY_POLICY>;
+
+
+        /// Pass through function for AllocatorSpec::create
+        auto create(size_t size) { return AllocatorSpec::create(_manager.value(), size); }
+
+        /// Get the manager instance
+        auto& manager() { return _manager.value(); }
+
+        ~MemoryManagerLinearAllocatorMTTests() override { delete[] memory; }
+
+    protected:
+        void SetUp() override
+        {
+            if constexpr (TestMatrix::CURRENT_MEMORY_POLICY == MemPolicy::Internal)
+            {
+                _manager.emplace(MANAGER_SIZE);
+            }
+            else
+            {
+                _manager.emplace(memory, MANAGER_SIZE);
+            }
+        }
+
+    private:
+        std::optional<ManagerType> _manager;
+    };
+} // namespace
+
+TYPED_TEST_SUITE(MemoryManagerLinearAllocatorMTTests, pmm::test::MemoryManagerLinearAllocatorTestMatrix,
+                 pmm::test::AllocatorSpecTestMatrixNameGenerator);
+
 
 
 /// +---------------------------------------------------------------------------------------+
-/// |                       INTERNAL MEMORY MANAGER TESTS                                   |
+/// |                             LINEAR ALLOCATOR TESTS                                    |
 /// +---------------------------------------------------------------------------------------+
 
-TEST_F(InternalMemoryManagerTests, LocalArena_CanBeCreatedInMTEnvironment)
+TYPED_TEST(MemoryManagerLinearAllocatorMTTests, CanBeCreatedInMTEnvironment)
 {
     // Use a latch to hold all threads until everyone is ready
-    std::latch startLatch(THREAD_COUNT);
+    std::latch startLatch(this->THREAD_COUNT);
 
     std::vector<std::jthread> threads;
-    threads.reserve(THREAD_COUNT);
+    threads.reserve(this->THREAD_COUNT);
     std::atomic<size_t> numSuccessfulAllocations{ 0 };
 
-    for (size_t threadIdx = 0; threadIdx < THREAD_COUNT; ++threadIdx)
+    for (size_t threadIdx = 0; threadIdx < this->THREAD_COUNT; ++threadIdx)
     {
         threads.emplace_back([&] {
             startLatch.arrive_and_wait();
-            for (size_t iteration = 0; iteration < ITERATIONS; ++iteration)
+            for (size_t iteration = 0; iteration < this->ITERATIONS; ++iteration)
             {
                 // Create an allocator and make an allocation.
                 // If the allocation is not a nullptr, increment the successful allocation counter.
-                if (auto allocator = manager.createLocalArena(ALLOCATOR_SIZE); allocator.malloc(BLOCK_SIZE) != nullptr)
+                if (auto allocator = this->create(this->ALLOCATOR_SIZE); allocator.malloc(this->BLOCK_SIZE) != nullptr)
                 {
                     ++numSuccessfulAllocations;
                 }
@@ -59,40 +103,40 @@ TEST_F(InternalMemoryManagerTests, LocalArena_CanBeCreatedInMTEnvironment)
     threads.clear();
 
     // Number of successful allocations must match threads * iterations
-    EXPECT_EQ(numSuccessfulAllocations, THREAD_COUNT * ITERATIONS);
+    EXPECT_EQ(numSuccessfulAllocations, this->THREAD_COUNT * this->ITERATIONS);
 }
 
 
-TEST_F(InternalMemoryManagerTests, LocalArena_CanBeFreedInAnMTEnvironment)
+TYPED_TEST(MemoryManagerLinearAllocatorMTTests, CanBeFreedInAnMTEnvironment)
 {
     // For testing free functions
     // Allocation near memory manager capacity
     // Free in an MT environment
     // Try to allocation a very large block allocator
-    constexpr auto maxAllocators{ THREAD_COUNT * ITERATIONS };
+    constexpr auto maxAllocators{ this->THREAD_COUNT * this->ITERATIONS };
     // Create a vector of arenas
-    std::vector<pmm::LocalArena<pmm::MemPolicy::External, pmm::TelPolicy::Enabled>> allocators;
+    std::vector<typename TypeParam::AllocatorSpecType::AllocatorType> allocators;
     allocators.reserve(maxAllocators);
     for (size_t i = 0; i < maxAllocators; ++i)
     {
-        allocators.emplace_back(manager.createLocalArena(ALLOCATOR_SIZE));
+        allocators.emplace_back(this->create(this->ALLOCATOR_SIZE));
     }
 
     // Use a latch to hold all threads until everyone is ready
-    std::latch startLatch(THREAD_COUNT);
+    std::latch startLatch(this->THREAD_COUNT);
     std::vector<std::jthread> threads;
-    threads.reserve(THREAD_COUNT);
+    threads.reserve(this->THREAD_COUNT);
 
 
-    for (size_t threadIdx = 0; threadIdx < THREAD_COUNT; ++threadIdx)
+    for (size_t threadIdx = 0; threadIdx < this->THREAD_COUNT; ++threadIdx)
     {
         // NOTE: Thread index must be passed into the capture by value
         threads.emplace_back([&, threadIdx] {
             startLatch.arrive_and_wait();
-            for (size_t iteration = 0; iteration < ITERATIONS; ++iteration)
+            for (size_t iteration = 0; iteration < this->ITERATIONS; ++iteration)
             {
-                const auto offsetIdx = threadIdx * ITERATIONS + iteration;
-                manager.free(allocators[offsetIdx]);
+                const auto offsetIdx = threadIdx * this->ITERATIONS + iteration;
+                this->manager().free(allocators[offsetIdx]);
             }
         });
     }
@@ -101,46 +145,46 @@ TEST_F(InternalMemoryManagerTests, LocalArena_CanBeFreedInAnMTEnvironment)
     threads.clear();
 
     // Create a large allocator(90% of memory manager capacity)
-    auto largeAllocator = manager.createLocalArena(static_cast<size_t>(SIZE * 0.97));
+    auto largeAllocator = this->manager().createLocalArena(static_cast<size_t>(this->MANAGER_SIZE * 0.97));
     // Memory  allocated must not be null
-    EXPECT_NE(nullptr, largeAllocator.malloc(BLOCK_SIZE));
+    EXPECT_NE(nullptr, largeAllocator.malloc(this->BLOCK_SIZE));
 }
 
 
-TEST_F(InternalMemoryManagerTests, LocalArena_CanBeResizedInAnMTEnvironment)
+TYPED_TEST(MemoryManagerLinearAllocatorMTTests, CanBeResizedInAnMTEnvironment)
 {
     // For testing resize function
     // We can allocate a lot of blocks of memory, resize them and allocate
     // a greater than previous allocator's max size
-    constexpr auto oldSize   = BLOCK_SIZE;
-    constexpr auto newSize   = ALLOCATOR_SIZE;
-    constexpr auto blockSize = BLOCK_SIZE * 2;
-    constexpr auto maxAllocators{ THREAD_COUNT * ITERATIONS };
+    constexpr auto oldSize   = this->BLOCK_SIZE;
+    constexpr auto newSize   = this->ALLOCATOR_SIZE;
+    constexpr auto blockSize = this->BLOCK_SIZE * 2;
+    constexpr auto maxAllocators{ this->THREAD_COUNT * this->ITERATIONS };
 
-    // Create a vector of arenas
-    std::vector<pmm::LocalArena<pmm::MemPolicy::External, pmm::TelPolicy::Enabled>> allocators;
+    // Create a vector of allocators
+    std::vector<typename TypeParam::AllocatorSpecType::AllocatorType> allocators;
     allocators.reserve(maxAllocators);
     for (size_t i = 0; i < maxAllocators; ++i)
     {
-        allocators.emplace_back(manager.createLocalArena(oldSize));
+        allocators.emplace_back(this->create(oldSize));
     }
 
     // Use a latch to hold all threads until everyone is ready
-    std::latch startLatch(THREAD_COUNT);
+    std::latch startLatch(this->THREAD_COUNT);
     std::atomic<size_t> numSuccessfulResizes{ 0 };
     std::vector<std::jthread> threads;
-    threads.reserve(THREAD_COUNT);
+    threads.reserve(this->THREAD_COUNT);
 
 
-    for (size_t threadIdx = 0; threadIdx < THREAD_COUNT; ++threadIdx)
+    for (size_t threadIdx = 0; threadIdx < this->THREAD_COUNT; ++threadIdx)
     {
         // NOTE: Thread index must be passed into the capture by value
         threads.emplace_back([&, threadIdx] {
             startLatch.arrive_and_wait();
-            for (size_t iteration = 0; iteration < ITERATIONS; ++iteration)
+            for (size_t iteration = 0; iteration < this->ITERATIONS; ++iteration)
             {
-                const auto allocatorIdx = threadIdx * ITERATIONS + iteration;
-                const auto resizeResult = manager.resize(allocators[allocatorIdx], newSize);
+                const auto allocatorIdx = threadIdx * this->ITERATIONS + iteration;
+                const auto resizeResult = this->manager().resize(allocators[allocatorIdx], newSize);
                 if (resizeResult && allocators[allocatorIdx].malloc(blockSize))
                 {
                     ++numSuccessfulResizes;
@@ -155,7 +199,6 @@ TEST_F(InternalMemoryManagerTests, LocalArena_CanBeResizedInAnMTEnvironment)
     // All allocators must be successfully resized
     EXPECT_EQ(numSuccessfulResizes, maxAllocators);
 }
-
 
 /// +---------------------------------------------------------------------------------------+
 /// |                       EXTERNAL MEMORY MANAGER TESTS                                   |

@@ -105,7 +105,7 @@ using pmm::constants; // Enables 1_MB
 
 
 pmm::MemoryManager<> manager{ 1_MB }; // Options 
-// OR with an external buffer
+// OR with an externally-managed buffer
 const auto buffer = memAlloc(1_MB);
 pmm::MemoryManager<pmm::TelPolicy::Enabled, pmm::MemPolicy::External> extManager{ buffer, 1_MB };
 
