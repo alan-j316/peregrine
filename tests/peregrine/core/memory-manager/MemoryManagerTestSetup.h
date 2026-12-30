@@ -47,6 +47,7 @@ namespace pmm::test
     {
         using AllocatorType = LocalArena<MemPolicy::External, TelPolicy::Enabled>;
         static constexpr std::string_view name() { return "Local Arena"; }
+
         template <typename Manager>
         static constexpr auto create(Manager& manager, const size_t size) noexcept
         { return manager.createLocalArena(size); }
@@ -57,6 +58,7 @@ namespace pmm::test
     {
         using AllocatorType = SafeLocalArena<MemPolicy::External, TelPolicy::Enabled>;
         static constexpr std::string_view name() { return "Safe Local Arena"; }
+
         template <typename Manager>
         static constexpr auto create(Manager& manager, const size_t size) noexcept
         { return manager.createSafeLocalArena(size); }
@@ -67,6 +69,7 @@ namespace pmm::test
     {
         using AllocatorType = MTArena<MemPolicy::External, TelPolicy::Enabled>;
         static constexpr std::string_view name() { return "Multi-thread Arena"; }
+
         template <typename Manager>
         static constexpr auto create(Manager& manager, const size_t size) noexcept
         { return manager.createMTArena(size); }
@@ -77,6 +80,7 @@ namespace pmm::test
     {
         using AllocatorType = SafeMTArena<MemPolicy::External, TelPolicy::Enabled>;
         static constexpr std::string_view name() { return "Safe Multi-thread Arena"; }
+
         template <typename Manager>
         static constexpr auto create(Manager& manager, const size_t size) noexcept
         { return manager.createSafeMTArena(size); }
@@ -112,6 +116,7 @@ namespace pmm::test
     {
         using AllocatorType = MTStack<MemPolicy::External, TelPolicy::Enabled>;
         static constexpr std::string_view name() { return "Multi-thread Stack"; }
+
         template <typename Manager>
         static constexpr auto create(Manager& manager, const size_t size) noexcept
         { return manager.createMTStack(size); }
@@ -122,6 +127,7 @@ namespace pmm::test
     {
         using AllocatorType = SafeMTStack<MemPolicy::External, TelPolicy::Enabled>;
         static constexpr std::string_view name() { return "Safe Multi-thread Stack"; }
+
         template <typename Manager>
         static constexpr auto create(Manager& manager, const size_t size) noexcept
         { return manager.createSafeMTStack(size); }
@@ -158,6 +164,7 @@ namespace pmm::test
     {
         using AllocatorType = MTTLSF<MemPolicy::External, TelPolicy::Enabled>;
         static constexpr std::string_view name() { return "Multi-thread TLSF"; }
+
         template <typename Manager>
         static constexpr auto create(Manager& manager, const size_t size) noexcept
         { return manager.createMTTLSF(size); }
@@ -168,11 +175,76 @@ namespace pmm::test
     {
         using AllocatorType = SafeMTTLSF<MemPolicy::External, TelPolicy::Enabled>;
         static constexpr std::string_view name() { return "Safe Multi-thread TLSF"; }
+
         template <typename Manager>
         static constexpr auto create(Manager& manager, const size_t size) noexcept
         { return manager.createSafeMTTLSF(size); }
     };
 
+
+    /// +---------------------------------------------------------------------------------------+
+    /// |                              POOL SPECIFICATION                                       |
+    /// +---------------------------------------------------------------------------------------+
+
+    struct LocalPoolSpec
+    {
+        using AllocatorType = LocalPool<MemPolicy::External, TelPolicy::Enabled>;
+        static constexpr std::string_view name() { return "Local Pool"; }
+
+        template <typename Manager>
+        static constexpr auto create(Manager& manager, const size_t count, const size_t blockSize,
+                                     const size_t blockAlignment) noexcept
+        { return manager.createLocalPool(count, blockSize, blockAlignment); }
+    };
+
+
+    struct SafeLocalPoolSpec
+    {
+        using AllocatorType = SafeLocalPool<MemPolicy::External, TelPolicy::Enabled>;
+        static constexpr std::string_view name() { return "Safe Local Pool"; }
+
+        template <typename Manager>
+        static constexpr auto create(Manager& manager, const size_t count, const size_t blockSize,
+                                     const size_t blockAlignment) noexcept
+        { return manager.createSafeLocalPool(count, blockSize, blockAlignment); }
+    };
+
+
+    struct MTPoolSpec
+    {
+        using AllocatorType = MTPool<MemPolicy::External, TelPolicy::Enabled>;
+        static constexpr std::string_view name() { return "Multi-thread Pool"; }
+
+        template <typename Manager>
+        static constexpr auto create(Manager& manager, const size_t count, const size_t blockSize,
+                                     const size_t blockAlignment) noexcept
+        { return manager.createMTPool(count, blockSize, blockAlignment); }
+    };
+
+
+    struct SafeMTPoolSpec
+    {
+        using AllocatorType = SafeMTPool<MemPolicy::External, TelPolicy::Enabled>;
+        static constexpr std::string_view name() { return "Safe Multi-thread Pool"; }
+
+        template <typename Manager>
+        static constexpr auto create(Manager& manager, const size_t count, const size_t blockSize,
+                                     const size_t blockAlignment) noexcept
+        { return manager.createSafeMTPool(count, blockSize, blockAlignment); }
+    };
+
+
+
+    /// +---------------------------------------------------------------------------------------+
+    /// |                                  TEST MATRIX                                          |
+    /// +---------------------------------------------------------------------------------------+
+
+    template <typename AllocatorSpec, MemPolicy MemoryPolicy>
+    struct AllocatorSpecTestMatrix
+    {
+        using AllocatorSpecType                     = AllocatorSpec;
+        static constexpr auto CURRENT_MEMORY_POLICY = MemoryPolicy;
+    };
 
     struct AllocatorSpecTestMatrixNameGenerator
     {
@@ -189,14 +261,12 @@ namespace pmm::test
     };
 
 
-    template <typename AllocatorSpec, MemPolicy MemoryPolicy>
-    struct AllocatorSpecTestMatrix
-    {
-        using AllocatorSpecType                     = AllocatorSpec;
-        static constexpr auto CURRENT_MEMORY_POLICY = MemoryPolicy;
-    };
 
-    using MemoryManagerLinearAllocatorTestMatrix = testing::Types<
+    /// +---------------------------------------------------------------------------------------+
+    /// |                                  GTEST TYPES                                          |
+    /// +---------------------------------------------------------------------------------------+
+
+    using MemoryManagerVariableSizeAllocatorTestMatrix = testing::Types<
         // Internal
         AllocatorSpecTestMatrix<LocalArenaSpec, MemPolicy::Internal>,
         AllocatorSpecTestMatrix<SafeLocalArenaSpec, MemPolicy::Internal>,
@@ -224,5 +294,18 @@ namespace pmm::test
         AllocatorSpecTestMatrix<SafeLocalTLSFSpec, MemPolicy::External>,
         AllocatorSpecTestMatrix<MTTLSFSpec, MemPolicy::External>,
         AllocatorSpecTestMatrix<SafeMTTLSFSpec, MemPolicy::External>>;
+
+    using MemoryManagerBlockAllocatorTestMatrix = testing::Types<
+        // Internal
+        AllocatorSpecTestMatrix<LocalPoolSpec, MemPolicy::Internal>,
+        AllocatorSpecTestMatrix<SafeLocalPoolSpec, MemPolicy::Internal>,
+        AllocatorSpecTestMatrix<MTPoolSpec, MemPolicy::Internal>,
+        AllocatorSpecTestMatrix<SafeMTPoolSpec, MemPolicy::Internal>,
+
+        // External
+        AllocatorSpecTestMatrix<LocalPoolSpec, MemPolicy::External>,
+        AllocatorSpecTestMatrix<SafeLocalPoolSpec, MemPolicy::External>,
+        AllocatorSpecTestMatrix<MTPoolSpec, MemPolicy::External>,
+        AllocatorSpecTestMatrix<SafeMTPoolSpec, MemPolicy::External>>;
 
 } // namespace pmm::test

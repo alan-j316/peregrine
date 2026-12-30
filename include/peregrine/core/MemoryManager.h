@@ -168,7 +168,7 @@ namespace pmm
          * @return A pool instance.
          */
         [[nodiscard]] constexpr SafeMTPool<MemPolicy::External, TelemetryPolicy> createSafeMTPool(
-            size_t capacity, size_t chunkSize, size_t chunkAlignment = sizeof(void*)) noexcept;
+            size_t capacity, size_t chunkSize, size_t chunkAlignment = alignof(void*)) noexcept;
 
 
         /**
@@ -255,7 +255,7 @@ namespace pmm
         template <typename Allocator>
             requires ExternalPoolAllocator<Allocator, TelemetryPolicy>
         constexpr bool resize(Allocator& allocator, size_t newCapacity, size_t newChunkSize,
-                              size_t newAlignment) noexcept;
+                              size_t newAlignment = alignof(void*)) noexcept;
 
 
         /**

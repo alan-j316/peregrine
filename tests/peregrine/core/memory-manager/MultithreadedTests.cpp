@@ -22,10 +22,10 @@ namespace
 {
     using namespace pmm;
 
-    /// Test fixture memory manager's multithreaded tests, scoped to linear allocators.
+    /// Base test fixture memory manager's multithreaded tests.
     /// @tparam TestMatrix <AllocatorSpec x MemoryPolicy> Test matrix. See @ref test::AllocatorSpecTestMatrix
     template <typename TestMatrix>
-    class MemoryManagerLinearAllocatorMTTests: public testing::Test
+    class MemoryManagerMTTests: public testing::Test
     {
     public:
         static constexpr size_t MANAGER_SIZE   = 100_MB;
@@ -38,14 +38,10 @@ namespace
         using AllocatorSpec = TestMatrix::AllocatorSpecType;
         using ManagerType   = MemoryManager<TelPolicy::Enabled, TestMatrix::CURRENT_MEMORY_POLICY>;
 
-
-        /// Pass through function for AllocatorSpec::create
-        auto create(size_t size) { return AllocatorSpec::create(_manager.value(), size); }
-
         /// Get the manager instance
         auto& manager() { return _manager.value(); }
 
-        ~MemoryManagerLinearAllocatorMTTests() override { delete[] memory; }
+        ~MemoryManagerMTTests() override { delete[] memory; }
 
     protected:
         void SetUp() override
@@ -63,9 +59,44 @@ namespace
     private:
         std::optional<ManagerType> _manager;
     };
+
+
+    /// Test fixture memory manager's multithreaded tests, scoped to variable-size allocators.
+    /// @tparam TestMatrix <AllocatorSpec x MemoryPolicy> Test matrix. See @ref test::AllocatorSpecTestMatrix
+    template <typename TestMatrix>
+    class MemoryManagerVariableSizeAllocatorMTTests: public MemoryManagerMTTests<TestMatrix>
+    {
+    public:
+        using AllocatorSpec = TestMatrix::AllocatorSpecType;
+
+        /// Pass through function for AllocatorSpec::create
+        auto create(size_t size) { return AllocatorSpec::create(this->manager(), size); }
+    };
+
+
+    /// Test fixture memory manager's multithreaded tests, scoped to pool allocators.
+    /// @tparam TestMatrix <AllocatorSpec x MemoryPolicy> Test matrix. See @ref test::AllocatorSpecTestMatrix
+    template <typename TestMatrix>
+    class MemoryManagerBlockAllocatorMTTests: public MemoryManagerMTTests<TestMatrix>
+    {
+    public:
+        static constexpr size_t CHUNK_SIZE      = 128;
+        static constexpr size_t CHUNK_COUNT     = 7;
+        static constexpr size_t CHUNK_ALIGNMENT = alignof(void*);
+
+        using AllocatorSpec = TestMatrix::AllocatorSpecType;
+
+        /// Pass through function for AllocatorSpec::create
+        auto create(size_t chunkCount = CHUNK_COUNT, size_t chunkSize = CHUNK_SIZE,
+                    size_t chunkAlignment = CHUNK_ALIGNMENT)
+        { return AllocatorSpec::create(this->manager(), chunkCount, chunkSize, chunkAlignment); }
+    };
 } // namespace
 
-TYPED_TEST_SUITE(MemoryManagerLinearAllocatorMTTests, pmm::test::MemoryManagerLinearAllocatorTestMatrix,
+TYPED_TEST_SUITE(MemoryManagerVariableSizeAllocatorMTTests, pmm::test::MemoryManagerVariableSizeAllocatorTestMatrix,
+                 pmm::test::AllocatorSpecTestMatrixNameGenerator);
+
+TYPED_TEST_SUITE(MemoryManagerBlockAllocatorMTTests, pmm::test::MemoryManagerBlockAllocatorTestMatrix,
                  pmm::test::AllocatorSpecTestMatrixNameGenerator);
 
 
@@ -74,7 +105,7 @@ TYPED_TEST_SUITE(MemoryManagerLinearAllocatorMTTests, pmm::test::MemoryManagerLi
 /// |                             LINEAR ALLOCATOR TESTS                                    |
 /// +---------------------------------------------------------------------------------------+
 
-TYPED_TEST(MemoryManagerLinearAllocatorMTTests, CanBeCreatedInMTEnvironment)
+TYPED_TEST(MemoryManagerVariableSizeAllocatorMTTests, CanBeCreatedInMTEnvironment)
 {
     // Use a latch to hold all threads until everyone is ready
     std::latch startLatch(this->THREAD_COUNT);
@@ -107,7 +138,7 @@ TYPED_TEST(MemoryManagerLinearAllocatorMTTests, CanBeCreatedInMTEnvironment)
 }
 
 
-TYPED_TEST(MemoryManagerLinearAllocatorMTTests, CanBeFreedInAnMTEnvironment)
+TYPED_TEST(MemoryManagerVariableSizeAllocatorMTTests, CanBeFreedInAnMTEnvironment)
 {
     // For testing free functions
     // Allocation near memory manager capacity
@@ -151,7 +182,7 @@ TYPED_TEST(MemoryManagerLinearAllocatorMTTests, CanBeFreedInAnMTEnvironment)
 }
 
 
-TYPED_TEST(MemoryManagerLinearAllocatorMTTests, CanBeResizedInAnMTEnvironment)
+TYPED_TEST(MemoryManagerVariableSizeAllocatorMTTests, CanBeResizedInAnMTEnvironment)
 {
     // For testing resize function
     // We can allocate a lot of blocks of memory, resize them and allocate
@@ -200,6 +231,134 @@ TYPED_TEST(MemoryManagerLinearAllocatorMTTests, CanBeResizedInAnMTEnvironment)
     EXPECT_EQ(numSuccessfulResizes, maxAllocators);
 }
 
+
 /// +---------------------------------------------------------------------------------------+
-/// |                       EXTERNAL MEMORY MANAGER TESTS                                   |
+/// |                               BLOCK ALLOCATOR TESTS                                   |
 /// +---------------------------------------------------------------------------------------+
+
+TYPED_TEST(MemoryManagerBlockAllocatorMTTests, CanBeCreatedInMTEnvironment)
+{
+    // Use a latch to hold all threads until everyone is ready
+    std::latch startLatch(this->THREAD_COUNT);
+
+    std::vector<std::jthread> threads;
+    threads.reserve(this->THREAD_COUNT);
+    std::atomic<size_t> numSuccessfulAllocations{ 0 };
+
+    for (size_t threadIdx = 0; threadIdx < this->THREAD_COUNT; ++threadIdx)
+    {
+        threads.emplace_back([&] {
+            startLatch.arrive_and_wait();
+            for (size_t iteration = 0; iteration < this->ITERATIONS; ++iteration)
+            {
+                // Create an allocator and make an allocation.
+                // If the allocation is not a nullptr, increment the successful allocation counter.
+                if (auto allocator = this->create(); allocator.malloc() != nullptr)
+                {
+                    ++numSuccessfulAllocations;
+                }
+            }
+        });
+    }
+
+    // JThreads automatically join on clear due to RAII
+    threads.clear();
+
+    // Number of successful allocations must match threads * iterations
+    EXPECT_EQ(numSuccessfulAllocations, this->THREAD_COUNT * this->ITERATIONS);
+}
+
+
+TYPED_TEST(MemoryManagerBlockAllocatorMTTests, CanBeFreedInAnMTEnvironment)
+{
+    // For testing free functions
+    // Allocation near memory manager capacity
+    // Free in an MT environment
+    // Try to allocation a very large block allocator
+    constexpr auto maxAllocators{ this->THREAD_COUNT * this->ITERATIONS };
+    // Create a vector of arenas
+    std::vector<typename TypeParam::AllocatorSpecType::AllocatorType> allocators;
+    allocators.reserve(maxAllocators);
+    for (size_t i = 0; i < maxAllocators; ++i)
+    {
+        allocators.emplace_back(this->create());
+    }
+
+    // Use a latch to hold all threads until everyone is ready
+    std::latch startLatch(this->THREAD_COUNT);
+    std::vector<std::jthread> threads;
+    threads.reserve(this->THREAD_COUNT);
+
+
+    for (size_t threadIdx = 0; threadIdx < this->THREAD_COUNT; ++threadIdx)
+    {
+        // NOTE: Thread index must be passed into the capture by value
+        threads.emplace_back([&, threadIdx] {
+            startLatch.arrive_and_wait();
+            for (size_t iteration = 0; iteration < this->ITERATIONS; ++iteration)
+            {
+                const auto offsetIdx = threadIdx * this->ITERATIONS + iteration;
+                this->manager().free(allocators[offsetIdx]);
+            }
+        });
+    }
+
+    // JThreads automatically join on clear due to RAII
+    threads.clear();
+
+    // Create a large allocator(90% of memory manager capacity)
+    auto largeAllocator = this->manager().createLocalArena(static_cast<size_t>(this->MANAGER_SIZE * 0.97));
+    // Memory  allocated must not be null
+    EXPECT_NE(nullptr, largeAllocator.malloc(this->BLOCK_SIZE));
+}
+
+
+TYPED_TEST(MemoryManagerBlockAllocatorMTTests, CanBeResizedInAnMTEnvironment)
+{
+    // For testing resize function
+    // We can allocate a lot of blocks of memory, resize them and allocate
+    // a greater than previous allocator's max size
+    constexpr auto oldCount = this->CHUNK_COUNT / 2;
+    constexpr auto newCount = this->CHUNK_COUNT;
+    constexpr auto oldSize  = this->CHUNK_SIZE / 2;
+    constexpr auto newSize  = this->CHUNK_SIZE;
+    constexpr auto maxAllocators{ this->THREAD_COUNT * this->ITERATIONS };
+
+    // Create a vector of allocators
+    std::vector<typename TypeParam::AllocatorSpecType::AllocatorType> allocators;
+    allocators.reserve(maxAllocators);
+    for (size_t i = 0; i < maxAllocators; ++i)
+    {
+        allocators.emplace_back(this->create(oldCount, oldSize));
+    }
+
+    // Use a latch to hold all threads until everyone is ready
+    std::latch startLatch(this->THREAD_COUNT);
+    std::atomic<size_t> numSuccessfulResizes{ 0 };
+    std::vector<std::jthread> threads;
+    threads.reserve(this->THREAD_COUNT);
+
+
+    for (size_t threadIdx = 0; threadIdx < this->THREAD_COUNT; ++threadIdx)
+    {
+        // NOTE: Thread index must be passed into the capture by value
+        threads.emplace_back([&, threadIdx] {
+            startLatch.arrive_and_wait();
+            for (size_t iteration = 0; iteration < this->ITERATIONS; ++iteration)
+            {
+                const auto allocatorIdx = threadIdx * this->ITERATIONS + iteration;
+                const auto resizeResult = this->manager().resize(allocators[allocatorIdx], newCount, newSize);
+                if (resizeResult && allocators[allocatorIdx].malloc())
+                {
+                    ++numSuccessfulResizes;
+                }
+            }
+        });
+    }
+
+    // JThreads automatically join on clear due to RAII
+    threads.clear();
+
+    // All allocators must be successfully resized
+    EXPECT_EQ(numSuccessfulResizes, maxAllocators);
+}
