@@ -20,9 +20,9 @@ namespace
     class PoolRegistryTests: public testing::Test
     {
     public:
-        using T                              = Vec4;
-        static constexpr size_t elementCount = 1024;
-        pgn::PoolRegistry<Vec4, elementCount> vecPool{};
+        using T                               = Vec4;
+        static constexpr size_t ELEMENT_COUNT = 1024;
+        pgn::PoolRegistry<Vec4, ELEMENT_COUNT> vecPool{};
     };
 
 
@@ -31,8 +31,8 @@ namespace
     /// +---------------------------------------------------------------------------------------+
     namespace static_tests
     {
-        constexpr size_t V4Size     = sizeof(Vec4);
-        constexpr size_t BitSetSize = sizeof(pgn::RegistryBitset);
+        constexpr size_t V4_SIZE     = sizeof(Vec4);
+        constexpr size_t BITSET_SIZE = sizeof(pgn::RegistryBitset);
 
         using namespace pgn;
         /// @test Verify that the pool registry only occupies the expected size.
@@ -44,13 +44,13 @@ namespace
         //       the real byte size is 24 (16 for Vec4 + 8 for Bitset)
         static_assert(sizeof(PoolRegistry<Vec4, 1>) == 32);
         static_assert(sizeof(PoolRegistry<Vec4, 3>) == 64);
-        static_assert(sizeof(PoolRegistry<Vec4, 63>) == 63 * V4Size + 16);
-        static_assert(sizeof(PoolRegistry<Vec4, 64>) == 64 * V4Size + 16);
-        static_assert(sizeof(PoolRegistry<Vec4, 65>) == 65 * V4Size + 16);
-        static_assert(sizeof(PoolRegistry<Vec4, 1023>) == 1023 * V4Size + 16 * sizeof(BitSetSize));
-        static_assert(sizeof(PoolRegistry<Vec4, 1024>) == 1024 * V4Size + 16 * sizeof(BitSetSize));
+        static_assert(sizeof(PoolRegistry<Vec4, 63>) == 63 * V4_SIZE + 16);
+        static_assert(sizeof(PoolRegistry<Vec4, 64>) == 64 * V4_SIZE + 16);
+        static_assert(sizeof(PoolRegistry<Vec4, 65>) == 65 * V4_SIZE + 16);
+        static_assert(sizeof(PoolRegistry<Vec4, 1023>) == 1023 * V4_SIZE + 16 * sizeof(BITSET_SIZE));
+        static_assert(sizeof(PoolRegistry<Vec4, 1024>) == 1024 * V4_SIZE + 16 * sizeof(BITSET_SIZE));
         // The increase in bitfields is due to the alignment and not the space actually occupied by the Bitset.
-        static_assert(sizeof(PoolRegistry<Vec4, 1025>) == 1025 * V4Size + 18 * sizeof(BitSetSize));
+        static_assert(sizeof(PoolRegistry<Vec4, 1025>) == 1025 * V4_SIZE + 18 * sizeof(BITSET_SIZE));
     } // namespace static_tests
 
 } // namespace
@@ -63,7 +63,7 @@ namespace
 
 TEST_F(PoolRegistryTests, Create_GetsAValidObjectTillFullBlockIsExhausted)
 {
-    for (size_t i = 0; i < elementCount; ++i)
+    for (size_t i = 0; i < ELEMENT_COUNT; ++i)
     {
         T* allocation = vecPool.create(1.0f, 2.0f, 3.0f, 4.0f);
         EXPECT_NE(nullptr, allocation);
@@ -101,10 +101,10 @@ TEST_F(PoolRegistryTests, Free_FreesTheObject)
 TEST_F(PoolRegistryTests, Free_CanFreeMultipleObjects)
 {
     // Fill the pool
-    T* pObjects[elementCount]{};
-    for (size_t i = 0; i < elementCount; ++i)
+    std::array<T*, ELEMENT_COUNT> pObjects{};
+    for (auto& pObject : pObjects)
     {
-        pObjects[i] = vecPool.create(1.0f, 2.0f, 3.0f, 4.0f);
+        pObject = vecPool.create(1.0f, 2.0f, 3.0f, 4.0f);
     }
 
     // Free all the objects
@@ -122,22 +122,22 @@ TEST_F(PoolRegistryTests, Free_CanFreeMultipleObjects)
 TEST_F(PoolRegistryTests, Free_StaggeredFree_FreesMultipleObjects)
 {
     // Fill the pool
-    T* objects[elementCount]{};
-    for (size_t i = 0; i < elementCount; ++i)
+    std::array<T*, ELEMENT_COUNT> pObjects{};
+    for (auto& object : pObjects)
     {
-        objects[i] = vecPool.create(1.0f, 2.0f, 3.0f, 4.0f);
+        object = vecPool.create(1.0f, 2.0f, 3.0f, 4.0f);
     }
 
     // Free all the objects
     size_t numFreed = 0;
-    for (size_t i = 0; i < elementCount; i += 2)
+    for (size_t i = 0; i < ELEMENT_COUNT; i += 2)
     {
-        vecPool.free(objects[i]);
+        vecPool.free(pObjects[i]);
         ++numFreed;
     }
 
     // Assert number of used objects/slots is total capacity - free count
-    EXPECT_EQ(elementCount - numFreed, vecPool.size());
+    EXPECT_EQ(ELEMENT_COUNT - numFreed, vecPool.size());
 }
 
 
@@ -152,10 +152,10 @@ TEST_F(PoolRegistryTests, Free_CanFreeInstancesWithNonPowerOf2Sizes)
 
     pgn::PoolRegistry<Vec3, eleCount> vec3Pool;
     // Fill the pool
-    Vec3* objects[eleCount]{};
-    for (size_t i = 0; i < eleCount; ++i)
+    std::array<Vec3*, eleCount> objects{};
+    for (auto& object : objects)
     {
-        objects[i] = vec3Pool.create(1.0f, 2.0f, 3.0f);
+        object = vec3Pool.create(1.0f, 2.0f, 3.0f);
     }
 
     // Free all the objects
@@ -173,19 +173,19 @@ TEST_F(PoolRegistryTests, Free_CanFreeInstancesWithNonPowerOf2Sizes)
 TEST_F(PoolRegistryTests, CreateCanCreateObjectsAfterFreed)
 {
     // Create 5 objects
-    const auto* obj1                  = vecPool.create(1, 2, 3, 4);
-    [[maybe_unused]] const auto* obj2 = vecPool.create(1, 2, 3, 4);
-    const auto* obj3                  = vecPool.create(1, 2, 3, 4);
-    [[maybe_unused]] const auto* obj4 = vecPool.create(1, 2, 3, 4);
-    const auto* obj5                  = vecPool.create(1, 2, 3, 4);
+    const auto* pObj1                  = vecPool.create(1, 2, 3, 4);
+    [[maybe_unused]] const auto* pObj2 = vecPool.create(1, 2, 3, 4);
+    const auto* pObj3                  = vecPool.create(1, 2, 3, 4);
+    [[maybe_unused]] const auto* pObj4 = vecPool.create(1, 2, 3, 4);
+    const auto* pObj5                  = vecPool.create(1, 2, 3, 4);
 
     // Free 3 objects
-    vecPool.free(obj1);
-    vecPool.free(obj3);
-    vecPool.free(obj5);
+    vecPool.free(pObj1);
+    vecPool.free(pObj3);
+    vecPool.free(pObj5);
 
     // Try to allocate count - 2 elements
-    for (size_t i = 0; i < elementCount - 2; ++i)
+    for (size_t i = 0; i < ELEMENT_COUNT - 2; ++i)
     {
         T* allocation = vecPool.create(1.0f, 2.0f, 3.0f, 4.0f);
         EXPECT_NE(nullptr, allocation);
@@ -225,7 +225,7 @@ TEST_F(PoolRegistryTests, Full_ReturnsFalseAfterSingleAllocation)
 
 TEST_F(PoolRegistryTests, Full_ReturnsTrueAfterReachingMaxAllocations)
 {
-    for (size_t i = 0; i < elementCount; ++i)
+    for (size_t i = 0; i < ELEMENT_COUNT; ++i)
     {
         static_cast<void>(vecPool.create(1.0f, 2.0f, 3.0f, 4.0f));
     }
@@ -241,7 +241,7 @@ TEST_F(PoolRegistryTests, Reset_ResetsThePool)
 {
     // We can that reset is working by making a few allocations and then calling reset
     // and validating if full is false and empty is true.
-    for (size_t i = 0; i < elementCount; ++i)
+    for (size_t i = 0; i < ELEMENT_COUNT; ++i)
     {
         static_cast<void>(vecPool.create(1.0f, 2.0f, 3.0f, 4.0f));
     }
@@ -259,7 +259,7 @@ TEST_F(PoolRegistryTests, Reset_ResetsThePool)
 /// |                           CAPACITY & SIZE TESTS                                       |
 /// +---------------------------------------------------------------------------------------+
 
-TEST_F(PoolRegistryTests, Capacity_ReturnsTheTotalCapacity) { EXPECT_EQ(elementCount, vecPool.capacity()); }
+TEST_F(PoolRegistryTests, Capacity_ReturnsTheTotalCapacity) { EXPECT_EQ(ELEMENT_COUNT, vecPool.capacity()); }
 
 
 TEST_F(PoolRegistryTests, Size_ReturnsZeroInitially) { EXPECT_EQ(0, vecPool.size()); }
@@ -274,26 +274,26 @@ TEST_F(PoolRegistryTests, Size_ReturnsOneAfterSingleAllocation)
 
 TEST_F(PoolRegistryTests, Size_ReturnsValidCountAfterMultipleAllocations)
 {
-    for (size_t i = 0; i < elementCount; ++i)
+    for (size_t i = 0; i < ELEMENT_COUNT; ++i)
     {
         static_cast<void>(vecPool.create(1.0f, 2.0f, 3.0f, 4.0f));
     }
 
-    EXPECT_EQ(elementCount, vecPool.size());
+    EXPECT_EQ(ELEMENT_COUNT, vecPool.size());
 }
 
 
 TEST_F(PoolRegistryTests, Size_ReturnsCountAfterSingleFree)
 {
     // Create 5 objects
-    const auto* obj1                  = vecPool.create(1, 2, 3, 4);
-    [[maybe_unused]] const auto* obj2 = vecPool.create(1, 2, 3, 4);
-    [[maybe_unused]] const auto* obj3 = vecPool.create(1, 2, 3, 4);
-    [[maybe_unused]] const auto* obj4 = vecPool.create(1, 2, 3, 4);
-    [[maybe_unused]] const auto* obj5 = vecPool.create(1, 2, 3, 4);
+    const auto* pObj1                  = vecPool.create(1, 2, 3, 4);
+    [[maybe_unused]] const auto* pObj2 = vecPool.create(1, 2, 3, 4);
+    [[maybe_unused]] const auto* pObj3 = vecPool.create(1, 2, 3, 4);
+    [[maybe_unused]] const auto* pObj4 = vecPool.create(1, 2, 3, 4);
+    [[maybe_unused]] const auto* pObj5 = vecPool.create(1, 2, 3, 4);
 
     // Free 1
-    vecPool.free(obj1);
+    vecPool.free(pObj1);
 
     // Size must return 4
     EXPECT_EQ(4, vecPool.size());
@@ -304,16 +304,16 @@ TEST_F(PoolRegistryTests, Size_ReturnsCountAfterSingleFree)
 TEST_F(PoolRegistryTests, Size_ReturnsCountAfterManyFrees)
 {
     // Create 5 objects
-    const auto* obj1                  = vecPool.create(1, 2, 3, 4);
-    [[maybe_unused]] const auto* obj2 = vecPool.create(1, 2, 3, 4);
-    const auto* obj3                  = vecPool.create(1, 2, 3, 4);
-    [[maybe_unused]] const auto* obj4 = vecPool.create(1, 2, 3, 4);
-    const auto* obj5                  = vecPool.create(1, 2, 3, 4);
+    const auto* pObj1                  = vecPool.create(1, 2, 3, 4);
+    [[maybe_unused]] const auto* pObj2 = vecPool.create(1, 2, 3, 4);
+    const auto* pObj3                  = vecPool.create(1, 2, 3, 4);
+    [[maybe_unused]] const auto* pObj4 = vecPool.create(1, 2, 3, 4);
+    const auto* pObj5                  = vecPool.create(1, 2, 3, 4);
 
     // Free 3 objects
-    vecPool.free(obj1);
-    vecPool.free(obj3);
-    vecPool.free(obj5);
+    vecPool.free(pObj1);
+    vecPool.free(pObj3);
+    vecPool.free(pObj5);
 
     // Size must return 2
     EXPECT_EQ(2, vecPool.size());
