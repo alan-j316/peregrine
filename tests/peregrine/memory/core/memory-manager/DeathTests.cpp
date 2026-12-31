@@ -9,7 +9,7 @@
  */
 
 
-#ifdef ENABLE_PGN_DEATH_TESTS
+#ifdef ENABLE_PEREGRINE_DEATH_TESTS
 
     #include <gtest/gtest.h>
     #include <peregrine/Peregrine.h>

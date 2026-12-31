@@ -12,7 +12,7 @@
 #include "PoolTestSetup.h"
 
 // NOTE: These tests only run with assertions on, which is only possible in debug mode.
-#ifdef ENABLE_PGN_DEATH_TESTS
+#ifdef ENABLE_PEREGRINE_DEATH_TESTS
 
 namespace
 {

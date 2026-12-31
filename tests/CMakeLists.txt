@@ -18,12 +18,12 @@ target_link_libraries(
 
 # Enable death tests only in debug mode
 target_compile_definitions(PeregrineTestSetup INTERFACE
-        $<$<CONFIG:Debug>:ENABLE_PGN_DEATH_TESTS>
+        $<$<CONFIG:Debug>:ENABLE_PEREGRINE_DEATH_TESTS>
 )
 
 # Enables GTest's Friend tests
 # Unless the consuming application has GTest imported, DON'T enable this!!
-target_compile_definitions(PeregrineTestSetup INTERFACE ENABLE_PEREGRINE_TESTS ENABLE_PGN_TELEMETRY)
+target_compile_definitions(PeregrineTestSetup INTERFACE ENABLE_PEREGRINE_TESTS ENABLE_PEREGRINE_TELEMETRY)
 
 target_include_directories(
         PeregrineTestSetup INTERFACE

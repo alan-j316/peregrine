@@ -68,7 +68,11 @@ FetchContent_MakeAvailable(peregrine)
 2. Link with your target.
     ```cmake
         add_executable(SampleGame)
+        # Link the full target
         target_link_libraries(SampleGame PRIVATE Peregrine::Peregrine)
+        # Link individual targets
+        target_link_libraries(SampleGame PRIVATE Peregrine::Memory) # Allocators
+        target_link_libraries(SampleGame PRIVATE Peregrine::Containers) # Containers/Data structures
    ```
 
 ### C++ Usage

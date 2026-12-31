@@ -13,7 +13,7 @@
 
 
 
-#ifndef ENABLE_PGN_DEATH_TESTS
+#ifndef ENABLE_PEREGRINE_DEATH_TESTS
 
 namespace
 {

@@ -8,7 +8,7 @@
  * @copyright Copyright (c) 2026 Alan Abraham P Kochumon
  */
 
-#ifndef ENABLE_PGN_DEATH_TESTS
+#ifndef ENABLE_PEREGRINE_DEATH_TESTS
 
     #include "Mocks.h"
     #include "Utils.h"

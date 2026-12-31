@@ -6,7 +6,7 @@
  *
  * @brief Define structures and methods for Arena allocators telemetry collection.
  *
- * @note Telemetry is off by default and requires `ENABLE_PGN_TELEMETRY` macro defined to enable telemetry.
+ * @note Telemetry is off by default and requires `ENABLE_PEREGRINE_TELEMETRY` macro defined to enable telemetry.
  *
  * @copyright Copyright (c) 2026 Alan Abraham P Kochumon
  */

@@ -11,7 +11,7 @@
 #include "StackTestSetup.h"
 
 
-#ifdef ENABLE_PGN_DEATH_TESTS
+#ifdef ENABLE_PEREGRINE_DEATH_TESTS
 
 namespace
 {
