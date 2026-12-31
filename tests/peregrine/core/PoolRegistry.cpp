@@ -16,13 +16,13 @@
 
 namespace
 {
-    /// @brief Test fixture for @ref pmm::PoolRegistry.
+    /// @brief Test fixture for @ref pgn::PoolRegistry.
     class PoolRegistryTests: public testing::Test
     {
     public:
         using T                              = Vec4;
         static constexpr size_t elementCount = 1024;
-        pmm::PoolRegistry<Vec4, elementCount> vecPool{};
+        pgn::PoolRegistry<Vec4, elementCount> vecPool{};
     };
 
 
@@ -32,9 +32,9 @@ namespace
     namespace static_tests
     {
         constexpr size_t V4Size     = sizeof(Vec4);
-        constexpr size_t BitSetSize = sizeof(pmm::RegistryBitset);
+        constexpr size_t BitSetSize = sizeof(pgn::RegistryBitset);
 
-        using namespace pmm;
+        using namespace pgn;
         /// @test Verify that the pool registry only occupies the expected size.
         /// @note The test verifies that the internal data structure doesn't scale linearly with number of objects.
         // Zero sized arrays are not allowed so we have to have at least a 1 sized array, that combined
@@ -150,7 +150,7 @@ TEST_F(PoolRegistryTests, Free_CanFreeInstancesWithNonPowerOf2Sizes)
     constexpr auto eleCount = 512;
 
 
-    pmm::PoolRegistry<Vec3, eleCount> vec3Pool;
+    pgn::PoolRegistry<Vec3, eleCount> vec3Pool;
     // Fill the pool
     Vec3* objects[eleCount]{};
     for (size_t i = 0; i < eleCount; ++i)

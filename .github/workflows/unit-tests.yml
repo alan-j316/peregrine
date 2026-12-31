@@ -72,10 +72,10 @@ jobs:
           -DCMAKE_CXX_COMPILER=${{ matrix.cpp_compiler }}
           -DCMAKE_C_COMPILER=${{ matrix.c_compiler }}
           -DCMAKE_BUILD_TYPE=${{ matrix.build_type }}
-          -D PMM_STRICT_MODE=ON
-          -D PMM_DOCS=OFF
-          -D PMM_BENCHMARK=ON
-          -D PMM_TESTS=ON
+          -D PGN_STRICT_MODE=ON
+          -D PGN_DOCS=OFF
+          -D PGN_BENCHMARK=ON
+          -D PGN_TESTS=ON
           -S ${{ github.workspace }}
 
       - name: Build

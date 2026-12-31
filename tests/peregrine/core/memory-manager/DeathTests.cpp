@@ -9,19 +9,19 @@
  */
 
 
-#ifdef ENABLE_PMM_DEATH_TESTS
+#ifdef ENABLE_PGN_DEATH_TESTS
 
     #include <gtest/gtest.h>
     #include <peregrine/Peregrine.h>
 
 namespace
 {
-    using namespace pmm::constants;
+    using namespace pgn::constants;
     class InternalMemoryManagerDeathTests: public testing::Test
     {
     public:
         static constexpr size_t SIZE = 50_MB;
-        pmm::MemoryManager<> manager{ SIZE };
+        pgn::MemoryManager<> manager{ SIZE };
     };
 
     class ExternalMemoryManagerDeathTests: public testing::Test
@@ -29,7 +29,7 @@ namespace
     public:
         static constexpr size_t SIZE = 50_MB;
         uint8_t* managerBuffer       = new uint8_t[SIZE];
-        pmm::MemoryManager<pmm::TelPolicy::Enabled, pmm::MemPolicy::External> manager{ managerBuffer, SIZE };
+        pgn::MemoryManager<pgn::TelPolicy::Enabled, pgn::MemPolicy::External> manager{ managerBuffer, SIZE };
 
         ~ExternalMemoryManagerDeathTests() override { delete[] managerBuffer; }
     };
@@ -55,7 +55,7 @@ TEST_F(InternalMemoryManagerDeathTests, ResizingALocalArena_CreatedOutsideTheMan
     constexpr auto size{ 1_MB };
 
     const auto mem = new uint8_t[size];
-    pmm::LocalArena<pmm::MemPolicy::External, pmm::TelPolicy::Enabled> extAllocator(mem, size);
+    pgn::LocalArena<pgn::MemPolicy::External, pgn::TelPolicy::Enabled> extAllocator(mem, size);
     EXPECT_DEATH(manager.resize(extAllocator, 2_MB), "");
 
     delete[] mem;
@@ -67,7 +67,7 @@ TEST_F(InternalMemoryManagerDeathTests, FreeingALocalArena_CreatedOutsideTheMana
     constexpr auto size{ 1_MB };
 
     const auto mem = new uint8_t[size];
-    pmm::LocalArena<pmm::MemPolicy::External, pmm::TelPolicy::Enabled> extAllocator(mem, size);
+    pgn::LocalArena<pgn::MemPolicy::External, pgn::TelPolicy::Enabled> extAllocator(mem, size);
     EXPECT_DEATH(manager.free(extAllocator), "");
 
     delete[] mem;
@@ -82,7 +82,7 @@ TEST_F(InternalMemoryManagerDeathTests, ResizingASafeLocalArena_CreatedOutsideTh
     constexpr auto size{ 1_MB };
 
     const auto mem = new uint8_t[size];
-    pmm::SafeLocalArena<pmm::MemPolicy::External, pmm::TelPolicy::Enabled> extAllocator(mem, size);
+    pgn::SafeLocalArena<pgn::MemPolicy::External, pgn::TelPolicy::Enabled> extAllocator(mem, size);
     EXPECT_DEATH(manager.resize(extAllocator, 2_MB), "");
 
     delete[] mem;
@@ -94,7 +94,7 @@ TEST_F(InternalMemoryManagerDeathTests, FreeingASafeLocalArena_CreatedOutsideThe
     constexpr auto size{ 1_MB };
 
     const auto mem = new uint8_t[size];
-    pmm::SafeLocalArena<pmm::MemPolicy::External, pmm::TelPolicy::Enabled> extAllocator(mem, size);
+    pgn::SafeLocalArena<pgn::MemPolicy::External, pgn::TelPolicy::Enabled> extAllocator(mem, size);
     EXPECT_DEATH(manager.free(extAllocator), "");
 
     delete[] mem;
@@ -109,7 +109,7 @@ TEST_F(InternalMemoryManagerDeathTests, ResizingAMTArena_CreatedOutsideTheManage
     constexpr auto size{ 1_MB };
 
     const auto mem = new uint8_t[size];
-    pmm::MTArena<pmm::MemPolicy::External, pmm::TelPolicy::Enabled> extAllocator(mem, size);
+    pgn::MTArena<pgn::MemPolicy::External, pgn::TelPolicy::Enabled> extAllocator(mem, size);
     EXPECT_DEATH(manager.resize(extAllocator, 2_MB), "");
 
     delete[] mem;
@@ -121,7 +121,7 @@ TEST_F(InternalMemoryManagerDeathTests, FreeingAMTArena_CreatedOutsideTheManager
     constexpr auto size{ 1_MB };
 
     const auto mem = new uint8_t[size];
-    pmm::MTArena<pmm::MemPolicy::External, pmm::TelPolicy::Enabled> extAllocator(mem, size);
+    pgn::MTArena<pgn::MemPolicy::External, pgn::TelPolicy::Enabled> extAllocator(mem, size);
     EXPECT_DEATH(manager.free(extAllocator), "");
 
     delete[] mem;
@@ -138,7 +138,7 @@ TEST_F(InternalMemoryManagerDeathTests, ResizingASafeMTArena_CreatedOutsideTheMa
     constexpr auto size{ 1_MB };
 
     const auto mem = new uint8_t[size];
-    pmm::SafeMTArena<pmm::MemPolicy::External, pmm::TelPolicy::Enabled> extAllocator(mem, size);
+    pgn::SafeMTArena<pgn::MemPolicy::External, pgn::TelPolicy::Enabled> extAllocator(mem, size);
     EXPECT_DEATH(manager.resize(extAllocator, 2_MB), "");
 
     delete[] mem;
@@ -150,7 +150,7 @@ TEST_F(InternalMemoryManagerDeathTests, FreeingASafeMTArena_CreatedOutsideTheMan
     constexpr auto size{ 1_MB };
 
     const auto mem = new uint8_t[size];
-    pmm::SafeMTArena<pmm::MemPolicy::External, pmm::TelPolicy::Enabled> extAllocator(mem, size);
+    pgn::SafeMTArena<pgn::MemPolicy::External, pgn::TelPolicy::Enabled> extAllocator(mem, size);
     EXPECT_DEATH(manager.free(extAllocator), "");
 
     delete[] mem;
@@ -171,7 +171,7 @@ TEST_F(InternalMemoryManagerDeathTests, ResizingALocalStack_CreatedOutsideTheMan
     constexpr auto size{ 1_MB };
 
     const auto mem = new uint8_t[size];
-    pmm::LocalStack<pmm::MemPolicy::External, pmm::TelPolicy::Enabled> extAllocator(mem, size);
+    pgn::LocalStack<pgn::MemPolicy::External, pgn::TelPolicy::Enabled> extAllocator(mem, size);
     EXPECT_DEATH(manager.resize(extAllocator, 2_MB), "");
 
     delete[] mem;
@@ -183,7 +183,7 @@ TEST_F(InternalMemoryManagerDeathTests, FreeingALocalStack_CreatedOutsideTheMana
     constexpr auto size{ 1_MB };
 
     const auto mem = new uint8_t[size];
-    pmm::LocalStack<pmm::MemPolicy::External, pmm::TelPolicy::Enabled> extAllocator(mem, size);
+    pgn::LocalStack<pgn::MemPolicy::External, pgn::TelPolicy::Enabled> extAllocator(mem, size);
     EXPECT_DEATH(manager.free(extAllocator), "");
 
     delete[] mem;
@@ -199,7 +199,7 @@ TEST_F(InternalMemoryManagerDeathTests, ResizingASafeLocalStack_CreatedOutsideTh
     constexpr auto size{ 1_MB };
 
     const auto mem = new uint8_t[size];
-    pmm::SafeLocalStack<pmm::MemPolicy::External, pmm::TelPolicy::Enabled> extAllocator(mem, size);
+    pgn::SafeLocalStack<pgn::MemPolicy::External, pgn::TelPolicy::Enabled> extAllocator(mem, size);
     EXPECT_DEATH(manager.resize(extAllocator, 2_MB), "");
 
     delete[] mem;
@@ -211,7 +211,7 @@ TEST_F(InternalMemoryManagerDeathTests, FreeingASafeLocalStack_CreatedOutsideThe
     constexpr auto size{ 1_MB };
 
     const auto mem = new uint8_t[size];
-    pmm::SafeLocalStack<pmm::MemPolicy::External, pmm::TelPolicy::Enabled> extAllocator(mem, size);
+    pgn::SafeLocalStack<pgn::MemPolicy::External, pgn::TelPolicy::Enabled> extAllocator(mem, size);
     EXPECT_DEATH(manager.free(extAllocator), "");
 
     delete[] mem;
@@ -227,7 +227,7 @@ TEST_F(InternalMemoryManagerDeathTests, ResizingAMTStack_CreatedOutsideTheManage
     constexpr auto size{ 1_MB };
 
     const auto mem = new uint8_t[size];
-    pmm::MTStack<pmm::MemPolicy::External, pmm::TelPolicy::Enabled> extAllocator(mem, size);
+    pgn::MTStack<pgn::MemPolicy::External, pgn::TelPolicy::Enabled> extAllocator(mem, size);
     EXPECT_DEATH(manager.resize(extAllocator, 2_MB), "");
 
     delete[] mem;
@@ -239,7 +239,7 @@ TEST_F(InternalMemoryManagerDeathTests, FreeingAMTStack_CreatedOutsideTheManager
     constexpr auto size{ 1_MB };
 
     const auto mem = new uint8_t[size];
-    pmm::MTStack<pmm::MemPolicy::External, pmm::TelPolicy::Enabled> extAllocator(mem, size);
+    pgn::MTStack<pgn::MemPolicy::External, pgn::TelPolicy::Enabled> extAllocator(mem, size);
     EXPECT_DEATH(manager.free(extAllocator), "");
 
     delete[] mem;
@@ -255,7 +255,7 @@ TEST_F(InternalMemoryManagerDeathTests, ResizingASafeMTStack_CreatedOutsideTheMa
     constexpr auto size{ 1_MB };
 
     const auto mem = new uint8_t[size];
-    pmm::SafeMTStack<pmm::MemPolicy::External, pmm::TelPolicy::Enabled> extAllocator(mem, size);
+    pgn::SafeMTStack<pgn::MemPolicy::External, pgn::TelPolicy::Enabled> extAllocator(mem, size);
     EXPECT_DEATH(manager.resize(extAllocator, 2_MB), "");
 
     delete[] mem;
@@ -267,7 +267,7 @@ TEST_F(InternalMemoryManagerDeathTests, FreeingASafeMTStack_CreatedOutsideTheMan
     constexpr auto size{ 1_MB };
 
     const auto mem = new uint8_t[size];
-    pmm::SafeMTStack<pmm::MemPolicy::External, pmm::TelPolicy::Enabled> extAllocator(mem, size);
+    pgn::SafeMTStack<pgn::MemPolicy::External, pgn::TelPolicy::Enabled> extAllocator(mem, size);
     EXPECT_DEATH(manager.free(extAllocator), "");
 
     delete[] mem;
@@ -287,7 +287,7 @@ TEST_F(InternalMemoryManagerDeathTests, ResizingALocalPool_CreatedOutsideTheMana
     constexpr auto size{ 1_MB };
 
     const auto mem = new uint8_t[size];
-    pmm::LocalPool<pmm::MemPolicy::External, pmm::TelPolicy::Enabled> extAllocator(mem, size, 1_KB, 128);
+    pgn::LocalPool<pgn::MemPolicy::External, pgn::TelPolicy::Enabled> extAllocator(mem, size, 1_KB, 128);
     EXPECT_DEATH(manager.resize(extAllocator, 1000, 1_KB, 16), "");
 
     delete[] mem;
@@ -299,7 +299,7 @@ TEST_F(InternalMemoryManagerDeathTests, FreeingALocalPool_CreatedOutsideTheManag
     constexpr auto size{ 1_MB };
 
     const auto mem = new uint8_t[size];
-    pmm::LocalPool<pmm::MemPolicy::External, pmm::TelPolicy::Enabled> extAllocator(mem, size, 1_KB, 128);
+    pgn::LocalPool<pgn::MemPolicy::External, pgn::TelPolicy::Enabled> extAllocator(mem, size, 1_KB, 128);
     EXPECT_DEATH(manager.free(extAllocator), "");
 
     delete[] mem;
@@ -315,7 +315,7 @@ TEST_F(InternalMemoryManagerDeathTests, ResizingASafeLocalPool_CreatedOutsideThe
     constexpr auto size{ 1_MB };
 
     const auto mem = new uint8_t[size];
-    pmm::SafeLocalPool<pmm::MemPolicy::External, pmm::TelPolicy::Enabled> extAllocator(mem, size, 1_KB, 128);
+    pgn::SafeLocalPool<pgn::MemPolicy::External, pgn::TelPolicy::Enabled> extAllocator(mem, size, 1_KB, 128);
     EXPECT_DEATH(manager.resize(extAllocator, 1000, 1_KB, 16), "");
 
     delete[] mem;
@@ -327,7 +327,7 @@ TEST_F(InternalMemoryManagerDeathTests, FreeingASafeLocalPool_CreatedOutsideTheM
     constexpr auto size{ 1_MB };
 
     const auto mem = new uint8_t[size];
-    pmm::SafeLocalPool<pmm::MemPolicy::External, pmm::TelPolicy::Enabled> extAllocator(mem, size, 1_KB, 128);
+    pgn::SafeLocalPool<pgn::MemPolicy::External, pgn::TelPolicy::Enabled> extAllocator(mem, size, 1_KB, 128);
     EXPECT_DEATH(manager.free(extAllocator), "");
 
     delete[] mem;
@@ -343,7 +343,7 @@ TEST_F(InternalMemoryManagerDeathTests, ResizingAMTPool_CreatedOutsideTheManager
     constexpr auto size{ 1_MB };
 
     const auto mem = new uint8_t[size];
-    pmm::MTPool<pmm::MemPolicy::External, pmm::TelPolicy::Enabled> extAllocator(mem, size, 1_KB, 128);
+    pgn::MTPool<pgn::MemPolicy::External, pgn::TelPolicy::Enabled> extAllocator(mem, size, 1_KB, 128);
     EXPECT_DEATH(manager.resize(extAllocator, 1000, 1_KB, 16), "");
 
     delete[] mem;
@@ -355,7 +355,7 @@ TEST_F(InternalMemoryManagerDeathTests, FreeingAMTPool_CreatedOutsideTheManager_
     constexpr auto size{ 1_MB };
 
     const auto mem = new uint8_t[size];
-    pmm::MTPool<pmm::MemPolicy::External, pmm::TelPolicy::Enabled> extAllocator(mem, size, 1_KB, 128);
+    pgn::MTPool<pgn::MemPolicy::External, pgn::TelPolicy::Enabled> extAllocator(mem, size, 1_KB, 128);
     EXPECT_DEATH(manager.free(extAllocator), "");
 
     delete[] mem;
@@ -371,7 +371,7 @@ TEST_F(InternalMemoryManagerDeathTests, ResizingASafeMTPool_CreatedOutsideTheMan
     constexpr auto size{ 1_MB };
 
     const auto mem = new uint8_t[size];
-    pmm::SafeMTPool<pmm::MemPolicy::External, pmm::TelPolicy::Enabled> extAllocator(mem, size, 1_KB, 128);
+    pgn::SafeMTPool<pgn::MemPolicy::External, pgn::TelPolicy::Enabled> extAllocator(mem, size, 1_KB, 128);
     EXPECT_DEATH(manager.resize(extAllocator, 1000, 1_KB, 16), "");
 
     delete[] mem;
@@ -383,7 +383,7 @@ TEST_F(InternalMemoryManagerDeathTests, FreeingASafeMTPool_CreatedOutsideTheMana
     constexpr auto size{ 1_MB };
 
     const auto mem = new uint8_t[size];
-    pmm::SafeMTPool<pmm::MemPolicy::External, pmm::TelPolicy::Enabled> extAllocator(mem, size, 1_KB, 128);
+    pgn::SafeMTPool<pgn::MemPolicy::External, pgn::TelPolicy::Enabled> extAllocator(mem, size, 1_KB, 128);
     EXPECT_DEATH(manager.free(extAllocator), "");
 
     delete[] mem;
@@ -402,7 +402,7 @@ TEST_F(InternalMemoryManagerDeathTests, ResizingALocalTLSF_CreatedOutsideTheMana
     constexpr auto size{ 1_MB };
 
     const auto mem = new uint8_t[size];
-    pmm::LocalTLSF<pmm::MemPolicy::External, pmm::TelPolicy::Enabled> extAllocator(mem, size);
+    pgn::LocalTLSF<pgn::MemPolicy::External, pgn::TelPolicy::Enabled> extAllocator(mem, size);
     EXPECT_DEATH(manager.resize(extAllocator, 2_MB), "");
 
     delete[] mem;
@@ -414,7 +414,7 @@ TEST_F(InternalMemoryManagerDeathTests, FreeingALocalTLSF_CreatedOutsideTheManag
     constexpr auto size{ 1_MB };
 
     const auto mem = new uint8_t[size];
-    pmm::LocalTLSF<pmm::MemPolicy::External, pmm::TelPolicy::Enabled> extAllocator(mem, size);
+    pgn::LocalTLSF<pgn::MemPolicy::External, pgn::TelPolicy::Enabled> extAllocator(mem, size);
     EXPECT_DEATH(manager.free(extAllocator), "");
 
     delete[] mem;
@@ -429,7 +429,7 @@ TEST_F(InternalMemoryManagerDeathTests, ResizingASafeLocalTLSF_CreatedOutsideThe
     constexpr auto size{ 1_MB };
 
     const auto mem = new uint8_t[size];
-    pmm::SafeLocalTLSF<pmm::MemPolicy::External, pmm::TelPolicy::Enabled> extAllocator(mem, size);
+    pgn::SafeLocalTLSF<pgn::MemPolicy::External, pgn::TelPolicy::Enabled> extAllocator(mem, size);
     EXPECT_DEATH(manager.resize(extAllocator, 2_MB), "");
 
     delete[] mem;
@@ -441,7 +441,7 @@ TEST_F(InternalMemoryManagerDeathTests, FreeingASafeLocalTLSF_CreatedOutsideTheM
     constexpr auto size{ 1_MB };
 
     const auto mem = new uint8_t[size];
-    pmm::SafeLocalTLSF<pmm::MemPolicy::External, pmm::TelPolicy::Enabled> extAllocator(mem, size);
+    pgn::SafeLocalTLSF<pgn::MemPolicy::External, pgn::TelPolicy::Enabled> extAllocator(mem, size);
     EXPECT_DEATH(manager.free(extAllocator), "");
 
     delete[] mem;
@@ -457,7 +457,7 @@ TEST_F(InternalMemoryManagerDeathTests, ResizingAMTTLSF_CreatedOutsideTheManager
     constexpr auto size{ 1_MB };
 
     const auto mem = new uint8_t[size];
-    pmm::MTTLSF<pmm::MemPolicy::External, pmm::TelPolicy::Enabled> extAllocator(mem, size);
+    pgn::MTTLSF<pgn::MemPolicy::External, pgn::TelPolicy::Enabled> extAllocator(mem, size);
     EXPECT_DEATH(manager.resize(extAllocator, 2_MB), "");
 
     delete[] mem;
@@ -469,7 +469,7 @@ TEST_F(InternalMemoryManagerDeathTests, FreeingAMTTLSF_CreatedOutsideTheManager_
     constexpr auto size{ 1_MB };
 
     const auto mem = new uint8_t[size];
-    pmm::MTTLSF<pmm::MemPolicy::External, pmm::TelPolicy::Enabled> extAllocator(mem, size);
+    pgn::MTTLSF<pgn::MemPolicy::External, pgn::TelPolicy::Enabled> extAllocator(mem, size);
     EXPECT_DEATH(manager.free(extAllocator), "");
 
     delete[] mem;
@@ -484,7 +484,7 @@ TEST_F(InternalMemoryManagerDeathTests, ResizingASafeMTTLSF_CreatedOutsideTheMan
     constexpr auto size{ 1_MB };
 
     const auto mem = new uint8_t[size];
-    pmm::SafeMTTLSF<pmm::MemPolicy::External, pmm::TelPolicy::Enabled> extAllocator(mem, size);
+    pgn::SafeMTTLSF<pgn::MemPolicy::External, pgn::TelPolicy::Enabled> extAllocator(mem, size);
     EXPECT_DEATH(manager.resize(extAllocator, 2_MB), "");
 
     delete[] mem;
@@ -496,7 +496,7 @@ TEST_F(InternalMemoryManagerDeathTests, FreeingASafeMTTLSF_CreatedOutsideTheMana
     constexpr auto size{ 1_MB };
 
     const auto mem = new uint8_t[size];
-    pmm::SafeMTTLSF<pmm::MemPolicy::External, pmm::TelPolicy::Enabled> extAllocator(mem, size);
+    pgn::SafeMTTLSF<pgn::MemPolicy::External, pgn::TelPolicy::Enabled> extAllocator(mem, size);
     EXPECT_DEATH(manager.free(extAllocator), "");
 
     delete[] mem;
@@ -521,7 +521,7 @@ TEST_F(ExternalMemoryManagerDeathTests, ResizingALocalArena_CreatedOutsideTheMan
     constexpr auto size{ 1_MB };
 
     const auto mem = new uint8_t[size];
-    pmm::LocalArena<pmm::MemPolicy::External, pmm::TelPolicy::Enabled> extAllocator(mem, size);
+    pgn::LocalArena<pgn::MemPolicy::External, pgn::TelPolicy::Enabled> extAllocator(mem, size);
     EXPECT_DEATH(manager.resize(extAllocator, 2_MB), "");
 
     delete[] mem;
@@ -533,7 +533,7 @@ TEST_F(ExternalMemoryManagerDeathTests, FreeingALocalArena_CreatedOutsideTheMana
     constexpr auto size{ 1_MB };
 
     const auto mem = new uint8_t[size];
-    pmm::LocalArena<pmm::MemPolicy::External, pmm::TelPolicy::Enabled> extAllocator(mem, size);
+    pgn::LocalArena<pgn::MemPolicy::External, pgn::TelPolicy::Enabled> extAllocator(mem, size);
     EXPECT_DEATH(manager.free(extAllocator), "");
 
     delete[] mem;
@@ -548,7 +548,7 @@ TEST_F(ExternalMemoryManagerDeathTests, ResizingASafeLocalArena_CreatedOutsideTh
     constexpr auto size{ 1_MB };
 
     const auto mem = new uint8_t[size];
-    pmm::SafeLocalArena<pmm::MemPolicy::External, pmm::TelPolicy::Enabled> extAllocator(mem, size);
+    pgn::SafeLocalArena<pgn::MemPolicy::External, pgn::TelPolicy::Enabled> extAllocator(mem, size);
     EXPECT_DEATH(manager.resize(extAllocator, 2_MB), "");
 
     delete[] mem;
@@ -560,7 +560,7 @@ TEST_F(ExternalMemoryManagerDeathTests, FreeingASafeLocalArena_CreatedOutsideThe
     constexpr auto size{ 1_MB };
 
     const auto mem = new uint8_t[size];
-    pmm::SafeLocalArena<pmm::MemPolicy::External, pmm::TelPolicy::Enabled> extAllocator(mem, size);
+    pgn::SafeLocalArena<pgn::MemPolicy::External, pgn::TelPolicy::Enabled> extAllocator(mem, size);
     EXPECT_DEATH(manager.free(extAllocator), "");
 
     delete[] mem;
@@ -575,7 +575,7 @@ TEST_F(ExternalMemoryManagerDeathTests, ResizingAMTArena_CreatedOutsideTheManage
     constexpr auto size{ 1_MB };
 
     const auto mem = new uint8_t[size];
-    pmm::MTArena<pmm::MemPolicy::External, pmm::TelPolicy::Enabled> extAllocator(mem, size);
+    pgn::MTArena<pgn::MemPolicy::External, pgn::TelPolicy::Enabled> extAllocator(mem, size);
     EXPECT_DEATH(manager.resize(extAllocator, 2_MB), "");
 
     delete[] mem;
@@ -587,7 +587,7 @@ TEST_F(ExternalMemoryManagerDeathTests, FreeingAMTArena_CreatedOutsideTheManager
     constexpr auto size{ 1_MB };
 
     const auto mem = new uint8_t[size];
-    pmm::MTArena<pmm::MemPolicy::External, pmm::TelPolicy::Enabled> extAllocator(mem, size);
+    pgn::MTArena<pgn::MemPolicy::External, pgn::TelPolicy::Enabled> extAllocator(mem, size);
     EXPECT_DEATH(manager.free(extAllocator), "");
 
     delete[] mem;
@@ -604,7 +604,7 @@ TEST_F(ExternalMemoryManagerDeathTests, ResizingASafeMTArena_CreatedOutsideTheMa
     constexpr auto size{ 1_MB };
 
     const auto mem = new uint8_t[size];
-    pmm::SafeMTArena<pmm::MemPolicy::External, pmm::TelPolicy::Enabled> extAllocator(mem, size);
+    pgn::SafeMTArena<pgn::MemPolicy::External, pgn::TelPolicy::Enabled> extAllocator(mem, size);
     EXPECT_DEATH(manager.resize(extAllocator, 2_MB), "");
 
     delete[] mem;
@@ -616,7 +616,7 @@ TEST_F(ExternalMemoryManagerDeathTests, FreeingASafeMTArena_CreatedOutsideTheMan
     constexpr auto size{ 1_MB };
 
     const auto mem = new uint8_t[size];
-    pmm::SafeMTArena<pmm::MemPolicy::External, pmm::TelPolicy::Enabled> extAllocator(mem, size);
+    pgn::SafeMTArena<pgn::MemPolicy::External, pgn::TelPolicy::Enabled> extAllocator(mem, size);
     EXPECT_DEATH(manager.free(extAllocator), "");
 
     delete[] mem;
@@ -637,7 +637,7 @@ TEST_F(ExternalMemoryManagerDeathTests, ResizingALocalStack_CreatedOutsideTheMan
     constexpr auto size{ 1_MB };
 
     const auto mem = new uint8_t[size];
-    pmm::LocalStack<pmm::MemPolicy::External, pmm::TelPolicy::Enabled> extAllocator(mem, size);
+    pgn::LocalStack<pgn::MemPolicy::External, pgn::TelPolicy::Enabled> extAllocator(mem, size);
     EXPECT_DEATH(manager.resize(extAllocator, 2_MB), "");
 
     delete[] mem;
@@ -649,7 +649,7 @@ TEST_F(ExternalMemoryManagerDeathTests, FreeingALocalStack_CreatedOutsideTheMana
     constexpr auto size{ 1_MB };
 
     const auto mem = new uint8_t[size];
-    pmm::LocalStack<pmm::MemPolicy::External, pmm::TelPolicy::Enabled> extAllocator(mem, size);
+    pgn::LocalStack<pgn::MemPolicy::External, pgn::TelPolicy::Enabled> extAllocator(mem, size);
     EXPECT_DEATH(manager.free(extAllocator), "");
 
     delete[] mem;
@@ -665,7 +665,7 @@ TEST_F(ExternalMemoryManagerDeathTests, ResizingASafeLocalStack_CreatedOutsideTh
     constexpr auto size{ 1_MB };
 
     const auto mem = new uint8_t[size];
-    pmm::SafeLocalStack<pmm::MemPolicy::External, pmm::TelPolicy::Enabled> extAllocator(mem, size);
+    pgn::SafeLocalStack<pgn::MemPolicy::External, pgn::TelPolicy::Enabled> extAllocator(mem, size);
     EXPECT_DEATH(manager.resize(extAllocator, 2_MB), "");
 
     delete[] mem;
@@ -677,7 +677,7 @@ TEST_F(ExternalMemoryManagerDeathTests, FreeingASafeLocalStack_CreatedOutsideThe
     constexpr auto size{ 1_MB };
 
     const auto mem = new uint8_t[size];
-    pmm::SafeLocalStack<pmm::MemPolicy::External, pmm::TelPolicy::Enabled> extAllocator(mem, size);
+    pgn::SafeLocalStack<pgn::MemPolicy::External, pgn::TelPolicy::Enabled> extAllocator(mem, size);
     EXPECT_DEATH(manager.free(extAllocator), "");
 
     delete[] mem;
@@ -693,7 +693,7 @@ TEST_F(ExternalMemoryManagerDeathTests, ResizingAMTStack_CreatedOutsideTheManage
     constexpr auto size{ 1_MB };
 
     const auto mem = new uint8_t[size];
-    pmm::MTStack<pmm::MemPolicy::External, pmm::TelPolicy::Enabled> extAllocator(mem, size);
+    pgn::MTStack<pgn::MemPolicy::External, pgn::TelPolicy::Enabled> extAllocator(mem, size);
     EXPECT_DEATH(manager.resize(extAllocator, 2_MB), "");
 
     delete[] mem;
@@ -705,7 +705,7 @@ TEST_F(ExternalMemoryManagerDeathTests, FreeingAMTStack_CreatedOutsideTheManager
     constexpr auto size{ 1_MB };
 
     const auto mem = new uint8_t[size];
-    pmm::MTStack<pmm::MemPolicy::External, pmm::TelPolicy::Enabled> extAllocator(mem, size);
+    pgn::MTStack<pgn::MemPolicy::External, pgn::TelPolicy::Enabled> extAllocator(mem, size);
     EXPECT_DEATH(manager.free(extAllocator), "");
 
     delete[] mem;
@@ -721,7 +721,7 @@ TEST_F(ExternalMemoryManagerDeathTests, ResizingASafeMTStack_CreatedOutsideTheMa
     constexpr auto size{ 1_MB };
 
     const auto mem = new uint8_t[size];
-    pmm::SafeMTStack<pmm::MemPolicy::External, pmm::TelPolicy::Enabled> extAllocator(mem, size);
+    pgn::SafeMTStack<pgn::MemPolicy::External, pgn::TelPolicy::Enabled> extAllocator(mem, size);
     EXPECT_DEATH(manager.resize(extAllocator, 2_MB), "");
 
     delete[] mem;
@@ -733,7 +733,7 @@ TEST_F(ExternalMemoryManagerDeathTests, FreeingASafeMTStack_CreatedOutsideTheMan
     constexpr auto size{ 1_MB };
 
     const auto mem = new uint8_t[size];
-    pmm::SafeMTStack<pmm::MemPolicy::External, pmm::TelPolicy::Enabled> extAllocator(mem, size);
+    pgn::SafeMTStack<pgn::MemPolicy::External, pgn::TelPolicy::Enabled> extAllocator(mem, size);
     EXPECT_DEATH(manager.free(extAllocator), "");
 
     delete[] mem;
@@ -753,7 +753,7 @@ TEST_F(ExternalMemoryManagerDeathTests, ResizingALocalPool_CreatedOutsideTheMana
     constexpr auto size{ 1_MB };
 
     const auto mem = new uint8_t[size];
-    pmm::LocalPool<pmm::MemPolicy::External, pmm::TelPolicy::Enabled> extAllocator(mem, size, 1_KB, 128);
+    pgn::LocalPool<pgn::MemPolicy::External, pgn::TelPolicy::Enabled> extAllocator(mem, size, 1_KB, 128);
     EXPECT_DEATH(manager.resize(extAllocator, 1000, 1_KB, 16), "");
 
     delete[] mem;
@@ -765,7 +765,7 @@ TEST_F(ExternalMemoryManagerDeathTests, FreeingALocalPool_CreatedOutsideTheManag
     constexpr auto size{ 1_MB };
 
     const auto mem = new uint8_t[size];
-    pmm::LocalPool<pmm::MemPolicy::External, pmm::TelPolicy::Enabled> extAllocator(mem, size, 1_KB, 128);
+    pgn::LocalPool<pgn::MemPolicy::External, pgn::TelPolicy::Enabled> extAllocator(mem, size, 1_KB, 128);
     EXPECT_DEATH(manager.free(extAllocator), "");
 
     delete[] mem;
@@ -781,7 +781,7 @@ TEST_F(ExternalMemoryManagerDeathTests, ResizingASafeLocalPool_CreatedOutsideThe
     constexpr auto size{ 1_MB };
 
     const auto mem = new uint8_t[size];
-    pmm::SafeLocalPool<pmm::MemPolicy::External, pmm::TelPolicy::Enabled> extAllocator(mem, size, 1_KB, 128);
+    pgn::SafeLocalPool<pgn::MemPolicy::External, pgn::TelPolicy::Enabled> extAllocator(mem, size, 1_KB, 128);
     EXPECT_DEATH(manager.resize(extAllocator, 1000, 1_KB, 16), "");
 
     delete[] mem;
@@ -793,7 +793,7 @@ TEST_F(ExternalMemoryManagerDeathTests, FreeingASafeLocalPool_CreatedOutsideTheM
     constexpr auto size{ 1_MB };
 
     const auto mem = new uint8_t[size];
-    pmm::SafeLocalPool<pmm::MemPolicy::External, pmm::TelPolicy::Enabled> extAllocator(mem, size, 1_KB, 128);
+    pgn::SafeLocalPool<pgn::MemPolicy::External, pgn::TelPolicy::Enabled> extAllocator(mem, size, 1_KB, 128);
     EXPECT_DEATH(manager.free(extAllocator), "");
 
     delete[] mem;
@@ -809,7 +809,7 @@ TEST_F(ExternalMemoryManagerDeathTests, ResizingAMTPool_CreatedOutsideTheManager
     constexpr auto size{ 1_MB };
 
     const auto mem = new uint8_t[size];
-    pmm::MTPool<pmm::MemPolicy::External, pmm::TelPolicy::Enabled> extAllocator(mem, size, 1_KB, 128);
+    pgn::MTPool<pgn::MemPolicy::External, pgn::TelPolicy::Enabled> extAllocator(mem, size, 1_KB, 128);
     EXPECT_DEATH(manager.resize(extAllocator, 1000, 1_KB, 16), "");
 
     delete[] mem;
@@ -821,7 +821,7 @@ TEST_F(ExternalMemoryManagerDeathTests, FreeingAMTPool_CreatedOutsideTheManager_
     constexpr auto size{ 1_MB };
 
     const auto mem = new uint8_t[size];
-    pmm::MTPool<pmm::MemPolicy::External, pmm::TelPolicy::Enabled> extAllocator(mem, size, 1_KB, 128);
+    pgn::MTPool<pgn::MemPolicy::External, pgn::TelPolicy::Enabled> extAllocator(mem, size, 1_KB, 128);
     EXPECT_DEATH(manager.free(extAllocator), "");
 
     delete[] mem;
@@ -837,7 +837,7 @@ TEST_F(ExternalMemoryManagerDeathTests, ResizingASafeMTPool_CreatedOutsideTheMan
     constexpr auto size{ 1_MB };
 
     const auto mem = new uint8_t[size];
-    pmm::SafeMTPool<pmm::MemPolicy::External, pmm::TelPolicy::Enabled> extAllocator(mem, size, 1_KB, 128);
+    pgn::SafeMTPool<pgn::MemPolicy::External, pgn::TelPolicy::Enabled> extAllocator(mem, size, 1_KB, 128);
     EXPECT_DEATH(manager.resize(extAllocator, 1000, 1_KB, 16), "");
 
     delete[] mem;
@@ -849,7 +849,7 @@ TEST_F(ExternalMemoryManagerDeathTests, FreeingASafeMTPool_CreatedOutsideTheMana
     constexpr auto size{ 1_MB };
 
     const auto mem = new uint8_t[size];
-    pmm::SafeMTPool<pmm::MemPolicy::External, pmm::TelPolicy::Enabled> extAllocator(mem, size, 1_KB, 128);
+    pgn::SafeMTPool<pgn::MemPolicy::External, pgn::TelPolicy::Enabled> extAllocator(mem, size, 1_KB, 128);
     EXPECT_DEATH(manager.free(extAllocator), "");
 
     delete[] mem;
@@ -868,7 +868,7 @@ TEST_F(ExternalMemoryManagerDeathTests, ResizingALocalTLSF_CreatedOutsideTheMana
     constexpr auto size{ 1_MB };
 
     const auto mem = new uint8_t[size];
-    pmm::LocalTLSF<pmm::MemPolicy::External, pmm::TelPolicy::Enabled> extAllocator(mem, size);
+    pgn::LocalTLSF<pgn::MemPolicy::External, pgn::TelPolicy::Enabled> extAllocator(mem, size);
     EXPECT_DEATH(manager.resize(extAllocator, 2_MB), "");
 
     delete[] mem;
@@ -880,7 +880,7 @@ TEST_F(ExternalMemoryManagerDeathTests, FreeingALocalTLSF_CreatedOutsideTheManag
     constexpr auto size{ 1_MB };
 
     const auto mem = new uint8_t[size];
-    pmm::LocalTLSF<pmm::MemPolicy::External, pmm::TelPolicy::Enabled> extAllocator(mem, size);
+    pgn::LocalTLSF<pgn::MemPolicy::External, pgn::TelPolicy::Enabled> extAllocator(mem, size);
     EXPECT_DEATH(manager.free(extAllocator), "");
 
     delete[] mem;
@@ -895,7 +895,7 @@ TEST_F(ExternalMemoryManagerDeathTests, ResizingASafeLocalTLSF_CreatedOutsideThe
     constexpr auto size{ 1_MB };
 
     const auto mem = new uint8_t[size];
-    pmm::SafeLocalTLSF<pmm::MemPolicy::External, pmm::TelPolicy::Enabled> extAllocator(mem, size);
+    pgn::SafeLocalTLSF<pgn::MemPolicy::External, pgn::TelPolicy::Enabled> extAllocator(mem, size);
     EXPECT_DEATH(manager.resize(extAllocator, 2_MB), "");
 
     delete[] mem;
@@ -907,7 +907,7 @@ TEST_F(ExternalMemoryManagerDeathTests, FreeingASafeLocalTLSF_CreatedOutsideTheM
     constexpr auto size{ 1_MB };
 
     const auto mem = new uint8_t[size];
-    pmm::SafeLocalTLSF<pmm::MemPolicy::External, pmm::TelPolicy::Enabled> extAllocator(mem, size);
+    pgn::SafeLocalTLSF<pgn::MemPolicy::External, pgn::TelPolicy::Enabled> extAllocator(mem, size);
     EXPECT_DEATH(manager.free(extAllocator), "");
 
     delete[] mem;
@@ -923,7 +923,7 @@ TEST_F(ExternalMemoryManagerDeathTests, ResizingAMTTLSF_CreatedOutsideTheManager
     constexpr auto size{ 1_MB };
 
     const auto mem = new uint8_t[size];
-    pmm::MTTLSF<pmm::MemPolicy::External, pmm::TelPolicy::Enabled> extAllocator(mem, size);
+    pgn::MTTLSF<pgn::MemPolicy::External, pgn::TelPolicy::Enabled> extAllocator(mem, size);
     EXPECT_DEATH(manager.resize(extAllocator, 2_MB), "");
 
     delete[] mem;
@@ -935,7 +935,7 @@ TEST_F(ExternalMemoryManagerDeathTests, FreeingAMTTLSF_CreatedOutsideTheManager_
     constexpr auto size{ 1_MB };
 
     const auto mem = new uint8_t[size];
-    pmm::MTTLSF<pmm::MemPolicy::External, pmm::TelPolicy::Enabled> extAllocator(mem, size);
+    pgn::MTTLSF<pgn::MemPolicy::External, pgn::TelPolicy::Enabled> extAllocator(mem, size);
     EXPECT_DEATH(manager.free(extAllocator), "");
 
     delete[] mem;
@@ -951,7 +951,7 @@ TEST_F(ExternalMemoryManagerDeathTests, ResizingASafeMTTLSF_CreatedOutsideTheMan
     constexpr auto size{ 1_MB };
 
     const auto mem = new uint8_t[size];
-    pmm::SafeMTTLSF<pmm::MemPolicy::External, pmm::TelPolicy::Enabled> extAllocator(mem, size);
+    pgn::SafeMTTLSF<pgn::MemPolicy::External, pgn::TelPolicy::Enabled> extAllocator(mem, size);
     EXPECT_DEATH(manager.resize(extAllocator, 2_MB), "");
 
     delete[] mem;
@@ -963,7 +963,7 @@ TEST_F(ExternalMemoryManagerDeathTests, FreeingASafeMTTLSF_CreatedOutsideTheMana
     constexpr auto size{ 1_MB };
 
     const auto mem = new uint8_t[size];
-    pmm::SafeMTTLSF<pmm::MemPolicy::External, pmm::TelPolicy::Enabled> extAllocator(mem, size);
+    pgn::SafeMTTLSF<pgn::MemPolicy::External, pgn::TelPolicy::Enabled> extAllocator(mem, size);
     EXPECT_DEATH(manager.free(extAllocator), "");
 
     delete[] mem;

@@ -14,7 +14,7 @@
 
 #include <cstdint>
 
-namespace pmm
+namespace pgn
 {
 
     /**
@@ -27,9 +27,9 @@ namespace pmm
      *        instantly "freeing" all memory allocated during its lifetime.
      *
      * @warning You MUST assign this to a named local variable to maintain its scope.
-     * @tparam MemoryPolicy         Memory management type. See @ref pmm::MemPolicy.
+     * @tparam MemoryPolicy         Memory management type. See @ref pgn::MemPolicy.
      * @tparam TelemetryPolicy      Policy indicating whether telemetry is enabled for this allocator.
-     *                              See @ref pmm::TelPolicy. Disabled by default.
+     *                              See @ref pgn::TelPolicy. Disabled by default.
      * @tparam SafeMode             Policy dictating the safety of this allocator. When in safe mode, certain actions
      *                              like `nullptr` resize or free are handled gracefully, in *Release Mode*. Assertions
      *                              acts as safety value in both mode, given *Debug Mode* is enabled. Disabled by
@@ -60,26 +60,26 @@ namespace pmm
 
 
         /**
-         * @copydoc pmm::Arena::malloc(size_t, size_t)
+         * @copydoc pgn::Arena::malloc(size_t, size_t)
          */
         [[nodiscard]] void* malloc(size_t bytes, size_t alignment = sizeof(void*)) const noexcept;
 
 
         /**
-         * @copydoc pmm::Arena::calloc(size_t, size_t)
+         * @copydoc pgn::Arena::calloc(size_t, size_t)
          */
         [[nodiscard]] void* calloc(size_t count, size_t size) const noexcept;
 
 
         /**
-         *  @copydoc pmm::Arena::alloc(Args...)
+         *  @copydoc pgn::Arena::alloc(Args...)
          */
         template <typename T, typename... Args>
         [[nodiscard]] constexpr T* alloc(Args... args) noexcept;
 
 
         /**
-         *  @copydoc pmm::Arena::allocV(size_t)
+         *  @copydoc pgn::Arena::allocV(size_t)
          */
         template <typename T>
         [[nodiscard]] constexpr std::span<T> allocV(size_t count) noexcept;
@@ -87,7 +87,7 @@ namespace pmm
 
     /** @} */
 
-} // namespace pmm
+} // namespace pgn
 
 
 #include "TempArena.tpp"

@@ -20,7 +20,7 @@
 
 namespace
 {
-    using namespace pmm::constants;
+    using namespace pgn::constants;
 
 
     /** @brief Test fixture for managed loose stack telemetry integration tests. */
@@ -28,7 +28,7 @@ namespace
     {
     public:
         size_t size = 2_MB;
-        pmm::Stack<pmm::StackPolicy::Loose, pmm::MemPolicy::Internal, pmm::TelPolicy::Enabled> stack{ size };
+        pgn::Stack<pgn::StackPolicy::Loose, pgn::MemPolicy::Internal, pgn::TelPolicy::Enabled> stack{ size };
     };
 
 
@@ -37,7 +37,7 @@ namespace
     {
     public:
         size_t size = 2_MB;
-        pmm::Stack<pmm::StackPolicy::Strict, pmm::MemPolicy::Internal, pmm::TelPolicy::Enabled> stack{ size };
+        pgn::Stack<pgn::StackPolicy::Strict, pgn::MemPolicy::Internal, pgn::TelPolicy::Enabled> stack{ size };
     };
 
 
@@ -47,7 +47,7 @@ namespace
     public:
         static constexpr size_t size = 2_MB;
         uint8_t* buffer              = new uint8_t[size];
-        pmm::Stack<pmm::StackPolicy::Loose, pmm::MemPolicy::External, pmm::TelPolicy::Enabled> stack{ buffer, size };
+        pgn::Stack<pgn::StackPolicy::Loose, pgn::MemPolicy::External, pgn::TelPolicy::Enabled> stack{ buffer, size };
 
     protected:
         void TearDown() override { delete[] buffer; }
@@ -60,7 +60,7 @@ namespace
     public:
         static constexpr size_t size = 2_MB;
         uint8_t* buffer              = new uint8_t[size];
-        pmm::Stack<pmm::StackPolicy::Strict, pmm::MemPolicy::External, pmm::TelPolicy::Enabled> stack{ buffer, size };
+        pgn::Stack<pgn::StackPolicy::Strict, pgn::MemPolicy::External, pgn::TelPolicy::Enabled> stack{ buffer, size };
 
     protected:
         void TearDown() override { delete[] buffer; }
@@ -77,18 +77,18 @@ namespace
 TEST_F(ManagedLooseStackTelemetryIntegrationTests, EnabledTelemetry_ReturnsRealTelemetry)
 {
     [[maybe_unused]] auto telemetry = stack.getTelemetry();
-    const bool result               = std::is_same_v<decltype(telemetry), pmm::StackTelemetry>;
+    const bool result               = std::is_same_v<decltype(telemetry), pgn::StackTelemetry>;
     EXPECT_TRUE(result);
 }
 
 
 TEST_F(ManagedLooseStackTelemetryIntegrationTests, DisabledTelemetry_ReturnsDummyTelemetry)
 {
-    const pmm::Stack<pmm::StackPolicy::Loose, pmm::MemPolicy::Internal, pmm::TelPolicy::Disabled> noTelemetryStack{
+    const pgn::Stack<pgn::StackPolicy::Loose, pgn::MemPolicy::Internal, pgn::TelPolicy::Disabled> noTelemetryStack{
         size
     };
     [[maybe_unused]] const auto telemetry = noTelemetryStack.getTelemetry();
-    const bool result                     = std::is_same_v<decltype(telemetry), const pmm::DummyStackTelemetry>;
+    const bool result                     = std::is_same_v<decltype(telemetry), const pgn::DummyStackTelemetry>;
     EXPECT_TRUE(result);
 }
 
@@ -100,7 +100,7 @@ TEST_F(ManagedLooseStackTelemetryIntegrationTests, TelemetryEnabled_IsTelemetryE
 TEST_F(ManagedLooseStackTelemetryIntegrationTests, TelemetryEnabledStack_ReturnsTelemetryData)
 {
     const auto& telemetry = stack.getTelemetry();
-    static_assert(std::is_same_v<decltype(telemetry), const pmm::StackTelemetry&> == true);
+    static_assert(std::is_same_v<decltype(telemetry), const pgn::StackTelemetry&> == true);
     EXPECT_EQ(telemetry.getStackSize(), size);
 }
 
@@ -108,7 +108,7 @@ TEST_F(ManagedLooseStackTelemetryIntegrationTests, TelemetryEnabledStack_Returns
 TEST_F(ManagedLooseStackTelemetryIntegrationTests, TelemetryDisabled_IsTelemetryEnabled_ReturnsFalse)
 {
     constexpr auto noTelStackSize = 2_KB;
-    const pmm::Stack<pmm::StackPolicy::Loose, pmm::MemPolicy::Internal, pmm::TelPolicy::Disabled> noTelemetryStack{
+    const pgn::Stack<pgn::StackPolicy::Loose, pgn::MemPolicy::Internal, pgn::TelPolicy::Disabled> noTelemetryStack{
         noTelStackSize
     };
     EXPECT_FALSE(noTelemetryStack.isTelemetryEnabled());
@@ -118,11 +118,11 @@ TEST_F(ManagedLooseStackTelemetryIntegrationTests, TelemetryDisabled_IsTelemetry
 TEST_F(ManagedLooseStackTelemetryIntegrationTests, TelemetryDisabledStack_ReturnsZeroForTelemetryData)
 {
     constexpr auto noTelStackSize = 2_KB;
-    const pmm::Stack<pmm::StackPolicy::Loose, pmm::MemPolicy::Internal, pmm::TelPolicy::Disabled> noTelemetryStack{
+    const pgn::Stack<pgn::StackPolicy::Loose, pgn::MemPolicy::Internal, pgn::TelPolicy::Disabled> noTelemetryStack{
         noTelStackSize
     };
     const auto& telemetry = noTelemetryStack.getTelemetry();
-    static_assert(std::is_same_v<decltype(telemetry), const pmm::DummyStackTelemetry&> == true);
+    static_assert(std::is_same_v<decltype(telemetry), const pgn::DummyStackTelemetry&> == true);
     EXPECT_EQ(0, telemetry.getStackSize());
 }
 
@@ -427,18 +427,18 @@ TEST_F(ManagedLooseStackTelemetryIntegrationTests, Clear_DoesNotResetPeakAndMinU
 TEST_F(ManagedStrictStackTelemetryIntegrationTests, EnabledTelemetry_ReturnsRealTelemetry)
 {
     [[maybe_unused]] auto telemetry = stack.getTelemetry();
-    const bool result               = std::is_same_v<decltype(telemetry), pmm::StackTelemetry>;
+    const bool result               = std::is_same_v<decltype(telemetry), pgn::StackTelemetry>;
     EXPECT_TRUE(result);
 }
 
 
 TEST_F(ManagedStrictStackTelemetryIntegrationTests, DisabledTelemetry_ReturnsDummyTelemetry)
 {
-    const pmm::Stack<pmm::StackPolicy::Strict, pmm::MemPolicy::Internal, pmm::TelPolicy::Disabled> noTelemetryStack{
+    const pgn::Stack<pgn::StackPolicy::Strict, pgn::MemPolicy::Internal, pgn::TelPolicy::Disabled> noTelemetryStack{
         size
     };
     [[maybe_unused]] const auto telemetry = noTelemetryStack.getTelemetry();
-    const bool result                     = std::is_same_v<decltype(telemetry), const pmm::DummyStackTelemetry>;
+    const bool result                     = std::is_same_v<decltype(telemetry), const pgn::DummyStackTelemetry>;
     EXPECT_TRUE(result);
 }
 
@@ -450,7 +450,7 @@ TEST_F(ManagedStrictStackTelemetryIntegrationTests, TelemetryEnabled_IsTelemetry
 TEST_F(ManagedStrictStackTelemetryIntegrationTests, TelemetryEnabledStack_ReturnsTelemetryData)
 {
     const auto& telemetry = stack.getTelemetry();
-    static_assert(std::is_same_v<decltype(telemetry), const pmm::StackTelemetry&> == true);
+    static_assert(std::is_same_v<decltype(telemetry), const pgn::StackTelemetry&> == true);
     EXPECT_EQ(telemetry.getStackSize(), size);
 }
 
@@ -458,7 +458,7 @@ TEST_F(ManagedStrictStackTelemetryIntegrationTests, TelemetryEnabledStack_Return
 TEST_F(ManagedStrictStackTelemetryIntegrationTests, TelemetryDisabled_IsTelemetryEnabled_ReturnsFalse)
 {
     constexpr auto noTelStackSize = 2_KB;
-    const pmm::Stack<pmm::StackPolicy::Strict, pmm::MemPolicy::Internal, pmm::TelPolicy::Disabled> noTelemetryStack{
+    const pgn::Stack<pgn::StackPolicy::Strict, pgn::MemPolicy::Internal, pgn::TelPolicy::Disabled> noTelemetryStack{
         noTelStackSize
     };
     EXPECT_FALSE(noTelemetryStack.isTelemetryEnabled());
@@ -468,11 +468,11 @@ TEST_F(ManagedStrictStackTelemetryIntegrationTests, TelemetryDisabled_IsTelemetr
 TEST_F(ManagedStrictStackTelemetryIntegrationTests, TelemetryDisabledStack_ReturnsZeroForTelemetryData)
 {
     constexpr auto noTelStackSize = 2_KB;
-    const pmm::Stack<pmm::StackPolicy::Strict, pmm::MemPolicy::Internal, pmm::TelPolicy::Disabled> noTelemetryStack{
+    const pgn::Stack<pgn::StackPolicy::Strict, pgn::MemPolicy::Internal, pgn::TelPolicy::Disabled> noTelemetryStack{
         noTelStackSize
     };
     const auto& telemetry = noTelemetryStack.getTelemetry();
-    static_assert(std::is_same_v<decltype(telemetry), const pmm::DummyStackTelemetry&> == true);
+    static_assert(std::is_same_v<decltype(telemetry), const pgn::DummyStackTelemetry&> == true);
     EXPECT_EQ(0, telemetry.getStackSize());
 }
 
@@ -817,18 +817,18 @@ TEST_F(ManagedStrictStackTelemetryIntegrationTests, Clear_DoesNotResetPeakAndMin
 TEST_F(UnmanagedLooseStackTelemetryIntegrationTests, EnabledTelemetry_ReturnsRealTelemetry)
 {
     [[maybe_unused]] auto telemetry = stack.getTelemetry();
-    const bool result               = std::is_same_v<decltype(telemetry), pmm::StackTelemetry>;
+    const bool result               = std::is_same_v<decltype(telemetry), pgn::StackTelemetry>;
     EXPECT_TRUE(result);
 }
 
 
 TEST_F(UnmanagedLooseStackTelemetryIntegrationTests, DisabledTelemetry_ReturnsDummyTelemetry)
 {
-    const pmm::Stack<pmm::StackPolicy::Loose, pmm::MemPolicy::External, pmm::TelPolicy::Disabled> noTelemetryStack{
+    const pgn::Stack<pgn::StackPolicy::Loose, pgn::MemPolicy::External, pgn::TelPolicy::Disabled> noTelemetryStack{
         buffer, size
     };
     [[maybe_unused]] const auto telemetry = noTelemetryStack.getTelemetry();
-    const bool result                     = std::is_same_v<decltype(telemetry), const pmm::DummyStackTelemetry>;
+    const bool result                     = std::is_same_v<decltype(telemetry), const pgn::DummyStackTelemetry>;
     EXPECT_TRUE(result);
 }
 
@@ -840,14 +840,14 @@ TEST_F(UnmanagedLooseStackTelemetryIntegrationTests, TelemetryEnabled_IsTelemetr
 TEST_F(UnmanagedLooseStackTelemetryIntegrationTests, TelemetryEnabledStack_ReturnsTelemetryData)
 {
     const auto& telemetry = stack.getTelemetry();
-    static_assert(std::is_same_v<decltype(telemetry), const pmm::StackTelemetry&> == true);
+    static_assert(std::is_same_v<decltype(telemetry), const pgn::StackTelemetry&> == true);
     EXPECT_EQ(telemetry.getStackSize(), size);
 }
 
 
 TEST_F(UnmanagedLooseStackTelemetryIntegrationTests, TelemetryDisabled_IsTelemetryEnabled_ReturnsFalse)
 {
-    const pmm::Stack<pmm::StackPolicy::Loose, pmm::MemPolicy::External, pmm::TelPolicy::Disabled> noTelemetryStack{
+    const pgn::Stack<pgn::StackPolicy::Loose, pgn::MemPolicy::External, pgn::TelPolicy::Disabled> noTelemetryStack{
         buffer, size
     };
     EXPECT_FALSE(noTelemetryStack.isTelemetryEnabled());
@@ -856,11 +856,11 @@ TEST_F(UnmanagedLooseStackTelemetryIntegrationTests, TelemetryDisabled_IsTelemet
 
 TEST_F(UnmanagedLooseStackTelemetryIntegrationTests, TelemetryDisabledStack_ReturnsZeroForTelemetryData)
 {
-    const pmm::Stack<pmm::StackPolicy::Loose, pmm::MemPolicy::External, pmm::TelPolicy::Disabled> noTelemetryStack{
+    const pgn::Stack<pgn::StackPolicy::Loose, pgn::MemPolicy::External, pgn::TelPolicy::Disabled> noTelemetryStack{
         buffer, size
     };
     const auto& telemetry = noTelemetryStack.getTelemetry();
-    static_assert(std::is_same_v<decltype(telemetry), const pmm::DummyStackTelemetry&> == true);
+    static_assert(std::is_same_v<decltype(telemetry), const pgn::DummyStackTelemetry&> == true);
     EXPECT_EQ(0, telemetry.getStackSize());
 }
 
@@ -1165,18 +1165,18 @@ TEST_F(UnmanagedLooseStackTelemetryIntegrationTests, Clear_DoesNotResetPeakAndMi
 TEST_F(UnmanagedStrictStackTelemetryIntegrationTests, EnabledTelemetry_ReturnsRealTelemetry)
 {
     [[maybe_unused]] auto telemetry = stack.getTelemetry();
-    const bool result               = std::is_same_v<decltype(telemetry), pmm::StackTelemetry>;
+    const bool result               = std::is_same_v<decltype(telemetry), pgn::StackTelemetry>;
     EXPECT_TRUE(result);
 }
 
 
 TEST_F(UnmanagedStrictStackTelemetryIntegrationTests, DisabledTelemetry_ReturnsDummyTelemetry)
 {
-    const pmm::Stack<pmm::StackPolicy::Strict, pmm::MemPolicy::External, pmm::TelPolicy::Disabled> noTelemetryStack{
+    const pgn::Stack<pgn::StackPolicy::Strict, pgn::MemPolicy::External, pgn::TelPolicy::Disabled> noTelemetryStack{
         buffer, size
     };
     [[maybe_unused]] const auto telemetry = noTelemetryStack.getTelemetry();
-    const bool result                     = std::is_same_v<decltype(telemetry), const pmm::DummyStackTelemetry>;
+    const bool result                     = std::is_same_v<decltype(telemetry), const pgn::DummyStackTelemetry>;
     EXPECT_TRUE(result);
 }
 
@@ -1188,14 +1188,14 @@ TEST_F(UnmanagedStrictStackTelemetryIntegrationTests, TelemetryEnabled_IsTelemet
 TEST_F(UnmanagedStrictStackTelemetryIntegrationTests, TelemetryEnabledStack_ReturnsTelemetryData)
 {
     const auto& telemetry = stack.getTelemetry();
-    static_assert(std::is_same_v<decltype(telemetry), const pmm::StackTelemetry&> == true);
+    static_assert(std::is_same_v<decltype(telemetry), const pgn::StackTelemetry&> == true);
     EXPECT_EQ(telemetry.getStackSize(), size);
 }
 
 
 TEST_F(UnmanagedStrictStackTelemetryIntegrationTests, TelemetryDisabled_IsTelemetryEnabled_ReturnsFalse)
 {
-    const pmm::Stack<pmm::StackPolicy::Strict, pmm::MemPolicy::External, pmm::TelPolicy::Disabled> noTelemetryStack{
+    const pgn::Stack<pgn::StackPolicy::Strict, pgn::MemPolicy::External, pgn::TelPolicy::Disabled> noTelemetryStack{
         buffer, size
     };
     EXPECT_FALSE(noTelemetryStack.isTelemetryEnabled());
@@ -1205,11 +1205,11 @@ TEST_F(UnmanagedStrictStackTelemetryIntegrationTests, TelemetryDisabled_IsTeleme
 TEST_F(UnmanagedStrictStackTelemetryIntegrationTests, TelemetryDisabledStack_ReturnsZeroForTelemetryData)
 {
 
-    const pmm::Stack<pmm::StackPolicy::Strict, pmm::MemPolicy::External, pmm::TelPolicy::Disabled> noTelemetryStack{
+    const pgn::Stack<pgn::StackPolicy::Strict, pgn::MemPolicy::External, pgn::TelPolicy::Disabled> noTelemetryStack{
         buffer, size
     };
     const auto& telemetry = noTelemetryStack.getTelemetry();
-    static_assert(std::is_same_v<decltype(telemetry), const pmm::DummyStackTelemetry&> == true);
+    static_assert(std::is_same_v<decltype(telemetry), const pgn::DummyStackTelemetry&> == true);
     EXPECT_EQ(0, telemetry.getStackSize());
 }
 

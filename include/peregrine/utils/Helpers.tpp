@@ -14,12 +14,12 @@
 #include <bit>
 
 
-namespace pmm
+namespace pgn
 {
-    PMM_INLINE constexpr size_t calcAlignmentPadding(const uintptr_t address, const size_t alignment)
+    PGN_INLINE constexpr size_t calcAlignmentPadding(const uintptr_t address, const size_t alignment)
     {
         // To make sure alignment is the power of 2
-        PMM_ASSERT_MSG(std::has_single_bit(alignment), "Alignment must be a power of (2, 4, 8...)");
+        PGN_ASSERT_MSG(std::has_single_bit(alignment), "Alignment must be a power of (2, 4, 8...)");
 
         // Calculate the misalignment
         // & (alignment - 1) skips the need for branching since
@@ -38,4 +38,4 @@ namespace pmm
         return (alignment - misalignment) & (alignment - 1);
     }
 
-} // namespace pmm
+} // namespace pgn

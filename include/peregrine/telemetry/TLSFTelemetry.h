@@ -15,7 +15,7 @@
 #include <cstddef>
 
 
-namespace pmm
+namespace pgn
 {
 
 
@@ -156,7 +156,7 @@ namespace pmm
 
     /**
      * @ingroup Peregrine_Telemetry
-     * @brief TLSF telemetry used when telemetry policy is set to @p pmm::TelPolicy::Disabled.
+     * @brief TLSF telemetry used when telemetry policy is set to @p pgn::TelPolicy::Disabled.
      */
     struct DummyTLSFTelemetry
     {
@@ -227,7 +227,7 @@ namespace pmm
         }
     }
 
-} // namespace pmm
+} // namespace pgn
 
 
 #include "TLSFTelemetry.tpp"

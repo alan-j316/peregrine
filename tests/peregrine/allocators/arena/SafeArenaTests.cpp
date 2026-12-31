@@ -11,7 +11,7 @@
 
 
 
-#ifndef ENABLE_PMM_DEATH_TESTS
+#ifndef ENABLE_PGN_DEATH_TESTS
 
     #include "Utils.h"
 
@@ -24,28 +24,28 @@ namespace
     /**************************************
      *            TEST SETUP              *
      **************************************/
-    using namespace pmm::constants;
+    using namespace pgn::constants;
 
     /**
-     * @brief Test fixture for managed safe @ref pmm::Arena.
+     * @brief Test fixture for managed safe @ref pgn::Arena.
      */
     class ManagedSafeArenaTests: public testing::Test
     {
     public:
         size_t arenaSize{ 2_KB };
-        pmm::Arena<pmm::MemPolicy::Internal, pmm::TelPolicy::Enabled, pmm::SafeModePolicy::Safe> arena{ arenaSize };
+        pgn::Arena<pgn::MemPolicy::Internal, pgn::TelPolicy::Enabled, pgn::SafeModePolicy::Safe> arena{ arenaSize };
     };
 
 
     /**
-     * @brief Test fixture for managed safe @ref pmm::Arena.
+     * @brief Test fixture for managed safe @ref pgn::Arena.
      */
     class UnmanagedSafeArenaTests: public testing::Test
     {
     public:
         size_t arenaSize{ 2_KB };
         uint8_t* buffer = new uint8_t[arenaSize];
-        pmm::Arena<pmm::MemPolicy::External, pmm::TelPolicy::Enabled, pmm::SafeModePolicy::Safe> arena{ buffer,
+        pgn::Arena<pgn::MemPolicy::External, pgn::TelPolicy::Enabled, pgn::SafeModePolicy::Safe> arena{ buffer,
                                                                                                         arenaSize };
 
     protected:

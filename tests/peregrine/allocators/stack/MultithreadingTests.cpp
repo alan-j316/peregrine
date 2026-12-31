@@ -25,14 +25,14 @@
 
 namespace
 {
-    using namespace pmm::constants;
+    using namespace pgn::constants;
 
     class InternallyManagedStrictStack_MTTests: public testing::Test // NOLINT
     {
     public:
         static constexpr size_t SIZE = 2_MB;
-        pmm::Stack<pmm::StackPolicy::Strict, pmm::MemPolicy::Internal, pmm::TelPolicy::Enabled,
-                   pmm::SafeModePolicy::Unsafe, pmm::mt::MTPolicy::SpinLock>
+        pgn::Stack<pgn::StackPolicy::Strict, pgn::MemPolicy::Internal, pgn::TelPolicy::Enabled,
+                   pgn::SafeModePolicy::Unsafe, pgn::mt::MTPolicy::SpinLock>
             stack{ SIZE };
     };
 
@@ -41,8 +41,8 @@ namespace
     public:
         static constexpr size_t SIZE = 2_MB;
         uint8_t* mem                 = new uint8_t[SIZE];
-        pmm::Stack<pmm::StackPolicy::Strict, pmm::MemPolicy::External, pmm::TelPolicy::Enabled,
-                   pmm::SafeModePolicy::Unsafe, pmm::mt::MTPolicy::SpinLock>
+        pgn::Stack<pgn::StackPolicy::Strict, pgn::MemPolicy::External, pgn::TelPolicy::Enabled,
+                   pgn::SafeModePolicy::Unsafe, pgn::mt::MTPolicy::SpinLock>
             stack{ mem, SIZE };
         ~ExternallyManagedStrictStack_MTTests() override { delete[] mem; }
     };
@@ -52,8 +52,8 @@ namespace
     {
     public:
         static constexpr size_t SIZE = 2_MB;
-        pmm::Stack<pmm::StackPolicy::Loose, pmm::MemPolicy::Internal, pmm::TelPolicy::Enabled,
-                   pmm::SafeModePolicy::Unsafe, pmm::mt::MTPolicy::SpinLock>
+        pgn::Stack<pgn::StackPolicy::Loose, pgn::MemPolicy::Internal, pgn::TelPolicy::Enabled,
+                   pgn::SafeModePolicy::Unsafe, pgn::mt::MTPolicy::SpinLock>
             stack{ SIZE };
     };
 
@@ -62,8 +62,8 @@ namespace
     public:
         static constexpr size_t SIZE = 2_MB;
         uint8_t* mem                 = new uint8_t[SIZE];
-        pmm::Stack<pmm::StackPolicy::Loose, pmm::MemPolicy::External, pmm::TelPolicy::Enabled,
-                   pmm::SafeModePolicy::Unsafe, pmm::mt::MTPolicy::SpinLock>
+        pgn::Stack<pgn::StackPolicy::Loose, pgn::MemPolicy::External, pgn::TelPolicy::Enabled,
+                   pgn::SafeModePolicy::Unsafe, pgn::mt::MTPolicy::SpinLock>
             stack{ mem, SIZE };
         ~ExternallyManagedLooseStack_MTTests() override { delete[] mem; }
     };
@@ -141,7 +141,7 @@ TEST_F(InternallyManagedStrictStack_MTTests, Malloc_ConcurrentAllocationsDoNotCo
     threads.reserve(numThreads);
     std::vector<int*> allocations;
     std::vector<int> ids;
-    pmm::mt::SpinLock mutex;
+    pgn::mt::SpinLock mutex;
 
     // Allocation Job
     const auto allocFn = [&]() {
@@ -234,7 +234,7 @@ TEST_F(InternallyManagedStrictStack_MTTests, Calloc_ConcurrentAllocationsDoNotCo
     threads.reserve(numThreads);
     std::vector<int*> allocations;
     std::vector<int> ids;
-    pmm::mt::SpinLock mutex;
+    pgn::mt::SpinLock mutex;
 
     // Allocation Job
     const auto allocFn = [&]() {
@@ -320,7 +320,7 @@ TEST_F(InternallyManagedStrictStack_MTTests, Alloc_ConcurrentAllocationsDoNotCor
     threads.reserve(numThreads);
     std::vector<Vec4*> allocations;
     std::vector<Vec4> vecs;
-    pmm::mt::SpinLock mutex;
+    pgn::mt::SpinLock mutex;
 
     // Allocation Job
     const auto allocFn = [&]() {
@@ -413,7 +413,7 @@ TEST_F(InternallyManagedStrictStack_MTTests, AllocV_ConcurrentAllocationsDoNotCo
     threads.reserve(numThreads);
     std::vector<std::span<SpanType>> allocations;
     std::vector<std::array<SpanType, spanCount>> spans;
-    pmm::mt::SpinLock mutex;
+    pgn::mt::SpinLock mutex;
 
     // Allocation Job
     const auto allocFn = [&]() {
@@ -739,8 +739,8 @@ TEST_F(InternallyManagedStrictStack_MTTests, ResizeFast_ToLargerSize_CanRunConcu
 
 TEST_F(InternallyManagedStrictStack_MTTests, MoveCtor_MovesTheAllocator)
 {
-    pmm::Stack<pmm::StackPolicy::Strict, pmm::MemPolicy::Internal, pmm::TelPolicy::Enabled, pmm::SafeModePolicy::Unsafe,
-               pmm::mt::MTPolicy::SpinLock>
+    pgn::Stack<pgn::StackPolicy::Strict, pgn::MemPolicy::Internal, pgn::TelPolicy::Enabled, pgn::SafeModePolicy::Unsafe,
+               pgn::mt::MTPolicy::SpinLock>
         stack2 = std::move(stack);
     // Without testing internal states, we can only allocate a block with the new allocator and check if its
     // non-null to ensure that the move worked.
@@ -752,8 +752,8 @@ TEST_F(InternallyManagedStrictStack_MTTests, MoveCtor_MovesTheAllocator)
 TEST_F(InternallyManagedStrictStack_MTTests, MoveAssignment_MovesTheAllocator)
 {
     constexpr size_t size2{ 1024 };
-    pmm::Stack<pmm::StackPolicy::Strict, pmm::MemPolicy::Internal, pmm::TelPolicy::Enabled, pmm::SafeModePolicy::Unsafe,
-               pmm::mt::MTPolicy::SpinLock>
+    pgn::Stack<pgn::StackPolicy::Strict, pgn::MemPolicy::Internal, pgn::TelPolicy::Enabled, pgn::SafeModePolicy::Unsafe,
+               pgn::mt::MTPolicy::SpinLock>
         stack2{ size2 };
 
     stack2 = std::move(stack);
@@ -819,7 +819,7 @@ TEST_F(ExternallyManagedStrictStack_MTTests, Malloc_ConcurrentAllocationsDoNotCo
     threads.reserve(numThreads);
     std::vector<int*> allocations;
     std::vector<int> ids;
-    pmm::mt::SpinLock mutex;
+    pgn::mt::SpinLock mutex;
 
     // Allocation Job
     const auto allocFn = [&]() {
@@ -912,7 +912,7 @@ TEST_F(ExternallyManagedStrictStack_MTTests, Calloc_ConcurrentAllocationsDoNotCo
     threads.reserve(numThreads);
     std::vector<int*> allocations;
     std::vector<int> ids;
-    pmm::mt::SpinLock mutex;
+    pgn::mt::SpinLock mutex;
 
     // Allocation Job
     const auto allocFn = [&]() {
@@ -996,7 +996,7 @@ TEST_F(ExternallyManagedStrictStack_MTTests, Alloc_ConcurrentAllocationsDoNotCor
     threads.reserve(numThreads);
     std::vector<Vec4*> allocations;
     std::vector<Vec4> vecs;
-    pmm::mt::SpinLock mutex;
+    pgn::mt::SpinLock mutex;
 
     // Allocation Job
     const auto allocFn = [&]() {
@@ -1087,7 +1087,7 @@ TEST_F(ExternallyManagedStrictStack_MTTests, AllocV_ConcurrentAllocationsDoNotCo
     threads.reserve(numThreads);
     std::vector<std::span<SpanType>> allocations;
     std::vector<std::array<SpanType, spanCount>> spans;
-    pmm::mt::SpinLock mutex;
+    pgn::mt::SpinLock mutex;
 
     // Allocation Job
     const auto allocFn = [&]() {
@@ -1412,8 +1412,8 @@ TEST_F(ExternallyManagedStrictStack_MTTests, ResizeFast_ToLargerSize_CanRunConcu
 
 TEST_F(ExternallyManagedStrictStack_MTTests, MoveCtor_MovesTheAllocator)
 {
-    pmm::Stack<pmm::StackPolicy::Strict, pmm::MemPolicy::External, pmm::TelPolicy::Enabled, pmm::SafeModePolicy::Unsafe,
-               pmm::mt::MTPolicy::SpinLock>
+    pgn::Stack<pgn::StackPolicy::Strict, pgn::MemPolicy::External, pgn::TelPolicy::Enabled, pgn::SafeModePolicy::Unsafe,
+               pgn::mt::MTPolicy::SpinLock>
         stack2 = std::move(stack);
     // Without testing internal states, we can only allocate a block with the new allocator and check if its
     // non-null to ensure that the move worked.
@@ -1426,8 +1426,8 @@ TEST_F(ExternallyManagedStrictStack_MTTests, MoveAssignment_MovesTheAllocator)
 {
     constexpr size_t size2{ 1024 };
     const auto mem2 = new uint8_t[size2];
-    pmm::Stack<pmm::StackPolicy::Strict, pmm::MemPolicy::External, pmm::TelPolicy::Enabled, pmm::SafeModePolicy::Unsafe,
-               pmm::mt::MTPolicy::SpinLock>
+    pgn::Stack<pgn::StackPolicy::Strict, pgn::MemPolicy::External, pgn::TelPolicy::Enabled, pgn::SafeModePolicy::Unsafe,
+               pgn::mt::MTPolicy::SpinLock>
         stack2{ mem2, size2 };
 
     stack2 = std::move(stack);
@@ -1501,7 +1501,7 @@ TEST_F(InternallyManagedLooseStack_MTTests, Malloc_ConcurrentAllocationsDoNotCor
     threads.reserve(numThreads);
     std::vector<int*> allocations;
     std::vector<int> ids;
-    pmm::mt::SpinLock mutex;
+    pgn::mt::SpinLock mutex;
 
     // Allocation Job
     const auto allocFn = [&]() {
@@ -1595,7 +1595,7 @@ TEST_F(InternallyManagedLooseStack_MTTests, Calloc_ConcurrentAllocationsDoNotCor
     threads.reserve(numThreads);
     std::vector<int*> allocations;
     std::vector<int> ids;
-    pmm::mt::SpinLock mutex;
+    pgn::mt::SpinLock mutex;
 
     // Allocation Job
     const auto allocFn = [&]() {
@@ -1680,7 +1680,7 @@ TEST_F(InternallyManagedLooseStack_MTTests, Alloc_ConcurrentAllocationsDoNotCorr
     threads.reserve(numThreads);
     std::vector<Vec4*> allocations;
     std::vector<Vec4> vecs;
-    pmm::mt::SpinLock mutex;
+    pgn::mt::SpinLock mutex;
 
     // Allocation Job
     const auto allocFn = [&]() {
@@ -1773,7 +1773,7 @@ TEST_F(InternallyManagedLooseStack_MTTests, AllocV_ConcurrentAllocationsDoNotCor
     threads.reserve(numThreads);
     std::vector<std::span<SpanType>> allocations;
     std::vector<std::array<SpanType, spanCount>> spans;
-    pmm::mt::SpinLock mutex;
+    pgn::mt::SpinLock mutex;
 
     // Allocation Job
     const auto allocFn = [&]() {
@@ -2099,8 +2099,8 @@ TEST_F(InternallyManagedLooseStack_MTTests, ResizeFast_ToLargerSize_CanRunConcur
 
 TEST_F(InternallyManagedLooseStack_MTTests, MoveCtor_MovesTheAllocator)
 {
-    pmm::Stack<pmm::StackPolicy::Loose, pmm::MemPolicy::Internal, pmm::TelPolicy::Enabled, pmm::SafeModePolicy::Unsafe,
-               pmm::mt::MTPolicy::SpinLock>
+    pgn::Stack<pgn::StackPolicy::Loose, pgn::MemPolicy::Internal, pgn::TelPolicy::Enabled, pgn::SafeModePolicy::Unsafe,
+               pgn::mt::MTPolicy::SpinLock>
         stack2 = std::move(stack);
     // Without testing internal states, we can only allocate a block with the new allocator and check if its
     // non-null to ensure that the move worked.
@@ -2112,8 +2112,8 @@ TEST_F(InternallyManagedLooseStack_MTTests, MoveCtor_MovesTheAllocator)
 TEST_F(InternallyManagedLooseStack_MTTests, MoveAssignment_MovesTheAllocator)
 {
     constexpr size_t size2{ 1024 };
-    pmm::Stack<pmm::StackPolicy::Loose, pmm::MemPolicy::Internal, pmm::TelPolicy::Enabled, pmm::SafeModePolicy::Unsafe,
-               pmm::mt::MTPolicy::SpinLock>
+    pgn::Stack<pgn::StackPolicy::Loose, pgn::MemPolicy::Internal, pgn::TelPolicy::Enabled, pgn::SafeModePolicy::Unsafe,
+               pgn::mt::MTPolicy::SpinLock>
         stack2{ size2 };
 
     stack2 = std::move(stack);
@@ -2179,7 +2179,7 @@ TEST_F(ExternallyManagedLooseStack_MTTests, Malloc_ConcurrentAllocationsDoNotCor
     threads.reserve(numThreads);
     std::vector<int*> allocations;
     std::vector<int> ids;
-    pmm::mt::SpinLock mutex;
+    pgn::mt::SpinLock mutex;
 
     // Allocation Job
     const auto allocFn = [&]() {
@@ -2272,7 +2272,7 @@ TEST_F(ExternallyManagedLooseStack_MTTests, Calloc_ConcurrentAllocationsDoNotCor
     threads.reserve(numThreads);
     std::vector<int*> allocations;
     std::vector<int> ids;
-    pmm::mt::SpinLock mutex;
+    pgn::mt::SpinLock mutex;
 
     // Allocation Job
     const auto allocFn = [&]() {
@@ -2357,7 +2357,7 @@ TEST_F(ExternallyManagedLooseStack_MTTests, Alloc_ConcurrentAllocationsDoNotCorr
     threads.reserve(numThreads);
     std::vector<Vec4*> allocations;
     std::vector<Vec4> vecs;
-    pmm::mt::SpinLock mutex;
+    pgn::mt::SpinLock mutex;
 
     // Allocation Job
     const auto allocFn = [&]() {
@@ -2448,7 +2448,7 @@ TEST_F(ExternallyManagedLooseStack_MTTests, AllocV_ConcurrentAllocationsDoNotCor
     threads.reserve(numThreads);
     std::vector<std::span<SpanType>> allocations;
     std::vector<std::array<SpanType, spanCount>> spans;
-    pmm::mt::SpinLock mutex;
+    pgn::mt::SpinLock mutex;
 
     // Allocation Job
     const auto allocFn = [&]() {
@@ -2773,8 +2773,8 @@ TEST_F(ExternallyManagedLooseStack_MTTests, ResizeFast_ToLargerSize_CanRunConcur
 
 TEST_F(ExternallyManagedLooseStack_MTTests, MoveCtor_MovesTheAllocator)
 {
-    pmm::Stack<pmm::StackPolicy::Loose, pmm::MemPolicy::External, pmm::TelPolicy::Enabled, pmm::SafeModePolicy::Unsafe,
-               pmm::mt::MTPolicy::SpinLock>
+    pgn::Stack<pgn::StackPolicy::Loose, pgn::MemPolicy::External, pgn::TelPolicy::Enabled, pgn::SafeModePolicy::Unsafe,
+               pgn::mt::MTPolicy::SpinLock>
         stack2 = std::move(stack);
     // Without testing internal states, we can only allocate a block with the new allocator and check if its
     // non-null to ensure that the move worked.
@@ -2787,8 +2787,8 @@ TEST_F(ExternallyManagedLooseStack_MTTests, MoveAssignment_MovesTheAllocator)
 {
     constexpr size_t size2{ 1024 };
     const auto mem2 = new uint8_t[size2];
-    pmm::Stack<pmm::StackPolicy::Loose, pmm::MemPolicy::External, pmm::TelPolicy::Enabled, pmm::SafeModePolicy::Unsafe,
-               pmm::mt::MTPolicy::SpinLock>
+    pgn::Stack<pgn::StackPolicy::Loose, pgn::MemPolicy::External, pgn::TelPolicy::Enabled, pgn::SafeModePolicy::Unsafe,
+               pgn::mt::MTPolicy::SpinLock>
         stack2{ mem2, size2 };
 
     stack2 = std::move(stack);

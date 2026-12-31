@@ -19,9 +19,9 @@
 #include <cstdint>
 
 
-// TODO: #define PMM_ENFORCE_NO_OUT_OF_BOUNDS_FREE: Perform checks to ensure that the memory is not freed out-of-bounds
+// TODO: #define PGN_ENFORCE_NO_OUT_OF_BOUNDS_FREE: Perform checks to ensure that the memory is not freed out-of-bounds
 
-namespace pmm
+namespace pgn
 {
     /// @ingroup Peregrine_Core
     ///
@@ -53,7 +53,7 @@ namespace pmm
          *
          * @note API special for MemPolicy::External.
          * @note The pBuffer should account for the internal context's size, which can be queried with
-         *       @ref MemoryManager<...>::getContextSize() if `PMM_ALLOC_MEM_MGR_ON_STACK` is not defined.
+         *       @ref MemoryManager<...>::getContextSize() if `PGN_ALLOC_MEM_MGR_ON_STACK` is not defined.
          */
         constexpr MemoryManager(void* pBuffer, size_t size) noexcept
             requires(MemoryPolicy == MemPolicy::External);
@@ -268,16 +268,16 @@ namespace pmm
     private:
         uint8_t* _buffer{};
         size_t _totalSize;
-        mt::SpinLock _lock{}; // TODO: Add MT support and tests
+
         /// Internal TLSF allocator for managing memory for the other allocators.
         SafeMTTLSF<MemPolicy::External, TelemetryPolicy> _internalAllocator;
         // TODO: Add allocator tags(make tags owned by allocators)
     };
-} // namespace pmm
+} // namespace pgn
 
 
 // Size profile
-// pmm::MemoryManager manager{};
+// pgn::MemoryManager manager{};
 // static_assert(sizeof(manager) == 217328);
 
 /** @} */

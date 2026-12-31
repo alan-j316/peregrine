@@ -12,7 +12,7 @@
 #include <cstddef>
 
 
-namespace pmm
+namespace pgn
 {
     /// @addtogroup Peregrine_Core
     /// @{
@@ -40,7 +40,7 @@ namespace pmm
 
 
     /**
-     * @brief Free a memory block allocated using @ref pmm::memAlloc.
+     * @brief Free a memory block allocated using @ref pgn::memAlloc.
      *
      * @param ptr  The start address of the allocated memory.
      * @param size The size of the allocated memory.
@@ -58,4 +58,4 @@ namespace pmm
 
     /// @} Peregrine_Core
 
-} // namespace pmm
+} // namespace pgn

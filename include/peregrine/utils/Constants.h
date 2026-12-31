@@ -12,7 +12,7 @@
 
 #include <cstdint>
 
-namespace pmm::constants
+namespace pgn::constants
 {
 
     /**
@@ -72,4 +72,4 @@ namespace pmm::constants
 
     /** @} */
 
-} // namespace pmm::constants
+} // namespace pgn::constants

@@ -26,16 +26,16 @@ namespace
     /**************************************
      *            TEST SETUP              *
      **************************************/
-    using namespace pmm::constants;
+    using namespace pgn::constants;
 
     /**
-     * @brief Test fixture for managed @ref pmm::Arena.
+     * @brief Test fixture for managed @ref pgn::Arena.
      */
     class ManagedArenaTests: public testing::Test
     {
     public:
         size_t arenaSize{ 2_KB };
-        pmm::Arena<pmm::MemPolicy::Internal, pmm::TelPolicy::Enabled> arena{ arenaSize };
+        pgn::Arena<pgn::MemPolicy::Internal, pgn::TelPolicy::Enabled> arena{ arenaSize };
     };
 
 
@@ -51,7 +51,7 @@ namespace
          *        Arena, we can check if it is trivially destructible to ensure memory is freed in the arena in
          *        unmanaged mode and opposite otherwise.
          */
-        static_assert(std::is_trivially_destructible_v<pmm::Arena<pmm::MemPolicy::Internal>> == false);
+        static_assert(std::is_trivially_destructible_v<pgn::Arena<pgn::MemPolicy::Internal>> == false);
     } // namespace static_tests
 
 } // namespace
@@ -70,18 +70,18 @@ namespace
 
 TEST_F(ManagedArenaTests, EnabledTelemetry_ReturnsRealTelemetry)
 {
-    [[maybe_unused]] pmm::Arena<pmm::MemPolicy::Internal, pmm::TelPolicy::Enabled> telemetryEnabledArena(512);
+    [[maybe_unused]] pgn::Arena<pgn::MemPolicy::Internal, pgn::TelPolicy::Enabled> telemetryEnabledArena(512);
     [[maybe_unused]] auto telemetry = telemetryEnabledArena.getTelemetry();
-    const bool result               = std::is_same_v<decltype(telemetry), pmm::ArenaTelemetry>;
+    const bool result               = std::is_same_v<decltype(telemetry), pgn::ArenaTelemetry>;
     EXPECT_TRUE(result);
 }
 
 
 TEST_F(ManagedArenaTests, DisabledTelemetry_ReturnsDummyTelemetry)
 {
-    [[maybe_unused]] const pmm::Arena<pmm::MemPolicy::Internal, pmm::TelPolicy::Disabled> telemetryDisabledArena(512);
+    [[maybe_unused]] const pgn::Arena<pgn::MemPolicy::Internal, pgn::TelPolicy::Disabled> telemetryDisabledArena(512);
     [[maybe_unused]] auto telemetry = telemetryDisabledArena.getTelemetry();
-    const bool result               = std::is_same_v<decltype(telemetry), pmm::DummyArenaTelemetry>;
+    const bool result               = std::is_same_v<decltype(telemetry), pgn::DummyArenaTelemetry>;
     EXPECT_TRUE(result);
 }
 
@@ -97,7 +97,7 @@ TEST_F(ManagedArenaTests, ArenaHasFreeSpaceEqualToSizeInitially) { EXPECT_EQ(are
 
 TEST_F(ManagedArenaTests, MoveCtor_CopiesAttributesToNewObject)
 {
-    const pmm::Arena<pmm::MemPolicy::Internal, pmm::TelPolicy::Enabled> arena2 = std::move(arena);
+    const pgn::Arena<pgn::MemPolicy::Internal, pgn::TelPolicy::Enabled> arena2 = std::move(arena);
     EXPECT_EQ(arenaSize, arena2.freeSize());
     EXPECT_EQ(arenaSize, arena2.size());
     EXPECT_EQ(0, arena2.usedSize());
@@ -113,7 +113,7 @@ TEST_F(ManagedArenaTests, MoveCtor_MovesTelemetry)
     // DON'T get by reference as it will change internally
     const auto telemetry = arena.getTelemetry();
 
-    const pmm::Arena<pmm::MemPolicy::Internal, pmm::TelPolicy::Enabled> arena2 = std::move(arena);
+    const pgn::Arena<pgn::MemPolicy::Internal, pgn::TelPolicy::Enabled> arena2 = std::move(arena);
 
     // Checking for telemetry equality
     EXPECT_EQ(telemetry.getUsedSize(), arena2.getTelemetry().getUsedSize());
@@ -128,7 +128,7 @@ TEST_F(ManagedArenaTests, MoveAssign_CopiesAttributesToNewObject)
 {
     constexpr auto sampleAllocation = 50;
     static_cast<void>(arena.malloc(sampleAllocation));
-    pmm::Arena<pmm::MemPolicy::Internal, pmm::TelPolicy::Enabled> arena2(256);
+    pgn::Arena<pgn::MemPolicy::Internal, pgn::TelPolicy::Enabled> arena2(256);
 
     arena2 = std::move(arena);
     EXPECT_EQ(arenaSize - sampleAllocation, arena2.freeSize());
@@ -145,7 +145,7 @@ TEST_F(ManagedArenaTests, MoveAssign_MovesTelemetry)
     // DON'T get by reference as it will change internally
     const auto telemetry = arena.getTelemetry();
 
-    pmm::Arena<pmm::MemPolicy::Internal, pmm::TelPolicy::Enabled> arena2(256);
+    pgn::Arena<pgn::MemPolicy::Internal, pgn::TelPolicy::Enabled> arena2(256);
     arena2 = std::move(arena);
 
     // Checking for telemetry equality
@@ -777,12 +777,12 @@ TEST_F(ManagedArenaTests, ResizeFast_InBetweenAllocationResize_UpdatesTelemetry)
  **************************************/
 
 // Namespacing is required for testing internal state
-namespace pmm
+namespace pgn
 {
 
     TEST_F(ManagedArenaTests, MoveCtor_ClearsMovedArena)
     {
-        const Arena<pmm::MemPolicy::Internal, pmm::TelPolicy::Enabled> arena2 = std::move(arena);
+        const Arena<pgn::MemPolicy::Internal, pgn::TelPolicy::Enabled> arena2 = std::move(arena);
         // NOLINT(bugprone-use-after-move)
         EXPECT_EQ(nullptr, arena._buffer);
         EXPECT_EQ(0, arena.getTelemetry().getUsedSize());
@@ -795,7 +795,7 @@ namespace pmm
         const auto initialOffset     = arena._offset;
         const auto initialPrevOffset = arena._prevOffset;
 
-        const Arena<pmm::MemPolicy::Internal, pmm::TelPolicy::Enabled> arena2 = std::move(arena);
+        const Arena<pgn::MemPolicy::Internal, pgn::TelPolicy::Enabled> arena2 = std::move(arena);
         EXPECT_EQ(initialPointer, arena2._buffer);
         EXPECT_EQ(initialOffset, arena2._offset);
         EXPECT_EQ(initialPrevOffset, arena2._prevOffset);
@@ -805,7 +805,7 @@ namespace pmm
 
     TEST_F(ManagedArenaTests, MoveAssign_ClearsMovedArena)
     {
-        [[maybe_unused]] Arena<pmm::MemPolicy::Internal, pmm::TelPolicy::Enabled> arena2(256);
+        [[maybe_unused]] Arena<pgn::MemPolicy::Internal, pgn::TelPolicy::Enabled> arena2(256);
 
         static_cast<void>(arena2 = std::move(arena));
         EXPECT_EQ(nullptr, arena._buffer);
@@ -815,7 +815,7 @@ namespace pmm
     TEST_F(ManagedArenaTests, MoveAssign_MovesBufferIntoNewObject)
     {
         const auto initialPointer = arena._buffer;
-        Arena<pmm::MemPolicy::Internal, pmm::TelPolicy::Enabled> arena2(256);
+        Arena<pgn::MemPolicy::Internal, pgn::TelPolicy::Enabled> arena2(256);
 
         arena2 = std::move(arena);
 
@@ -855,12 +855,12 @@ namespace pmm
 
     TEST_F(ManagedArenaTests, MoveAssign_DeletingOriginalArenaDoNotDeleteTheNewArenasMemory)
     {
-        Arena<pmm::MemPolicy::Internal, pmm::TelPolicy::Enabled> arena2(256);
+        Arena<pgn::MemPolicy::Internal, pgn::TelPolicy::Enabled> arena2(256);
         constexpr auto scopedArenaSize = 512;
 
         // The arena being moved is scoped
         {
-            Arena<pmm::MemPolicy::Internal, pmm::TelPolicy::Enabled> scopedArena(scopedArenaSize);
+            Arena<pgn::MemPolicy::Internal, pgn::TelPolicy::Enabled> scopedArena(scopedArenaSize);
             arena2 = std::move(scopedArena);
         }
         EXPECT_NE(nullptr, arena2._buffer);
@@ -1035,4 +1035,4 @@ namespace pmm
         }
     }
 
-} // namespace pmm
+} // namespace pgn

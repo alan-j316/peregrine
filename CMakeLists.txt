@@ -10,22 +10,22 @@ set_property(GLOBAL PROPERTY USE_FOLDERS ON)
 
 set(DevToolsDir "Dev Tools")
 
-option(PMM_ASAN "Enable ASan" OFF) # Option to enable ASAN
-option(PMM_STRICT_MODE "Enable Strict Warnings" OFF) # Option to enable compiler specific "Warning as Error"
+option(PGN_ASAN "Enable ASan" OFF) # Option to enable ASAN
+option(PGN_STRICT_MODE "Enable Strict Warnings" OFF) # Option to enable compiler specific "Warning as Error"
 
-option(PMM_DOCS "Enables Peregrine Doxygen Generation")
-option(PMM_BENCHMARK "Enables Peregrine Benchmarks")
-option(PMM_TESTS "Enables Peregrine Tests")
+option(PGN_DOCS "Enables Peregrine Doxygen Generation")
+option(PGN_BENCHMARK "Enables Peregrine Benchmarks")
+option(PGN_TESTS "Enables Peregrine Tests")
 
-if (PMM_ASAN)
+if (PGN_ASAN)
     include(cmake/ASan.cmake)
 endif ()
 
-if (PMM_STRICT_MODE)
+if (PGN_STRICT_MODE)
     include(cmake/StrictMode.cmake)
 endif ()
 
-if (PMM_DOCS)
+if (PGN_DOCS)
     include(cmake/Doxygen.cmake)
 endif ()
 # Platform is auto-detected
@@ -54,12 +54,12 @@ endif ()
 # Core Library
 add_subdirectory(include)
 
-if (PMM_TESTS)
+if (PGN_TESTS)
     message(STATUS "Tests are enabled")
     add_subdirectory(tests)
 endif ()
 
-if (PMM_BENCHMARK)
+if (PGN_BENCHMARK)
     message(STATUS "Benchmarks are enabled")
     add_subdirectory(benchmarks)
 endif ()

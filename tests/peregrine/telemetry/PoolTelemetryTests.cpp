@@ -3,7 +3,7 @@
  * @author Alan Abraham P Kochumon
  * @date Created on: August 03, 2026
  *
- * @brief Verify @ref pmm::PoolTelemtry creation and update logic.
+ * @brief Verify @ref pgn::PoolTelemtry creation and update logic.
  *
  * @copyright Copyright (c) 2026 Alan Abraham P Kochumon
  */
@@ -28,7 +28,7 @@ namespace
     {
     public:
         size_t poolSize{ 10240 }, chunkSize{ 8 }, alignment{ 8 };
-        pmm::PoolTelemetry telemetry{ poolSize, chunkSize, alignment };
+        pgn::PoolTelemetry telemetry{ poolSize, chunkSize, alignment };
     };
 
 
@@ -42,22 +42,22 @@ namespace
     namespace static_tests
     {
         /// @test Verify that PoolTelemetryType returns PoolTelemetry when the telemetry policy is Managed.
-        static_assert(std::same_as<pmm::PoolTelemetryType<pmm::TelPolicy::Enabled>, pmm::PoolTelemetry> == true);
+        static_assert(std::same_as<pgn::PoolTelemetryType<pgn::TelPolicy::Enabled>, pgn::PoolTelemetry> == true);
 
         /// @test Verify that PoolTelemetryType returns DummyPoolTelemetry when the telemetry policy is Disabled.
-        static_assert(std::same_as<pmm::PoolTelemetryType<pmm::TelPolicy::Disabled>, pmm::DummyPoolTelemetry> == true);
+        static_assert(std::same_as<pgn::PoolTelemetryType<pgn::TelPolicy::Disabled>, pgn::DummyPoolTelemetry> == true);
 
 
         /// @test Verify that getTelemetryInstance returns a real pool telemetry
         ///       when the telemetry policy is Enabled.
         [[maybe_unused]] constexpr auto STACK_TEL_ENABLED =
-            pmm::getTelemetryInstance<pmm::TelPolicy::Enabled>(512, 8, 8);
-        static_assert(std::is_same_v<decltype(STACK_TEL_ENABLED), const pmm::PoolTelemetry> == true);
+            pgn::getTelemetryInstance<pgn::TelPolicy::Enabled>(512, 8, 8);
+        static_assert(std::is_same_v<decltype(STACK_TEL_ENABLED), const pgn::PoolTelemetry> == true);
 
         /// @test Verify that getTelemetryInstance returns a real stack when the telemetry policy is Disabled.
         [[maybe_unused]] constexpr auto STACK_TEL_DISABLED =
-            pmm::getTelemetryInstance<pmm::TelPolicy::Disabled>(512, 8, 8);
-        static_assert(std::is_same_v<decltype(STACK_TEL_DISABLED), const pmm::DummyPoolTelemetry> == true);
+            pgn::getTelemetryInstance<pgn::TelPolicy::Disabled>(512, 8, 8);
+        static_assert(std::is_same_v<decltype(STACK_TEL_DISABLED), const pgn::DummyPoolTelemetry> == true);
 
     } // namespace static_tests
 } // namespace

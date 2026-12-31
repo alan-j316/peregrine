@@ -28,7 +28,7 @@ namespace
     /**************************************
      *            TEST SETUP              *
      **************************************/
-    using namespace pmm::constants;
+    using namespace pgn::constants;
 
     struct TLSFMappingInsertParams
     {
@@ -107,7 +107,7 @@ namespace
          *        TLSF. So, we can check if it is trivially destructible to ensure memory is freed in the tlsf in
          *        internally memory managed mode.
          */
-        static_assert(std::is_trivially_destructible_v<pmm::TLSF<pmm::MemPolicy::Internal>> == false);
+        static_assert(std::is_trivially_destructible_v<pgn::TLSF<pgn::MemPolicy::Internal>> == false);
     } // namespace static_tests
 
 } // namespace
@@ -135,7 +135,7 @@ TEST_F(InternallyManagedTLSFTests, TLSFHasFreeSpaceEqualToSizeInitially) { EXPEC
 
 TEST_F(InternallyManagedTLSFTests, MoveCtor_CopiesAttributesToNewObject)
 {
-    const pmm::TLSF<> tlsf2 = std::move(tlsf);
+    const pgn::TLSF<> tlsf2 = std::move(tlsf);
     EXPECT_EQ(tlsfSize, tlsf2.freeSize());
     EXPECT_EQ(tlsfSize, tlsf2.size());
     EXPECT_EQ(0, tlsf2.usedSize());
@@ -146,7 +146,7 @@ TEST_F(InternallyManagedTLSFTests, MoveCtor_CopiesAttributesToNewObject)
 ///       with the new instance.
 TEST_F(InternallyManagedTLSFTests, MoveCtor_MovesAllocatorEnablingAllocationsWithNewAllocator)
 {
-    pmm::TLSF<pmm::MemPolicy::Internal> tlsf2 = std::move(tlsf);
+    pgn::TLSF<pgn::MemPolicy::Internal> tlsf2 = std::move(tlsf);
     const auto mem                            = tlsf2.malloc(512);
     EXPECT_NE(nullptr, mem);
 }
@@ -156,7 +156,7 @@ TEST_F(InternallyManagedTLSFTests, MoveCtor_MovesAllocatorEnablingAllocationsWit
 ///       with the new instance.
 TEST_F(InternallyManagedTLSFTests, MoveAssignOperator_MovesAllocatorEnablingAllocationsWithNewAllocator)
 {
-    pmm::TLSF<pmm::MemPolicy::Internal> tlsf2(512);
+    pgn::TLSF<pgn::MemPolicy::Internal> tlsf2(512);
     tlsf2          = std::move(tlsf);
     const auto mem = tlsf2.malloc(512);
     EXPECT_NE(nullptr, mem);
@@ -242,8 +242,8 @@ TEST_F(InternallyManagedTLSFTests, Malloc_HeaderIsPreservedInAddressBeforeGivenA
     // and the OffsetToHeader is not itself corrupted.
     constexpr auto allocSize = 64;
     auto bytes               = static_cast<uint8_t*>(tlsf.malloc(allocSize));
-    using Offset_t           = pmm::TLSF<>::HeaderOffsetType;
-    using Header_t           = pmm::TLSF<>::Header;
+    using Offset_t           = pgn::TLSF<>::HeaderOffsetType;
+    using Header_t           = pgn::TLSF<>::Header;
 
     const auto offset = reinterpret_cast<Offset_t*>(bytes - sizeof(Offset_t));
     const auto header = reinterpret_cast<Header_t*>(bytes - *offset);
@@ -566,7 +566,7 @@ TEST_F(InternallyManagedTLSFTests, Resize_LargerSizeAndBufferHavingEnoughRoomFor
 ///       smaller than split threshold, returns the same memory address.
 TEST_F(InternallyManagedTLSFTests, Resize_ToSmallerSize_SizeDiffSmallerThanSplitThreshold_ReturnsSameAddress)
 {
-    constexpr auto oldSize = 1_KB, newSize = 1_KB - (pmm::TLSF<>::SPLIT_SIZE_THRESHOLD - 1);
+    constexpr auto oldSize = 1_KB, newSize = 1_KB - (pgn::TLSF<>::SPLIT_SIZE_THRESHOLD - 1);
     const auto mem     = tlsf.malloc(oldSize);
     const auto resized = tlsf.resize(mem, newSize);
 
@@ -579,7 +579,7 @@ TEST_F(InternallyManagedTLSFTests, Resize_ToSmallerSize_SizeDiffSmallerThanSplit
 ///       equalling split threshold, returns the same memory address.
 TEST_F(InternallyManagedTLSFTests, Resize_ToSmallerSize_SizeDiffEqualToSplitThreshold_ReturnsSameAddress)
 {
-    constexpr auto oldSize = 1_KB, newSize = 1_KB - (pmm::TLSF<>::SPLIT_SIZE_THRESHOLD);
+    constexpr auto oldSize = 1_KB, newSize = 1_KB - (pgn::TLSF<>::SPLIT_SIZE_THRESHOLD);
 
     const auto mem     = tlsf.malloc(oldSize);
     const auto resized = tlsf.resize(mem, newSize);
@@ -593,7 +593,7 @@ TEST_F(InternallyManagedTLSFTests, Resize_ToSmallerSize_SizeDiffEqualToSplitThre
 ///       greater than split threshold, returns the same memory address.
 TEST_F(InternallyManagedTLSFTests, Resize_ToSmallerSize_SizeDiffGreaterThanSplitThreshold_ReturnsSameAddress)
 {
-    constexpr auto oldSize = 1_KB, newSize = 1_KB - (pmm::TLSF<>::SPLIT_SIZE_THRESHOLD + 1);
+    constexpr auto oldSize = 1_KB, newSize = 1_KB - (pgn::TLSF<>::SPLIT_SIZE_THRESHOLD + 1);
 
     const auto mem     = tlsf.malloc(oldSize);
     const auto resized = tlsf.resize(mem, newSize);
@@ -978,7 +978,7 @@ TEST_F(InternallyManagedTLSFTests, AllocV_SubsequentAllocationDoNotCorruptMemory
  **************************************/
 
 // Namespacing is required for testing internal state
-namespace pmm
+namespace pgn
 {
     // NOTE: For CTOR tests we are using the fixture allocated tlsf.
     TEST_F(InternallyManagedTLSFTests, Ctor_CreatesValidFLAndSLBitmaps)
@@ -1063,7 +1063,7 @@ namespace pmm
 
     TEST_F(InternallyManagedTLSFTests, MoveCtor_ClearsMovedTLSFsInternalBuffer)
     {
-        [[maybe_unused]] const TLSF<pmm::MemPolicy::Internal> tlsf2 = std::move(tlsf);
+        [[maybe_unused]] const TLSF<pgn::MemPolicy::Internal> tlsf2 = std::move(tlsf);
         // NOLINT(bugprone-use-after-move)
         EXPECT_EQ(nullptr, tlsf._buffer);
     }
@@ -1077,7 +1077,7 @@ namespace pmm
         const auto initialFLMask   = tlsf._flBitmap;
         const auto initialSLMask   = tlsf._slBitmap;
 
-        const TLSF<pmm::MemPolicy::Internal> tlsf2 = std::move(tlsf);
+        const TLSF<pgn::MemPolicy::Internal> tlsf2 = std::move(tlsf);
         EXPECT_EQ(initialPointer, tlsf2._buffer);
         EXPECT_EQ(initialUsedSize, tlsf2._usedSize);
         EXPECT_EQ(initialSize, tlsf2._size);
@@ -1091,7 +1091,7 @@ namespace pmm
 
     TEST_F(InternallyManagedTLSFTests, MoveAssign_ClearsMovedTLSF)
     {
-        [[maybe_unused]] TLSF<pmm::MemPolicy::Internal> tlsf2(256);
+        [[maybe_unused]] TLSF<pgn::MemPolicy::Internal> tlsf2(256);
 
         static_cast<void>(tlsf2 = std::move(tlsf));
         EXPECT_EQ(nullptr, tlsf._buffer);
@@ -1105,7 +1105,7 @@ namespace pmm
         const auto initialSize     = tlsf._size;
         const auto initialFLMask   = tlsf._flBitmap;
         const auto initialSLMask   = tlsf._slBitmap;
-        TLSF<pmm::MemPolicy::Internal> tlsf2(256);
+        TLSF<pgn::MemPolicy::Internal> tlsf2(256);
 
         tlsf2 = std::move(tlsf);
 
@@ -1149,12 +1149,12 @@ namespace pmm
 
     TEST_F(InternallyManagedTLSFTests, MoveAssign_DeletingOriginalTLSFDoNotDeleteTheNewTLSFsMemory)
     {
-        TLSF<pmm::MemPolicy::Internal> tlsf2(256);
+        TLSF<pgn::MemPolicy::Internal> tlsf2(256);
         constexpr auto scopedTLSFSize = 512;
 
         // The tlsf being moved is scoped
         {
-            TLSF<pmm::MemPolicy::Internal> scopedTLSF(scopedTLSFSize);
+            TLSF<pgn::MemPolicy::Internal> scopedTLSF(scopedTLSFSize);
             tlsf2 = std::move(scopedTLSF);
         }
         EXPECT_NE(nullptr, tlsf2._buffer);
@@ -1526,4 +1526,4 @@ namespace pmm
         EXPECT_EQ(oldFreeNode, newFreeNode);
     }
 
-} // namespace pmm
+} // namespace pgn

@@ -15,7 +15,7 @@
 #include <cstddef>
 
 
-namespace pmm
+namespace pgn
 {
 
 
@@ -222,7 +222,7 @@ namespace pmm
 
     /**
      * @ingroup Peregrine_Telemetry
-     * @brief Stack telemetry used when telemetry policy is set to @p pmm::TelPolicy::Disabled.
+     * @brief Stack telemetry used when telemetry policy is set to @p pgn::TelPolicy::Disabled.
      */
     struct DummyStackTelemetry
     {
@@ -284,7 +284,7 @@ namespace pmm
 
     /** @} */
 
-} // namespace pmm
+} // namespace pgn
 
 
 #include "StackTelemetry.tpp"

@@ -12,7 +12,7 @@
 #include <bit>
 #include <concepts>
 
-namespace pmm::utils
+namespace pgn::utils
 {
     /// @addtogroup Peregrine_Utils
     /// @{
@@ -99,4 +99,4 @@ namespace pmm::utils
 
     /// @} Peregrine_Utils
 
-} // namespace pmm::utils
+} // namespace pgn::utils

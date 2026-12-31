@@ -27,16 +27,16 @@ namespace
          * Stack, we can check if it is trivially destructible to ensure memory is freed in the stack in unmanaged mode
          *        and opposite otherwise.
          */
-        static_assert(std::is_trivially_destructible_v<pmm::Stack<pmm::StackPolicy::Loose, pmm::MemPolicy::External>> ==
+        static_assert(std::is_trivially_destructible_v<pgn::Stack<pgn::StackPolicy::Loose, pgn::MemPolicy::External>> ==
                       true);
         static_assert(
-            std::is_trivially_destructible_v<pmm::Stack<pmm::StackPolicy::Strict, pmm::MemPolicy::External>> == true);
+            std::is_trivially_destructible_v<pgn::Stack<pgn::StackPolicy::Strict, pgn::MemPolicy::External>> == true);
 
         /// @test Verify that manged stack frees buffer it allocates.
-        static_assert(std::is_trivially_destructible_v<pmm::Stack<pmm::StackPolicy::Loose, pmm::MemPolicy::Internal>> ==
+        static_assert(std::is_trivially_destructible_v<pgn::Stack<pgn::StackPolicy::Loose, pgn::MemPolicy::Internal>> ==
                       false);
         static_assert(
-            std::is_trivially_destructible_v<pmm::Stack<pmm::StackPolicy::Strict, pmm::MemPolicy::Internal>> == false);
+            std::is_trivially_destructible_v<pgn::Stack<pgn::StackPolicy::Strict, pgn::MemPolicy::Internal>> == false);
     } // namespace static_tests
 
 } // namespace
@@ -46,7 +46,7 @@ namespace
 /** @brief Verify that managed stack maintains its own internal buffer. */
 TEST(StackMemoryManagementTests, ManagedStack_MaintainsInternalBuffer)
 {
-    pmm::Stack<pmm::StackPolicy::Loose, pmm::MemPolicy::Internal> stack{ 4096 };
+    pgn::Stack<pgn::StackPolicy::Loose, pgn::MemPolicy::Internal> stack{ 4096 };
 
     constexpr auto count = 128;
     const auto buffer    = static_cast<int*>(stack.malloc(count * sizeof(int)));
@@ -67,9 +67,9 @@ TEST(StackMemoryManagementTests, LooseUnmanagedStack_MoveCtor_DoesNotFreeMemory)
 {
     constexpr auto size = 4096;
     auto* buffer        = new uint8_t[size];
-    pmm::Stack<pmm::StackPolicy::Loose, pmm::MemPolicy::External> stack{ buffer, size };
+    pgn::Stack<pgn::StackPolicy::Loose, pgn::MemPolicy::External> stack{ buffer, size };
 
-    const pmm::Stack<pmm::StackPolicy::Loose, pmm::MemPolicy::External> stack2 = std::move(stack);
+    const pgn::Stack<pgn::StackPolicy::Loose, pgn::MemPolicy::External> stack2 = std::move(stack);
     EXPECT_EQ(size, stack2.freeSize()); // Perform some tests
     // If the buffer is freed inside, this will crash
     delete[] buffer;
@@ -81,8 +81,8 @@ TEST(StackMemoryManagementTests, LooseUnmanagedStack_MoveAssign_DoesNotFreeMemor
     constexpr auto size = 4096;
     auto* buffer        = new uint8_t[size];
     auto* buffer2       = new uint8_t[size];
-    pmm::Stack<pmm::StackPolicy::Loose, pmm::MemPolicy::External> stack{ buffer, size };
-    pmm::Stack<pmm::StackPolicy::Loose, pmm::MemPolicy::External> stack2{ buffer2, size };
+    pgn::Stack<pgn::StackPolicy::Loose, pgn::MemPolicy::External> stack{ buffer, size };
+    pgn::Stack<pgn::StackPolicy::Loose, pgn::MemPolicy::External> stack2{ buffer2, size };
 
     stack2 = std::move(stack);
     EXPECT_EQ(size, stack2.freeSize()); // Perform some tests
@@ -96,9 +96,9 @@ TEST(StackMemoryManagementTests, StrictUnmanagedStack_MoveCtor_DoesNotFreeMemory
 {
     constexpr auto size = 4096;
     auto* buffer        = new uint8_t[size];
-    pmm::Stack<pmm::StackPolicy::Strict, pmm::MemPolicy::External> stack{ buffer, size };
+    pgn::Stack<pgn::StackPolicy::Strict, pgn::MemPolicy::External> stack{ buffer, size };
 
-    const pmm::Stack<pmm::StackPolicy::Strict, pmm::MemPolicy::External> stack2 = std::move(stack);
+    const pgn::Stack<pgn::StackPolicy::Strict, pgn::MemPolicy::External> stack2 = std::move(stack);
     EXPECT_EQ(size, stack2.freeSize()); // Perform some tests
     // If the buffer is freed inside, this will crash
     delete[] buffer;
@@ -110,8 +110,8 @@ TEST(StackMemoryManagementTests, StrictUnmanagedStack_MoveAssign_DoesNotFreeMemo
     constexpr auto size = 4096;
     auto* buffer        = new uint8_t[size];
     auto* buffer2       = new uint8_t[size];
-    pmm::Stack<pmm::StackPolicy::Strict, pmm::MemPolicy::External> stack{ buffer, size };
-    pmm::Stack<pmm::StackPolicy::Strict, pmm::MemPolicy::External> stack2{ buffer2, size };
+    pgn::Stack<pgn::StackPolicy::Strict, pgn::MemPolicy::External> stack{ buffer, size };
+    pgn::Stack<pgn::StackPolicy::Strict, pgn::MemPolicy::External> stack2{ buffer2, size };
 
     stack2 = std::move(stack);
     EXPECT_EQ(size, stack2.freeSize()); // Perform some tests
@@ -121,7 +121,7 @@ TEST(StackMemoryManagementTests, StrictUnmanagedStack_MoveAssign_DoesNotFreeMemo
 }
 
 
-namespace pmm
+namespace pgn
 {
     /** @brief Verify that unmanaged loose stack uses the external buffer. */
     TEST(StackMemoryManagementTests, LooseUnmanagedStack_UsesExternalBuffer)
@@ -146,4 +146,4 @@ namespace pmm
         delete[] buffer;
     }
 
-} // namespace pmm
+} // namespace pgn

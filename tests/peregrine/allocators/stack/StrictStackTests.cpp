@@ -3,7 +3,7 @@
  * @author Alan Abraham P Kochumon
  * @date Created on: June 20, 2026
  *
- * @brief Verify @ref pmm::Stack<pmm::StackPolicy::Strict> allocation, deallocation, and other related memory management
+ * @brief Verify @ref pgn::Stack<pgn::StackPolicy::Strict> allocation, deallocation, and other related memory management
  * logic.
  *
  * @copyright Copyright (c) 2026 Alan Abraham P Kochumon
@@ -65,7 +65,7 @@ TEST_F(StrictStackTests, FreeSize_ReturnsStackSizeMinusPaddingAndAllocationSize)
 {
     constexpr size_t allocatedSize = 512;
     const auto memory              = static_cast<char*>(stack.malloc(allocatedSize));
-    const auto header              = reinterpret_cast<pmm::StrictStackHeader*>(memory - sizeof(pmm::StrictStackHeader));
+    const auto header              = reinterpret_cast<pgn::StrictStackHeader*>(memory - sizeof(pgn::StrictStackHeader));
     const auto expectedSize        = stackSize - (allocatedSize + header->padding);
 
     EXPECT_EQ(expectedSize, stack.freeSize());
@@ -109,7 +109,7 @@ TEST_F(StrictStackTests, UsedSize_ReturnsStackSizeMinusPaddingAndAllocationSize)
 {
     constexpr size_t allocatedSize = 512;
     const auto memory              = static_cast<char*>(stack.malloc(allocatedSize));
-    const auto header              = reinterpret_cast<pmm::StrictStackHeader*>(memory - sizeof(pmm::StrictStackHeader));
+    const auto header              = reinterpret_cast<pgn::StrictStackHeader*>(memory - sizeof(pgn::StrictStackHeader));
     const auto expectedSize        = allocatedSize + header->padding;
 
     EXPECT_EQ(expectedSize, stack.usedSize());
@@ -142,7 +142,7 @@ TEST_F(StrictStackTests, UsedSize_ClearAllocation_ReturnsStackSize)
 
 TEST_F(StrictStackTests, MoveCtor_CopiesAttributesToNewObject)
 {
-    const pmm::Stack<pmm::StackPolicy::Strict, pmm::MemPolicy::Internal, pmm::TelPolicy::Enabled> stack2 =
+    const pgn::Stack<pgn::StackPolicy::Strict, pgn::MemPolicy::Internal, pgn::TelPolicy::Enabled> stack2 =
         std::move(stack);
     EXPECT_EQ(stackSize, stack2.freeSize());
     EXPECT_EQ(stackSize, stack2.size());
@@ -157,7 +157,7 @@ TEST_F(StrictStackTests, MoveCtor_MovesTelemetry)
     static_cast<void>(stack.malloc(250, 16));
     // Must get the telemetry by value here else the reference will be reset
     const auto initialTelemetry = stack.getTelemetry();
-    const pmm::Stack<pmm::StackPolicy::Strict, pmm::MemPolicy::Internal, pmm::TelPolicy::Enabled> stack2 =
+    const pgn::Stack<pgn::StackPolicy::Strict, pgn::MemPolicy::Internal, pgn::TelPolicy::Enabled> stack2 =
         std::move(stack);
 
     // Checking for telemetry equality
@@ -238,8 +238,8 @@ TEST_F(StrictStackTests, Malloc_HeaderIsStoredBehindReturnedAddress)
     constexpr auto alignment = 8;
     const auto memoryStart   = static_cast<char*>(stack.malloc(500, alignment));
 
-    const auto header = reinterpret_cast<pmm::StrictStackHeader*>(reinterpret_cast<char*>(memoryStart) -
-                                                                  sizeof(pmm::StrictStackHeader));
+    const auto header = reinterpret_cast<pgn::StrictStackHeader*>(reinterpret_cast<char*>(memoryStart) -
+                                                                  sizeof(pgn::StrictStackHeader));
     EXPECT_GE(header->padding, alignment);
 }
 
@@ -253,7 +253,7 @@ TEST_P(StrictStackAllocationAlignmentTests, Malloc_AlwaysReturnAnAlignedMemoryAd
     const auto alignment = this->GetParam();
     const auto blockSize = 5 * alignment;
     const auto stackSize = 10 * alignment;
-    pmm::Stack<pmm::StackPolicy::Strict> stack{ stackSize };
+    pgn::Stack<pgn::StackPolicy::Strict> stack{ stackSize };
     const void* dataAddress = stack.malloc(blockSize, alignment);
 
     // Verify returned address is 0 by using 2^n modulo trick
@@ -376,7 +376,7 @@ TEST_F(StrictStackTests, Alloc_HeaderIsStoredBehindReturnedAddress)
     const auto vector = stack.alloc<Vec4>(1.0f, 2.0f, 3.0f, 4.0f);
 
     const auto header =
-        reinterpret_cast<pmm::StrictStackHeader*>(reinterpret_cast<char*>(vector) - sizeof(pmm::StrictStackHeader));
+        reinterpret_cast<pgn::StrictStackHeader*>(reinterpret_cast<char*>(vector) - sizeof(pgn::StrictStackHeader));
     EXPECT_GE(header->padding, alignof(Vec4));
 }
 
@@ -384,7 +384,7 @@ TEST_F(StrictStackTests, Alloc_HeaderIsStoredBehindReturnedAddress)
 /** @brief Verify that allocation using alloc always return an address aligned to the alignment of the type. */
 TEST_P(StrictStackAllocationAlignmentTests, Alloc_AlwaysReturnAnAlignedMemoryAddress)
 {
-    pmm::Stack<pmm::StackPolicy::Strict> stack{ 512 };
+    pgn::Stack<pgn::StackPolicy::Strict> stack{ 512 };
     const auto vector = stack.alloc<Vec4>(1.0f, 2.0f, 3.0f, 4.0f);
 
     // Verify returned address is 0 by using 2^n module trick
@@ -927,7 +927,7 @@ TEST_F(StrictStackTests, Mfree_FreesMemoryForSubsequentAllocations)
     EXPECT_TRUE(stack.mfree(freeMemory));
 
     // Allocation another buffer
-    const auto elementCount  = (stackSize - sizeof(pmm::StrictStackHeader) - alignment - 1) / sizeof(int);
+    const auto elementCount  = (stackSize - sizeof(pgn::StrictStackHeader) - alignment - 1) / sizeof(int);
     const auto newAllocation = static_cast<int*>(stack.malloc(elementCount * sizeof(int)));
 
     // Write to new allocation
@@ -1004,7 +1004,7 @@ TEST_F(StrictStackTests, Clear_FreesTheEntireStack)
     stack.clear();
 
     // Allocation another buffer with a large enough size that proper allocation will not happen without proper frees
-    const auto elementCount  = (stackSize - sizeof(pmm::StrictStackHeader) - alignment - 1) / sizeof(int);
+    const auto elementCount  = (stackSize - sizeof(pgn::StrictStackHeader) - alignment - 1) / sizeof(int);
     const auto newAllocation = static_cast<int*>(stack.malloc(elementCount * sizeof(int)));
 
     // Write to new allocation
@@ -1119,14 +1119,14 @@ TEST_F(StrictStackTests, FreeV_CallsClassDestructorForNonTrivialTypes)
  *            FRIEND TESTS            *
  **************************************/
 
-namespace pmm
+namespace pgn
 {
 
     /** @brief Verify that stack allocator is initialized with passed-in size. */
     TEST(StrictStackInitializationTests, InitializesDefaultStateAndBuffer)
     {
         constexpr size_t sizeInBytes = 512;
-        const Stack<pmm::StackPolicy::Strict> stack{ sizeInBytes };
+        const Stack<pgn::StackPolicy::Strict> stack{ sizeInBytes };
 
         EXPECT_EQ(sizeInBytes, stack._size);
         EXPECT_EQ(0, stack._offset);
@@ -1164,7 +1164,7 @@ namespace pmm
     /** @brief Verify that stack.resizeLast, moves the offset in the correct direction. */
     TEST_P(StrictStackResizeLastTests, ResizeLast_MovesOffsetInCorrectDirection)
     {
-        Stack<StackPolicy::Strict, pmm::MemPolicy::Internal, pmm::TelPolicy::Enabled> stack(20_KB);
+        Stack<StackPolicy::Strict, pgn::MemPolicy::Internal, pgn::TelPolicy::Enabled> stack(20_KB);
         const auto [oldSize, newSize] = GetParam();
         auto oldMemory                = stack.malloc(oldSize);
         const auto oldOffset          = stack._offset;
@@ -1183,7 +1183,7 @@ namespace pmm
 
     TEST_F(StrictStackTests, MoveCtor_NullsOutInternalBuffer)
     {
-        [[maybe_unused]] const Stack<StackPolicy::Strict, pmm::MemPolicy::Internal, pmm::TelPolicy::Enabled> stack2 =
+        [[maybe_unused]] const Stack<StackPolicy::Strict, pgn::MemPolicy::Internal, pgn::TelPolicy::Enabled> stack2 =
             std::move(stack);
         // NOLINT(bugprone-use-after-move)
         EXPECT_EQ(nullptr, stack._buffer);
@@ -1198,7 +1198,7 @@ namespace pmm
         const auto initialOffset     = stack._offset;
         const auto initialPrevOffset = stack._prevOffset;
 
-        const Stack<StackPolicy::Strict, pmm::MemPolicy::Internal, pmm::TelPolicy::Enabled> stack2 = std::move(stack);
+        const Stack<StackPolicy::Strict, pgn::MemPolicy::Internal, pgn::TelPolicy::Enabled> stack2 = std::move(stack);
         EXPECT_EQ(initialPointer, stack2._buffer);
         EXPECT_EQ(initialOffset, stack2._offset);
         EXPECT_EQ(initialPrevOffset, stack2._prevOffset);
@@ -1208,7 +1208,7 @@ namespace pmm
 
     TEST_F(StrictStackTests, MoveOperator_NullsOutInternalBuffer)
     {
-        [[maybe_unused]] Stack<StackPolicy::Strict, pmm::MemPolicy::Internal, pmm::TelPolicy::Enabled> stack2(256);
+        [[maybe_unused]] Stack<StackPolicy::Strict, pgn::MemPolicy::Internal, pgn::TelPolicy::Enabled> stack2(256);
         static_cast<void>(stack2 = std::move(stack));
         EXPECT_EQ(nullptr, stack._buffer);
     }
@@ -1219,7 +1219,7 @@ namespace pmm
     {
         const auto initialPointer = stack._buffer;
 
-        Stack<StackPolicy::Strict, pmm::MemPolicy::Internal, pmm::TelPolicy::Enabled> stack2(256);
+        Stack<StackPolicy::Strict, pgn::MemPolicy::Internal, pgn::TelPolicy::Enabled> stack2(256);
         stack2 = std::move(stack);
 
         EXPECT_EQ(initialPointer, stack2._buffer);
@@ -1333,4 +1333,4 @@ namespace pmm
         delete[] buffer;
     }
 
-} // namespace pmm
+} // namespace pgn

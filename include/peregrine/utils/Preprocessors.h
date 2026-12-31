@@ -16,7 +16,7 @@
 
 
 
-namespace pmm::internal
+namespace pgn::internal
 {
     /**
      * @brief An internal function used for triggering compile time error with assertions.
@@ -43,7 +43,7 @@ namespace pmm::internal
     }
 
 
-} // namespace pmm::internal
+} // namespace pgn::internal
 
 
 /**
@@ -55,18 +55,18 @@ namespace pmm::internal
  * @brief Triggers a compiler-specific breakpoint.
  */
 #ifdef _MSC_VER
-    #define PMM_DEBUG_BREAK() __debugbreak()
+    #define PGN_DEBUG_BREAK() __debugbreak()
 #elif defined(__clang__) || defined(__GNUC__)
-    #define PMM_DEBUG_BREAK() __builtin_trap()
+    #define PGN_DEBUG_BREAK() __builtin_trap()
 #else
     #include <signal.h>
-    #define PMM_DEBUG_BREAK() raise(SIGTRAP)
+    #define PGN_DEBUG_BREAK() raise(SIGTRAP)
 #endif
 
 
 
 /**
- * @def PMM_ASSERT_MSG(condition, message)
+ * @def PGN_ASSERT_MSG(condition, message)
  * @brief Asserts a condition is `true`, breaking into the debugger with a custom message if `false`.
  *
  * @note This macro is strictly active only in **Debug** builds. In **Release** builds
@@ -78,29 +78,29 @@ namespace pmm::internal
  * @param message   A string literal or streamable object providing context on the failure.
  */
 #ifndef NDEBUG
-    #define PMM_ASSERT_MSG(condition, message)                                                                         \
+    #define PGN_ASSERT_MSG(condition, message)                                                                         \
         do                                                                                                             \
         {                                                                                                              \
             if (std::is_constant_evaluated())                                                                          \
             {                                                                                                          \
                 if (!(condition))                                                                                      \
-                    pmm::internal::compileTimeErrorTrap();                                                             \
+                    pgn::internal::compileTimeErrorTrap();                                                             \
             }                                                                                                          \
             else                                                                                                       \
             {                                                                                                          \
                 if (!(condition))                                                                                      \
                 {                                                                                                      \
-                    pmm::internal::logAssertion(#condition, message, __FILE__, __LINE__);                              \
-                    PMM_DEBUG_BREAK();                                                                                 \
+                    pgn::internal::logAssertion(#condition, message, __FILE__, __LINE__);                              \
+                    PGN_DEBUG_BREAK();                                                                                 \
                 }                                                                                                      \
             }                                                                                                          \
         } while (false)
 #else
-    #define PMM_ASSERT_MSG(condition, message) ((void) 0)
+    #define PGN_ASSERT_MSG(condition, message) ((void) 0)
 #endif
 
 /**
- * @def PMM_ASSERT(condition)
+ * @def PGN_ASSERT(condition)
  * @brief Asserts a condition is `true`, breaking into the debugger if `false`.
  *
  * @note This macro is strictly active only in **Debug** builds. In **Release** builds
@@ -111,25 +111,25 @@ namespace pmm::internal
  * @param condition The boolean expression to evaluate.
  */
 #ifndef NDEBUG
-    #define PMM_ASSERT(condition)                                                                                      \
+    #define PGN_ASSERT(condition)                                                                                      \
         do                                                                                                             \
         {                                                                                                              \
             if (std::is_constant_evaluated())                                                                          \
             {                                                                                                          \
                 if (!(condition))                                                                                      \
-                    pmm::internal::compileTimeErrorTrap();                                                             \
+                    pgn::internal::compileTimeErrorTrap();                                                             \
             }                                                                                                          \
             else                                                                                                       \
             {                                                                                                          \
                 if (!(condition))                                                                                      \
                 {                                                                                                      \
-                    pmm::internal::logAssertion(#condition, "", __FILE__, __LINE__);                                   \
-                    PMM_DEBUG_BREAK();                                                                                 \
+                    pgn::internal::logAssertion(#condition, "", __FILE__, __LINE__);                                   \
+                    PGN_DEBUG_BREAK();                                                                                 \
                 }                                                                                                      \
             }                                                                                                          \
         } while (false)
 #else
-    #define PMM_ASSERT(condition) ((void) 0)
+    #define PGN_ASSERT(condition) ((void) 0)
 #endif
 
 
@@ -137,17 +137,17 @@ namespace pmm::internal
  * @brief Compiler specific inlining syntax.
  */
 #if defined(_MSC_VER) && !defined(__clang__)
-    #define PMM_INLINE __forceinline
+    #define PGN_INLINE __forceinline
 #elif defined(__GNUC__) || defined(__clang__)
-    #define PMM_INLINE inline __attribute__((always_inline))
+    #define PGN_INLINE inline __attribute__((always_inline))
 #else
-    #define PMM_INLINE inline
+    #define PGN_INLINE inline
 #endif
 
 #if defined(_MSC_VER)
-    #define PMM_NO_UNIQUE_ADDR [[msvc::no_unique_address]]
+    #define PGN_NO_UNIQUE_ADDR [[msvc::no_unique_address]]
 #else
-    #define PMM_NO_UNIQUE_ADDR [[no_unique_address]]
+    #define PGN_NO_UNIQUE_ADDR [[no_unique_address]]
 #endif
 
 

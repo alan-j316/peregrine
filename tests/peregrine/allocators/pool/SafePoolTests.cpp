@@ -8,7 +8,7 @@
  * @copyright Copyright (c) 2026 Alan Abraham P Kochumon
  */
 
-#ifndef ENABLE_PMM_DEATH_TESTS
+#ifndef ENABLE_PGN_DEATH_TESTS
 
     #include "Mocks.h"
     #include "Utils.h"
@@ -23,23 +23,23 @@ namespace
     /**************************************
      *            TEST SETUP              *
      **************************************/
-    using namespace pmm::constants;
+    using namespace pgn::constants;
 
     /**
-     * @brief Test fixture for managed safe @ref pmm::Pool.
+     * @brief Test fixture for managed safe @ref pgn::Pool.
      */
     class ManagedSafePoolTests: public testing::Test
     {
     public:
         size_t poolSize{ 2_KB };
         static constexpr size_t chunkSize{ 1_KB };
-        pmm::Pool<pmm::MemPolicy::Internal, pmm::TelPolicy::Enabled, pmm::SafeModePolicy::Safe> pool{ poolSize,
+        pgn::Pool<pgn::MemPolicy::Internal, pgn::TelPolicy::Enabled, pgn::SafeModePolicy::Safe> pool{ poolSize,
                                                                                                       chunkSize, 8 };
     };
 
 
     /**
-     * @brief Test fixture for managed safe @ref pmm::Pool.
+     * @brief Test fixture for managed safe @ref pgn::Pool.
      */
     class UnmanagedSafePoolTests: public testing::Test
     {
@@ -47,7 +47,7 @@ namespace
         size_t poolSize{ 2_KB };
         uint8_t* buffer = new uint8_t[poolSize];
         static constexpr size_t chunkSize{ 1_KB };
-        pmm::Pool<pmm::MemPolicy::External, pmm::TelPolicy::Enabled, pmm::SafeModePolicy::Safe> pool{ buffer, poolSize,
+        pgn::Pool<pgn::MemPolicy::External, pgn::TelPolicy::Enabled, pgn::SafeModePolicy::Safe> pool{ buffer, poolSize,
                                                                                                       chunkSize, 8 };
 
     protected:

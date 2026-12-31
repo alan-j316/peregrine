@@ -18,7 +18,7 @@
 #include <cstdint>
 
 
-namespace pmm
+namespace pgn
 {
 
     /**
@@ -32,9 +32,9 @@ namespace pmm
      * @ingroup Peregrine_Allocators
      * @brief Pool/Chunk memory allocator.
      *
-     * @tparam MemoryPolicy         Memory management type. See @ref pmm::MemPolicy.
+     * @tparam MemoryPolicy         Memory management type. See @ref pgn::MemPolicy.
      * @tparam TelemetryPolicy      Policy indicating whether telemetry is enabled for this allocator.
-     *                              See @ref pmm::TelPolicy. Disabled by default.
+     *                              See @ref pgn::TelPolicy. Disabled by default.
      * @tparam SafeMode             Policy dictating the safety of this allocator. When in safe mode, certain actions
      *                              like `nullptr` resize or free are handled gracefully, in *Release Mode*. Assertions
      *                              acts as safety value in both mode, given *Debug Mode* is enabled. Disabled by
@@ -54,7 +54,7 @@ namespace pmm
          * @param[in] chuckSize      The per fragment/chunk size of the pool in bytes.
          * @param[in] chunkAlignment The base alignment for each fragment/chunk.
          *
-         * @remarks API specialized for @ref pmm::ManagedMemory.
+         * @remarks API specialized for @ref pgn::ManagedMemory.
          *
          * @warning This allocator is NOT thread-safe by default.
          */
@@ -71,7 +71,7 @@ namespace pmm
          * @param[in] chuckSize      The per fragment/chunk size of the pool in bytes.
          * @param[in] chunkAlignment The base alignment for each fragment/chunk.
          *
-         * @remarks API specialized for @ref pmm::UnmanagedMemory.
+         * @remarks API specialized for @ref pgn::UnmanagedMemory.
          *
          * @warning This allocator is NOT thread-safe by default.
          */
@@ -204,7 +204,7 @@ namespace pmm
          *
          * @note For clearing the Stack, use @ref clear, or to move free individual frames use @ref free.
          *
-         * @remarks API specialized for @ref pmm::ManagedMemory.
+         * @remarks API specialized for @ref pgn::ManagedMemory.
          */
         ~Pool() noexcept
             requires(MemoryPolicy == MemPolicy::Internal);
@@ -217,7 +217,7 @@ namespace pmm
          *
          * @warning Will not free the backing buffer since it is managed by the user.
          *
-         * @remarks API specialized for @ref pmm::UnmanagedMemory.
+         * @remarks API specialized for @ref pgn::UnmanagedMemory.
          */
         ~Pool() noexcept
             requires(MemoryPolicy == MemPolicy::External)
@@ -229,7 +229,7 @@ namespace pmm
          *
          * @return A telemetry instance if telemetry policy is not Disabled, else an empty struct.
          */
-        [[nodiscard]] PMM_INLINE constexpr const PoolTelemetryType<TelemetryPolicy>& getTelemetry() const noexcept
+        [[nodiscard]] PGN_INLINE constexpr const PoolTelemetryType<TelemetryPolicy>& getTelemetry() const noexcept
         { return _telemetry; };
 
 
@@ -245,8 +245,8 @@ namespace pmm
         uint8_t* _buffer;
         size_t _size, _chunkSize, _chunkAlignment, _initialAlignmentPadding, _chunkCount;
         PoolFreeNode* _head;
-        PMM_NO_UNIQUE_ADDR PoolTelemetryType<TelemetryPolicy> _telemetry{ 0 };
-        PMM_NO_UNIQUE_ADDR mt::MutexType<MultithreadingPolicy> _mutex;
+        PGN_NO_UNIQUE_ADDR PoolTelemetryType<TelemetryPolicy> _telemetry{ 0 };
+        PGN_NO_UNIQUE_ADDR mt::MutexType<MultithreadingPolicy> _mutex;
 
         // For freeing the allocators from memory manager
         template <TelPolicy, MemPolicy>
@@ -269,7 +269,7 @@ namespace pmm
         bool _mfreeInternal(void* ptr) noexcept;
 
 
-#ifdef ENABLE_PMM_TESTS
+#ifdef ENABLE_PGN_TESTS
     // FRIEND TEST macros for verifying internal states
     #include <gtest/gtest_prod.h>
 
@@ -312,7 +312,7 @@ namespace pmm
 #endif
     };
 
-}; // namespace pmm
+}; // namespace pgn
 
 
 

@@ -13,7 +13,7 @@
 /// Test Setup
 namespace
 {
-    using namespace pmm;
+    using namespace pgn;
 
     namespace pool_tests
     {

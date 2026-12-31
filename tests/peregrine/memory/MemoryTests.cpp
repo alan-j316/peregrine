@@ -17,12 +17,12 @@
 
 
 
-using namespace pmm::constants;
+using namespace pgn::constants;
 TEST(PMMMemoryTests, MemAlloc_ReturnsReadWriteableMemory)
 {
     constexpr size_t size  = 2_MB; // Greater than granularity and page size.
     constexpr size_t count = size / sizeof(int);
-    const auto data        = static_cast<int*>(pmm::memAlloc(size));
+    const auto data        = static_cast<int*>(pgn::memAlloc(size));
     if (data != nullptr)
     {
         for (size_t i = 0; i < count; ++i)
@@ -45,7 +45,7 @@ TEST(PMMMemoryTests, MemAlloc_ReturnsReadWriteableMemory)
 TEST(PMMMemoryTests, MemAlloc_ReturnsNullptrWhenAllocationFails)
 {
     constexpr size_t size = std::numeric_limits<size_t>::max();
-    const auto memory     = pmm::memAlloc(size);
+    const auto memory     = pgn::memAlloc(size);
     EXPECT_EQ(nullptr, memory);
 }
 
@@ -53,7 +53,7 @@ TEST(PMMMemoryTests, MemAlloc_ReturnsNullptrWhenAllocationFails)
 TEST(PMMMemoryTests, MemAlloc_ReturnsZeroedOutMemory)
 {
     constexpr size_t size = 2_MB;
-    const auto memory     = static_cast<size_t*>(pmm::memAlloc(size));
+    const auto memory     = static_cast<size_t*>(pgn::memAlloc(size));
     for (size_t i = 0; i < size / sizeof(size_t); ++i)
     {
         EXPECT_EQ(0, memory[i]);
@@ -65,10 +65,10 @@ TEST(PMMMemoryTests, MemAlloc_ReturnsZeroedOutMemory)
 TEST(PMMMemoryTests, MemFree_ReturnsTrueOnSuccessfulFree)
 {
     constexpr size_t size = 2_MB; // Greater than granularity and page size.
-    const auto data       = static_cast<int*>(pmm::memAlloc(size));
+    const auto data       = static_cast<int*>(pgn::memAlloc(size));
     if (data != nullptr)
     {
-        bool result = pmm::memFree(data, size);
+        bool result = pgn::memFree(data, size);
         EXPECT_TRUE(result);
     }
     else
@@ -78,21 +78,21 @@ TEST(PMMMemoryTests, MemFree_ReturnsTrueOnSuccessfulFree)
 }
 
 
-TEST(PMMMemoryTests, MemFree_NullptrReturnsFalse) { EXPECT_FALSE(pmm::memFree(nullptr, 0)); }
+TEST(PMMMemoryTests, MemFree_NullptrReturnsFalse) { EXPECT_FALSE(pgn::memFree(nullptr, 0)); }
 
 
 /**************************************
  *         LINUX & MACOS TESTS        *
  **************************************/
 
-#if defined(PMM_PLATFORM_LINUX) || defined(PMM_PLATFORM_MACOS)
+#if defined(PGN_PLATFORM_LINUX) || defined(PGN_PLATFORM_MACOS)
 /**
  * @test Verify that freeing a zero size ptr on non-Windows platforms return false.
  */
 TEST(PMMMemoryTests, MemFree_ZeroSizeReturnsFalse)
 {
-    const auto address = pmm::memAlloc(24);
-    EXPECT_FALSE(pmm::memFree(address, 0));
+    const auto address = pgn::memAlloc(24);
+    EXPECT_FALSE(pgn::memFree(address, 0));
 }
 
 #endif
@@ -102,7 +102,7 @@ TEST(PMMMemoryTests, QueryMemoryDetailsReturnsAValidStructure)
 {
     // NOTE: We cannot hardcode the values that the function will return
     // but we can ensure that they are not equal to zero.
-    const auto [pageSize, granularity] = pmm::queryMemoryDetails();
+    const auto [pageSize, granularity] = pgn::queryMemoryDetails();
     EXPECT_GT(pageSize, 0);
     EXPECT_GT(granularity, 0);
 }

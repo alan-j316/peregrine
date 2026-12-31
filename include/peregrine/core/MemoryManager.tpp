@@ -12,17 +12,17 @@
 #include "Alias.h"
 #include "peregrine/utils/Preprocessors.h"
 
-namespace pmm
+namespace pgn
 {
     template <TelPolicy TelemetryPolicy, MemPolicy MemoryPolicy>
-    PMM_INLINE constexpr MemoryManager<TelemetryPolicy, MemoryPolicy>::MemoryManager(const size_t size) noexcept
+    PGN_INLINE constexpr MemoryManager<TelemetryPolicy, MemoryPolicy>::MemoryManager(const size_t size) noexcept
         requires(MemoryPolicy == MemPolicy::Internal)
         : _buffer{ static_cast<uint8_t*>(memAlloc(size)) }, _totalSize{ size }, _internalAllocator(_buffer, size)
     {}
 
 
     template <TelPolicy TelemetryPolicy, MemPolicy MemoryPolicy>
-    PMM_INLINE constexpr MemoryManager<TelemetryPolicy, MemoryPolicy>::MemoryManager(void* pBuffer,
+    PGN_INLINE constexpr MemoryManager<TelemetryPolicy, MemoryPolicy>::MemoryManager(void* pBuffer,
                                                                                      const size_t size) noexcept
         requires(MemoryPolicy == MemPolicy::External)
         : _buffer{ static_cast<uint8_t*>(pBuffer) }, _totalSize{ size }, _internalAllocator(pBuffer, size)
@@ -34,7 +34,7 @@ namespace pmm
     /// +---------------------------------------------------------------------------------------+
 
     template <TelPolicy TelemetryPolicy, MemPolicy MemoryPolicy>
-    PMM_INLINE constexpr LocalArena<MemPolicy::External, TelemetryPolicy> MemoryManager<
+    PGN_INLINE constexpr LocalArena<MemPolicy::External, TelemetryPolicy> MemoryManager<
         TelemetryPolicy, MemoryPolicy>::createLocalArena(const size_t size) noexcept
     {
         const auto buffer = _internalAllocator.malloc(size);
@@ -43,7 +43,7 @@ namespace pmm
 
 
     template <TelPolicy TelemetryPolicy, MemPolicy MemoryPolicy>
-    PMM_INLINE constexpr SafeLocalArena<MemPolicy::External, TelemetryPolicy> MemoryManager<
+    PGN_INLINE constexpr SafeLocalArena<MemPolicy::External, TelemetryPolicy> MemoryManager<
         TelemetryPolicy, MemoryPolicy>::createSafeLocalArena(const size_t size) noexcept
     {
         const auto buffer = _internalAllocator.malloc(size);
@@ -52,7 +52,7 @@ namespace pmm
 
 
     template <TelPolicy TelemetryPolicy, MemPolicy MemoryPolicy>
-    PMM_INLINE constexpr MTArena<MemPolicy::External, TelemetryPolicy> MemoryManager<
+    PGN_INLINE constexpr MTArena<MemPolicy::External, TelemetryPolicy> MemoryManager<
         TelemetryPolicy, MemoryPolicy>::createMTArena(const size_t size) noexcept
     {
         const auto buffer = _internalAllocator.malloc(size);
@@ -61,7 +61,7 @@ namespace pmm
 
 
     template <TelPolicy TelemetryPolicy, MemPolicy MemoryPolicy>
-    PMM_INLINE constexpr SafeMTArena<MemPolicy::External, TelemetryPolicy> MemoryManager<
+    PGN_INLINE constexpr SafeMTArena<MemPolicy::External, TelemetryPolicy> MemoryManager<
         TelemetryPolicy, MemoryPolicy>::createSafeMTArena(const size_t size) noexcept
     {
         const auto buffer = _internalAllocator.malloc(size);
@@ -75,7 +75,7 @@ namespace pmm
     /// +---------------------------------------------------------------------------------------+
 
     template <TelPolicy TelemetryPolicy, MemPolicy MemoryPolicy>
-    PMM_INLINE constexpr LocalStack<MemPolicy::External, TelemetryPolicy> MemoryManager<
+    PGN_INLINE constexpr LocalStack<MemPolicy::External, TelemetryPolicy> MemoryManager<
         TelemetryPolicy, MemoryPolicy>::createLocalStack(const size_t size) noexcept
     {
         const auto buffer = _internalAllocator.malloc(size);
@@ -85,7 +85,7 @@ namespace pmm
 
 
     template <TelPolicy TelemetryPolicy, MemPolicy MemoryPolicy>
-    PMM_INLINE constexpr SafeLocalStack<MemPolicy::External, TelemetryPolicy> MemoryManager<
+    PGN_INLINE constexpr SafeLocalStack<MemPolicy::External, TelemetryPolicy> MemoryManager<
         TelemetryPolicy, MemoryPolicy>::createSafeLocalStack(const size_t size) noexcept
     {
         const auto buffer = _internalAllocator.malloc(size);
@@ -95,7 +95,7 @@ namespace pmm
 
 
     template <TelPolicy TelemetryPolicy, MemPolicy MemoryPolicy>
-    PMM_INLINE constexpr MTStack<MemPolicy::External, TelemetryPolicy> MemoryManager<
+    PGN_INLINE constexpr MTStack<MemPolicy::External, TelemetryPolicy> MemoryManager<
         TelemetryPolicy, MemoryPolicy>::createMTStack(const size_t size) noexcept
     {
         const auto buffer = _internalAllocator.malloc(size);
@@ -105,7 +105,7 @@ namespace pmm
 
 
     template <TelPolicy TelemetryPolicy, MemPolicy MemoryPolicy>
-    PMM_INLINE constexpr SafeMTStack<MemPolicy::External, TelemetryPolicy> MemoryManager<
+    PGN_INLINE constexpr SafeMTStack<MemPolicy::External, TelemetryPolicy> MemoryManager<
         TelemetryPolicy, MemoryPolicy>::createSafeMTStack(const size_t size) noexcept
     {
         const auto buffer = _internalAllocator.malloc(size);
@@ -118,7 +118,7 @@ namespace pmm
     /// +---------------------------------------------------------------------------------------+
 
     template <TelPolicy TelemetryPolicy, MemPolicy MemoryPolicy>
-    PMM_INLINE constexpr LocalPool<MemPolicy::External, TelemetryPolicy> MemoryManager<
+    PGN_INLINE constexpr LocalPool<MemPolicy::External, TelemetryPolicy> MemoryManager<
         TelemetryPolicy, MemoryPolicy>::createLocalPool(const size_t capacity, const size_t chunkSize,
                                                         const size_t chunkAlignment) noexcept
     {
@@ -136,7 +136,7 @@ namespace pmm
 
 
     template <TelPolicy TelemetryPolicy, MemPolicy MemoryPolicy>
-    PMM_INLINE constexpr SafeLocalPool<MemPolicy::External, TelemetryPolicy> MemoryManager<
+    PGN_INLINE constexpr SafeLocalPool<MemPolicy::External, TelemetryPolicy> MemoryManager<
         TelemetryPolicy, MemoryPolicy>::createSafeLocalPool(const size_t capacity, const size_t chunkSize,
                                                             const size_t chunkAlignment) noexcept
     {
@@ -154,7 +154,7 @@ namespace pmm
 
 
     template <TelPolicy TelemetryPolicy, MemPolicy MemoryPolicy>
-    PMM_INLINE constexpr MTPool<MemPolicy::External, TelemetryPolicy> MemoryManager<
+    PGN_INLINE constexpr MTPool<MemPolicy::External, TelemetryPolicy> MemoryManager<
         TelemetryPolicy, MemoryPolicy>::createMTPool(const size_t capacity, const size_t chunkSize,
                                                      const size_t chunkAlignment) noexcept
     {
@@ -172,7 +172,7 @@ namespace pmm
 
 
     template <TelPolicy TelemetryPolicy, MemPolicy MemoryPolicy>
-    PMM_INLINE constexpr SafeMTPool<MemPolicy::External, TelemetryPolicy> MemoryManager<
+    PGN_INLINE constexpr SafeMTPool<MemPolicy::External, TelemetryPolicy> MemoryManager<
         TelemetryPolicy, MemoryPolicy>::createSafeMTPool(const size_t capacity, const size_t chunkSize,
                                                          const size_t chunkAlignment) noexcept
     {
@@ -195,7 +195,7 @@ namespace pmm
     /// +---------------------------------------------------------------------------------------+
 
     template <TelPolicy TelemetryPolicy, MemPolicy MemoryPolicy>
-    PMM_INLINE constexpr LocalTLSF<MemPolicy::External, TelemetryPolicy> MemoryManager<
+    PGN_INLINE constexpr LocalTLSF<MemPolicy::External, TelemetryPolicy> MemoryManager<
         TelemetryPolicy, MemoryPolicy>::createLocalTLSF(const size_t size) noexcept
     {
         const auto buffer = _internalAllocator.malloc(size);
@@ -205,7 +205,7 @@ namespace pmm
 
 
     template <TelPolicy TelemetryPolicy, MemPolicy MemoryPolicy>
-    PMM_INLINE constexpr SafeLocalTLSF<MemPolicy::External, TelemetryPolicy> MemoryManager<
+    PGN_INLINE constexpr SafeLocalTLSF<MemPolicy::External, TelemetryPolicy> MemoryManager<
         TelemetryPolicy, MemoryPolicy>::createSafeLocalTLSF(const size_t size) noexcept
     {
         const auto buffer = _internalAllocator.malloc(size);
@@ -215,7 +215,7 @@ namespace pmm
 
 
     template <TelPolicy TelemetryPolicy, MemPolicy MemoryPolicy>
-    PMM_INLINE constexpr MTTLSF<MemPolicy::External, TelemetryPolicy> MemoryManager<
+    PGN_INLINE constexpr MTTLSF<MemPolicy::External, TelemetryPolicy> MemoryManager<
         TelemetryPolicy, MemoryPolicy>::createMTTLSF(const size_t size) noexcept
     {
         const auto buffer = _internalAllocator.malloc(size);
@@ -225,7 +225,7 @@ namespace pmm
 
 
     template <TelPolicy TelemetryPolicy, MemPolicy MemoryPolicy>
-    PMM_INLINE constexpr SafeMTTLSF<MemPolicy::External, TelemetryPolicy> MemoryManager<
+    PGN_INLINE constexpr SafeMTTLSF<MemPolicy::External, TelemetryPolicy> MemoryManager<
         TelemetryPolicy, MemoryPolicy>::createSafeMTTLSF(const size_t size) noexcept
     {
         const auto buffer = _internalAllocator.malloc(size);
@@ -237,11 +237,11 @@ namespace pmm
     template <TelPolicy TelemetryPolicy, MemPolicy MemoryPolicy>
     template <typename Allocator>
         requires ExternalAllocator<Allocator, TelemetryPolicy>
-    PMM_INLINE constexpr void MemoryManager<TelemetryPolicy, MemoryPolicy>::free(const Allocator& allocator) noexcept
+    PGN_INLINE constexpr void MemoryManager<TelemetryPolicy, MemoryPolicy>::free(const Allocator& allocator) noexcept
     {
         [[maybe_unused]] const auto baseManagerAddress   = reinterpret_cast<uintptr_t>(_buffer);
         [[maybe_unused]] const auto baseAllocatorAddress = reinterpret_cast<uintptr_t>(allocator._buffer);
-        PMM_ASSERT_MSG(
+        PGN_ASSERT_MSG(
             baseAllocatorAddress >= baseManagerAddress &&
                 baseAllocatorAddress + allocator._size <= baseManagerAddress + _totalSize,
             "[Memory Manager/Free]: Cannot free an allocator that is not allocated from this Memory Manager");
@@ -258,12 +258,12 @@ namespace pmm
     template <TelPolicy TelemetryPolicy, MemPolicy MemoryPolicy>
     template <typename Allocator>
         requires(ExternalAllocator<Allocator, TelemetryPolicy> && !ExternalPoolAllocator<Allocator, TelemetryPolicy>)
-    PMM_INLINE constexpr bool MemoryManager<TelemetryPolicy, MemoryPolicy>::resize(Allocator& allocator,
+    PGN_INLINE constexpr bool MemoryManager<TelemetryPolicy, MemoryPolicy>::resize(Allocator& allocator,
                                                                                    size_t newSize) noexcept
     {
         [[maybe_unused]] const auto baseManagerAddress   = reinterpret_cast<uintptr_t>(_buffer);
         [[maybe_unused]] const auto baseAllocatorAddress = reinterpret_cast<uintptr_t>(allocator._buffer);
-        PMM_ASSERT_MSG(
+        PGN_ASSERT_MSG(
             baseAllocatorAddress >= baseManagerAddress &&
                 baseAllocatorAddress + allocator._size <= baseManagerAddress + _totalSize,
             "[Memory Manager/Resize]: Cannot resize an allocator that is not allocated from this Memory Manager");
@@ -287,14 +287,14 @@ namespace pmm
     template <TelPolicy TelemetryPolicy, MemPolicy MemoryPolicy>
     template <typename Allocator>
         requires ExternalPoolAllocator<Allocator, TelemetryPolicy>
-    PMM_INLINE constexpr bool MemoryManager<TelemetryPolicy, MemoryPolicy>::resize(Allocator& allocator,
+    PGN_INLINE constexpr bool MemoryManager<TelemetryPolicy, MemoryPolicy>::resize(Allocator& allocator,
                                                                                    size_t newCapacity,
                                                                                    size_t newChunkSize,
                                                                                    size_t newAlignment) noexcept
     {
         [[maybe_unused]] const auto baseManagerAddress   = reinterpret_cast<uintptr_t>(_buffer);
         [[maybe_unused]] const auto baseAllocatorAddress = reinterpret_cast<uintptr_t>(allocator._buffer);
-        PMM_ASSERT_MSG(
+        PGN_ASSERT_MSG(
             baseAllocatorAddress >= baseManagerAddress &&
                 baseAllocatorAddress + allocator._size <= baseManagerAddress + _totalSize,
             "[Memory Manager/Resize]: Cannot resize an allocator that is not allocated from this Memory Manager");
@@ -323,4 +323,4 @@ namespace pmm
         return true;
     }
 
-} // namespace pmm
+} // namespace pgn

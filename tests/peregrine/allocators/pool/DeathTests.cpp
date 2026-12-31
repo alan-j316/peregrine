@@ -15,7 +15,7 @@
 
 
 // NOTE: These tests only run with assertions on, which is only possible in debug mode.
-#ifdef ENABLE_PMM_DEATH_TESTS
+#ifdef ENABLE_PGN_DEATH_TESTS
 
 namespace
 {
@@ -24,9 +24,9 @@ namespace
      *             TEST SETUP             *
      *                                    *
      **************************************/
-    using namespace pmm::constants;
+    using namespace pgn::constants;
 
-    /// @brief Parameterized test fixture for @ref pmm::Pool<> constructor pool size assertions.
+    /// @brief Parameterized test fixture for @ref pgn::Pool<> constructor pool size assertions.
     class PoolAllocatorCtorAssertionTests: public testing::TestWithParam<PoolAllocatorAlignmentParams>
     {};
     INSTANTIATE_TEST_SUITE_P(PoolAllocatorCtorDeathTests, PoolAllocatorCtorAssertionTests,
@@ -57,12 +57,12 @@ namespace
 TEST_P(PoolAllocatorCtorAssertionTests, Managed_InadequateChunkSize_TriggersAssertionInDebugMode)
 {
     const auto [poolSize, chunkSize, alignment] = GetParam();
-    EXPECT_DEBUG_DEATH(static_cast<void>(pmm::Pool<>{ poolSize, chunkSize, alignment }), "");
+    EXPECT_DEBUG_DEATH(static_cast<void>(pgn::Pool<>{ poolSize, chunkSize, alignment }), "");
 }
 
 
 TEST(ManagedPoolCtorTests, ZeroSize_TriggersAssertionInDebugMode)
-{ EXPECT_DEBUG_DEATH(static_cast<void>(pmm::Pool<pmm::MemPolicy::Internal>{ 0, 16, 8 }), ""); }
+{ EXPECT_DEBUG_DEATH(static_cast<void>(pgn::Pool<pgn::MemPolicy::Internal>{ 0, 16, 8 }), ""); }
 
 
 
@@ -110,7 +110,7 @@ TEST_P(PoolAllocatorCtorAssertionTests, Unmanaged_InadequateChunkSize_TriggersAs
 {
     const auto [poolSize, chunkSize, alignment] = GetParam();
     const auto buffer                           = new uint8_t[poolSize];
-    EXPECT_DEBUG_DEATH(static_cast<void>(pmm::Pool<pmm::MemPolicy::External>{ buffer, poolSize, chunkSize, alignment }),
+    EXPECT_DEBUG_DEATH(static_cast<void>(pgn::Pool<pgn::MemPolicy::External>{ buffer, poolSize, chunkSize, alignment }),
                        "");
     delete[] buffer;
 }
@@ -119,13 +119,13 @@ TEST_P(PoolAllocatorCtorAssertionTests, Unmanaged_InadequateChunkSize_TriggersAs
 TEST(UnmanagedPoolCtorTests, ZeroSize_TriggersAssertionInDebugMode)
 {
     const auto buffer = new uint8_t[512];
-    EXPECT_DEBUG_DEATH(static_cast<void>(pmm::Pool<pmm::MemPolicy::External>{ buffer, 0, 16, 8 }), "");
+    EXPECT_DEBUG_DEATH(static_cast<void>(pgn::Pool<pgn::MemPolicy::External>{ buffer, 0, 16, 8 }), "");
     delete[] buffer;
 }
 
 
 TEST(UnmanagedPoolCtorTests, NullptrForBuffer_TriggersAssertionInDebugMode)
-{ EXPECT_DEBUG_DEATH(static_cast<void>(pmm::Pool<pmm::MemPolicy::External>{ nullptr, 512, 16, 8 }), ""); }
+{ EXPECT_DEBUG_DEATH(static_cast<void>(pgn::Pool<pgn::MemPolicy::External>{ nullptr, 512, 16, 8 }), ""); }
 
 
 TEST_F(UnmanagedPoolAllocatorTests, Alloc_AllocatingObjectWithSizeGreaterThanChunkSizeTriggersAssertionInDebugMode)

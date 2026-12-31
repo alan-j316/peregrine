@@ -13,7 +13,7 @@
 
 
 
-#ifndef ENABLE_PMM_DEATH_TESTS
+#ifndef ENABLE_PGN_DEATH_TESTS
 
 namespace
 {
@@ -25,25 +25,25 @@ namespace
 
 
     /**
-     * @brief Test fixture for internally memory managed @ref pmm::TLSF.
+     * @brief Test fixture for internally memory managed @ref pgn::TLSF.
      */
     class InternallyManagedSafeTLSFTests: public testing::Test
     {
     public:
         static constexpr size_t TLSF_SIZE{ 2_MB };
-        pmm::TLSF<pmm::MemPolicy::Internal, pmm::TelPolicy::Disabled, pmm::SafeModePolicy::Safe> tlsf{ TLSF_SIZE };
+        pgn::TLSF<pgn::MemPolicy::Internal, pgn::TelPolicy::Disabled, pgn::SafeModePolicy::Safe> tlsf{ TLSF_SIZE };
     };
 
 
     /**
-     * @brief Test fixture for externally memory managed @ref pmm::TLSF.
+     * @brief Test fixture for externally memory managed @ref pgn::TLSF.
      */
     class ExternallyManagedSafeTLSFTests: public testing::Test
     {
     public:
         static constexpr size_t TLSF_SIZE{ 2_MB };
         uint8_t* buffer = new uint8_t[TLSF_SIZE]();
-        pmm::TLSF<pmm::MemPolicy::External, pmm::TelPolicy::Disabled, pmm::SafeModePolicy::Safe> tlsf{ buffer,
+        pgn::TLSF<pgn::MemPolicy::External, pgn::TelPolicy::Disabled, pgn::SafeModePolicy::Safe> tlsf{ buffer,
                                                                                                        TLSF_SIZE };
 
     protected:
@@ -91,7 +91,7 @@ TEST_F(InternallyManagedSafeTLSFTests, Malloc_OutofMemoryDueToFragmentation_Retu
 
 TEST_P(SafeTLSFAlignmentNonPowersOfTwo, InternallyManagedTLSF_Malloc_NonPowerOfTwoAlignmentReturnsNullptrInSafeMode)
 {
-    pmm::TLSF<pmm::MemPolicy::Internal, pmm::TelPolicy::Disabled, pmm::SafeModePolicy::Safe> tlsf{ 1_KB };
+    pgn::TLSF<pgn::MemPolicy::Internal, pgn::TelPolicy::Disabled, pgn::SafeModePolicy::Safe> tlsf{ 1_KB };
     EXPECT_EQ(nullptr, tlsf.malloc(24, this->GetParam()));
 }
 
@@ -138,7 +138,7 @@ TEST_F(InternallyManagedSafeTLSFTests, Resize_ToZeroSizeReturnsNullptrInSafeMode
 
 TEST_P(SafeTLSFAlignmentNonPowersOfTwo, InternallyManagedTLSF_Resize_NonPowerOfTwoAlignmentReturnsNullptrInSafeMode)
 {
-    pmm::TLSF<pmm::MemPolicy::Internal, pmm::TelPolicy::Disabled, pmm::SafeModePolicy::Safe> tlsf{ 1_KB };
+    pgn::TLSF<pgn::MemPolicy::Internal, pgn::TelPolicy::Disabled, pgn::SafeModePolicy::Safe> tlsf{ 1_KB };
     const auto mem = tlsf.malloc(128);
     EXPECT_EQ(nullptr, tlsf.resize(mem, 256, this->GetParam()));
 }
@@ -269,7 +269,7 @@ TEST_F(ExternallyManagedSafeTLSFTests, Malloc_OutofMemoryDueToFragmentation_Retu
 TEST_P(SafeTLSFAlignmentNonPowersOfTwo, ExternallyManagedTLSF_Malloc_NonPowerOfTwoAlignmentReturnsNullptrInSafeMode)
 {
     const auto buffer = new uint8_t[1_KB];
-    pmm::TLSF<pmm::MemPolicy::External, pmm::TelPolicy::Disabled, pmm::SafeModePolicy::Safe> tlsf{ buffer, 1_KB };
+    pgn::TLSF<pgn::MemPolicy::External, pgn::TelPolicy::Disabled, pgn::SafeModePolicy::Safe> tlsf{ buffer, 1_KB };
     EXPECT_EQ(nullptr, tlsf.malloc(24, this->GetParam()));
     delete[] buffer;
 }
@@ -318,7 +318,7 @@ TEST_F(ExternallyManagedSafeTLSFTests, Resize_ToZeroSizeReturnsNullptrInSafeMode
 TEST_P(SafeTLSFAlignmentNonPowersOfTwo, ExternallyManagedTLSF_Resize_NonPowerOfTwoAlignmentReturnsNullptrInSafeMode)
 {
     const auto buffer = new uint8_t[1_KB];
-    pmm::TLSF<pmm::MemPolicy::External, pmm::TelPolicy::Disabled, pmm::SafeModePolicy::Safe> tlsf{ buffer, 1_KB };
+    pgn::TLSF<pgn::MemPolicy::External, pgn::TelPolicy::Disabled, pgn::SafeModePolicy::Safe> tlsf{ buffer, 1_KB };
     const auto mem = tlsf.malloc(128);
     EXPECT_EQ(nullptr, tlsf.resize(mem, 256, this->GetParam()));
     delete[] buffer;

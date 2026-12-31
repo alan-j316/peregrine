@@ -21,7 +21,6 @@ target_include_directories(
         $<INSTALL_INTERFACE:include>
 )
 
-
 target_link_libraries(
         ${PEREGRINE_LIB_NAME} INTERFACE
         ${PROJECT_NAME}-StrictWarnings # Remove to tests only

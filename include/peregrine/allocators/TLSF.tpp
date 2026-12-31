@@ -14,11 +14,11 @@
 #include <cstring>
 #include <format>
 
-namespace pmm
+namespace pgn
 {
     template <MemPolicy MemoryPolicy, TelPolicy TelemetryPolicy, SafeModePolicy SafeMode,
               mt::MTPolicy MultithreadingPolicy>
-    PMM_INLINE constexpr TLSF<MemoryPolicy, TelemetryPolicy, SafeMode, MultithreadingPolicy>::TLSF(
+    PGN_INLINE constexpr TLSF<MemoryPolicy, TelemetryPolicy, SafeMode, MultithreadingPolicy>::TLSF(
         void* pBuffer, const size_t size) noexcept
         requires(MemoryPolicy == MemPolicy::External)
         : _slBitmap{},
@@ -29,15 +29,15 @@ namespace pmm
           _telemetry(size),
           _mutex{}
     {
-        PMM_ASSERT_MSG(pBuffer != nullptr, "[TLSF]: Cannot create an allocator a nullptr for backing buffer");
-        PMM_ASSERT_MSG(size > 0, "[TLSF]: Cannot create an allocator with zero memory size");
+        PGN_ASSERT_MSG(pBuffer != nullptr, "[TLSF]: Cannot create an allocator a nullptr for backing buffer");
+        PGN_ASSERT_MSG(size > 0, "[TLSF]: Cannot create an allocator with zero memory size");
         clear();
     }
 
 
     template <MemPolicy MemoryPolicy, TelPolicy TelemetryPolicy, SafeModePolicy SafeMode,
               mt::MTPolicy MultithreadingPolicy>
-    PMM_INLINE constexpr TLSF<MemoryPolicy, TelemetryPolicy, SafeMode, MultithreadingPolicy>::TLSF(
+    PGN_INLINE constexpr TLSF<MemoryPolicy, TelemetryPolicy, SafeMode, MultithreadingPolicy>::TLSF(
         const size_t allocatorSize) noexcept
         requires(MemoryPolicy == MemPolicy::Internal)
         : _slBitmap{},
@@ -49,14 +49,14 @@ namespace pmm
           _telemetry(allocatorSize),
           _mutex{}
     {
-        PMM_ASSERT_MSG(allocatorSize > 0, "[TLSF]: Cannot create an allocator with zero memory size");
+        PGN_ASSERT_MSG(allocatorSize > 0, "[TLSF]: Cannot create an allocator with zero memory size");
         clear();
     }
 
 
     template <MemPolicy MemoryPolicy, TelPolicy TelemetryPolicy, SafeModePolicy SafeMode,
               mt::MTPolicy MultithreadingPolicy>
-    PMM_INLINE constexpr TLSF<MemoryPolicy, TelemetryPolicy, SafeMode, MultithreadingPolicy>::TLSF(TLSF&& tlsf) noexcept
+    PGN_INLINE constexpr TLSF<MemoryPolicy, TelemetryPolicy, SafeMode, MultithreadingPolicy>::TLSF(TLSF&& tlsf) noexcept
         : _size{ tlsf._size },
           _usedSize{ tlsf._usedSize },
           _flBitmap{ tlsf._flBitmap },
@@ -71,7 +71,7 @@ namespace pmm
 
     template <MemPolicy MemoryPolicy, TelPolicy TelemetryPolicy, SafeModePolicy SafeMode,
               mt::MTPolicy MultithreadingPolicy>
-    PMM_INLINE constexpr TLSF<MemoryPolicy, TelemetryPolicy, SafeMode, MultithreadingPolicy>& TLSF<
+    PGN_INLINE constexpr TLSF<MemoryPolicy, TelemetryPolicy, SafeMode, MultithreadingPolicy>& TLSF<
         MemoryPolicy, TelemetryPolicy, SafeMode, MultithreadingPolicy>::operator=(TLSF&& tlsf) noexcept
     {
         // If the memory is internally managed, we need to free it before moving over the other allocator's
@@ -101,7 +101,7 @@ namespace pmm
 
     template <MemPolicy MemoryPolicy, TelPolicy TelemetryPolicy, SafeModePolicy SafeMode,
               mt::MTPolicy MultithreadingPolicy>
-    PMM_INLINE constexpr TLSF<MemoryPolicy, TelemetryPolicy, SafeMode, MultithreadingPolicy>::~TLSF() noexcept
+    PGN_INLINE constexpr TLSF<MemoryPolicy, TelemetryPolicy, SafeMode, MultithreadingPolicy>::~TLSF() noexcept
         requires(MemoryPolicy == MemPolicy::Internal)
     { memFree(_buffer, _size); }
 
@@ -112,32 +112,32 @@ namespace pmm
 
     template <MemPolicy MemoryPolicy, TelPolicy TelemetryPolicy, SafeModePolicy SafeMode,
               mt::MTPolicy MultithreadingPolicy>
-    PMM_INLINE constexpr size_t TLSF<MemoryPolicy, TelemetryPolicy, SafeMode, MultithreadingPolicy>::size()
+    PGN_INLINE constexpr size_t TLSF<MemoryPolicy, TelemetryPolicy, SafeMode, MultithreadingPolicy>::size()
         const noexcept
     { return _size; }
 
 
     template <MemPolicy MemoryPolicy, TelPolicy TelemetryPolicy, SafeModePolicy SafeMode,
               mt::MTPolicy MultithreadingPolicy>
-    PMM_INLINE constexpr size_t TLSF<MemoryPolicy, TelemetryPolicy, SafeMode, MultithreadingPolicy>::usedSize()
+    PGN_INLINE constexpr size_t TLSF<MemoryPolicy, TelemetryPolicy, SafeMode, MultithreadingPolicy>::usedSize()
         const noexcept
     { return _usedSize; }
 
 
     template <MemPolicy MemoryPolicy, TelPolicy TelemetryPolicy, SafeModePolicy SafeMode,
               mt::MTPolicy MultithreadingPolicy>
-    PMM_INLINE constexpr size_t TLSF<MemoryPolicy, TelemetryPolicy, SafeMode, MultithreadingPolicy>::freeSize()
+    PGN_INLINE constexpr size_t TLSF<MemoryPolicy, TelemetryPolicy, SafeMode, MultithreadingPolicy>::freeSize()
         const noexcept
     { return _size - _usedSize; }
 
 
     template <MemPolicy MemoryPolicy, TelPolicy TelemetryPolicy, SafeModePolicy SafeMode,
               mt::MTPolicy MultithreadingPolicy>
-    PMM_INLINE constexpr void* TLSF<MemoryPolicy, TelemetryPolicy, SafeMode, MultithreadingPolicy>::malloc(
+    PGN_INLINE constexpr void* TLSF<MemoryPolicy, TelemetryPolicy, SafeMode, MultithreadingPolicy>::malloc(
         const size_t size, const size_t alignment) noexcept
     {
-        PMM_ASSERT_MSG(std::has_single_bit(alignment), "[TLSF]: Alignment must be a power of 2");
-        PMM_ASSERT_MSG(size > 0, "[TLSF]: Cannot allocate a zero sized block");
+        PGN_ASSERT_MSG(std::has_single_bit(alignment), "[TLSF]: Alignment must be a power of 2");
+        PGN_ASSERT_MSG(size > 0, "[TLSF]: Cannot allocate a zero sized block");
         if constexpr (SafeMode == SafeModePolicy::Safe)
         {
             if (!std::has_single_bit(alignment) || size < 1)
@@ -171,7 +171,7 @@ namespace pmm
 
     template <MemPolicy MemoryPolicy, TelPolicy TelemetryPolicy, SafeModePolicy SafeMode,
               mt::MTPolicy MultithreadingPolicy>
-    PMM_INLINE constexpr void* TLSF<MemoryPolicy, TelemetryPolicy, SafeMode, MultithreadingPolicy>::_mallocInternal(
+    PGN_INLINE constexpr void* TLSF<MemoryPolicy, TelemetryPolicy, SafeMode, MultithreadingPolicy>::_mallocInternal(
         BitmapIndices& index, const size_t size, const size_t alignment, const size_t metadataSize) noexcept
     {
         auto pFreeBlock = _searchSuitableBlock(index);
@@ -261,7 +261,7 @@ namespace pmm
 
     template <MemPolicy MemoryPolicy, TelPolicy TelemetryPolicy, SafeModePolicy SafeMode,
               mt::MTPolicy MultithreadingPolicy>
-    PMM_INLINE constexpr void TLSF<MemoryPolicy, TelemetryPolicy, SafeMode, MultithreadingPolicy>::_freeInternal(
+    PGN_INLINE constexpr void TLSF<MemoryPolicy, TelemetryPolicy, SafeMode, MultithreadingPolicy>::_freeInternal(
         void* pBlock) noexcept
     {
         // prev_offset := sizeof(block) - padding(block) - sizeof(size_t)
@@ -321,7 +321,7 @@ namespace pmm
 
     template <MemPolicy MemoryPolicy, TelPolicy TelemetryPolicy, SafeModePolicy SafeMode,
               mt::MTPolicy MultithreadingPolicy>
-    PMM_INLINE constexpr void* TLSF<MemoryPolicy, TelemetryPolicy, SafeMode, MultithreadingPolicy>::_resizeInternal(
+    PGN_INLINE constexpr void* TLSF<MemoryPolicy, TelemetryPolicy, SafeMode, MultithreadingPolicy>::_resizeInternal(
         void* pBlock, const size_t oldSize, const size_t newSize, const size_t alignment) noexcept
     {
         // ARCH NOTE: While we can move memory if resize requires alignment, owing to code cleanliness and
@@ -454,10 +454,10 @@ namespace pmm
 
     template <MemPolicy MemoryPolicy, TelPolicy TelemetryPolicy, SafeModePolicy SafeMode,
               mt::MTPolicy MultithreadingPolicy>
-    PMM_INLINE void* TLSF<MemoryPolicy, TelemetryPolicy, SafeMode, MultithreadingPolicy>::calloc(
+    PGN_INLINE void* TLSF<MemoryPolicy, TelemetryPolicy, SafeMode, MultithreadingPolicy>::calloc(
         const size_t count, const size_t size) noexcept
     {
-        PMM_ASSERT_MSG(size * count <= freeSize(), "[TLSF]: Exceeded allocation capacity.");
+        PGN_ASSERT_MSG(size * count <= freeSize(), "[TLSF]: Exceeded allocation capacity.");
         const auto pRaw = malloc(size * count);
         if constexpr (SafeMode == SafeModePolicy::Safe)
         {
@@ -474,7 +474,7 @@ namespace pmm
     template <MemPolicy MemoryPolicy, TelPolicy TelemetryPolicy, SafeModePolicy SafeMode,
               mt::MTPolicy MultithreadingPolicy>
     template <typename T, typename... Args>
-    PMM_INLINE T* TLSF<MemoryPolicy, TelemetryPolicy, SafeMode, MultithreadingPolicy>::alloc(Args... args) noexcept
+    PGN_INLINE T* TLSF<MemoryPolicy, TelemetryPolicy, SafeMode, MultithreadingPolicy>::alloc(Args... args) noexcept
     {
         auto rawMemory = malloc(sizeof(T), alignof(T));
         if constexpr (SafeMode == SafeModePolicy::Safe)
@@ -491,10 +491,10 @@ namespace pmm
     template <MemPolicy MemoryPolicy, TelPolicy TelemetryPolicy, SafeModePolicy SafeMode,
               mt::MTPolicy MultithreadingPolicy>
     template <typename T>
-    PMM_INLINE std::span<T> TLSF<MemoryPolicy, TelemetryPolicy, SafeMode, MultithreadingPolicy>::allocV(
+    PGN_INLINE std::span<T> TLSF<MemoryPolicy, TelemetryPolicy, SafeMode, MultithreadingPolicy>::allocV(
         size_t count) noexcept
     {
-        PMM_ASSERT_MSG(count > 0, "[TLSF]: Cannot allocate an array of size 0");
+        PGN_ASSERT_MSG(count > 0, "[TLSF]: Cannot allocate an array of size 0");
         const auto rawMemory = static_cast<T*>(malloc(sizeof(T) * count, alignof(T)));
         if constexpr (SafeMode == SafeModePolicy::Safe)
         {
@@ -511,7 +511,7 @@ namespace pmm
     template <MemPolicy MemoryPolicy, TelPolicy TelemetryPolicy, SafeModePolicy SafeMode,
               mt::MTPolicy MultithreadingPolicy>
     template <typename T>
-    PMM_INLINE void TLSF<MemoryPolicy, TelemetryPolicy, SafeMode, MultithreadingPolicy>::free(T* ptr) noexcept
+    PGN_INLINE void TLSF<MemoryPolicy, TelemetryPolicy, SafeMode, MultithreadingPolicy>::free(T* ptr) noexcept
     {
         if constexpr (!std::is_trivially_destructible_v<T>)
         {
@@ -524,7 +524,7 @@ namespace pmm
     template <MemPolicy MemoryPolicy, TelPolicy TelemetryPolicy, SafeModePolicy SafeMode,
               mt::MTPolicy MultithreadingPolicy>
     template <typename T>
-    PMM_INLINE void TLSF<MemoryPolicy, TelemetryPolicy, SafeMode, MultithreadingPolicy>::freeV(
+    PGN_INLINE void TLSF<MemoryPolicy, TelemetryPolicy, SafeMode, MultithreadingPolicy>::freeV(
         std::span<T> vector) noexcept
     {
         if constexpr (!std::is_trivially_destructible_v<T>)
@@ -540,10 +540,10 @@ namespace pmm
 
     template <MemPolicy MemoryPolicy, TelPolicy TelemetryPolicy, SafeModePolicy SafeMode,
               mt::MTPolicy MultithreadingPolicy>
-    PMM_INLINE constexpr void TLSF<MemoryPolicy, TelemetryPolicy, SafeMode, MultithreadingPolicy>::mfree(
+    PGN_INLINE constexpr void TLSF<MemoryPolicy, TelemetryPolicy, SafeMode, MultithreadingPolicy>::mfree(
         void* pBlock) noexcept
     {
-        PMM_ASSERT_MSG(pBlock != nullptr, "Cannot free a nullptr");
+        PGN_ASSERT_MSG(pBlock != nullptr, "Cannot free a nullptr");
         if constexpr (SafeMode == SafeModePolicy::Safe)
         {
             if (pBlock == nullptr)
@@ -565,13 +565,13 @@ namespace pmm
 
     template <MemPolicy MemoryPolicy, TelPolicy TelemetryPolicy, SafeModePolicy SafeMode,
               mt::MTPolicy MultithreadingPolicy>
-    PMM_INLINE constexpr void* TLSF<MemoryPolicy, TelemetryPolicy, SafeMode, MultithreadingPolicy>::resize(
+    PGN_INLINE constexpr void* TLSF<MemoryPolicy, TelemetryPolicy, SafeMode, MultithreadingPolicy>::resize(
         void* pBuffer, const size_t newSize, const size_t alignment) noexcept
     {
 
-        PMM_ASSERT_MSG(pBuffer != nullptr, "[TLSF]: Cannot resize a nullptr. Use `malloc` for creating a new block");
-        PMM_ASSERT_MSG(newSize > 0, "[TLSF]: Cannot resize to 0 bytes. Use `mfree` for freeing memory.");
-        PMM_ASSERT_MSG(std::has_single_bit(alignment), "[TLSF]: Cannot resize to a non-power of 2 alignment");
+        PGN_ASSERT_MSG(pBuffer != nullptr, "[TLSF]: Cannot resize a nullptr. Use `malloc` for creating a new block");
+        PGN_ASSERT_MSG(newSize > 0, "[TLSF]: Cannot resize to 0 bytes. Use `mfree` for freeing memory.");
+        PGN_ASSERT_MSG(std::has_single_bit(alignment), "[TLSF]: Cannot resize to a non-power of 2 alignment");
 
         if constexpr (SafeMode == SafeModePolicy::Safe)
         {
@@ -594,7 +594,7 @@ namespace pmm
         auto oldSize = reinterpret_cast<Header*>(static_cast<uint8_t*>(pBuffer) - headerOffset)->getSize();
         oldSize -= headerOffset;
 
-        PMM_ASSERT_MSG(pBuffer != nullptr,
+        PGN_ASSERT_MSG(pBuffer != nullptr,
                        "[TLSF]: Cannot resize a zero sized-block. Use `malloc` for creating a new block");
         if constexpr (SafeMode == SafeModePolicy::Safe)
         {
@@ -618,7 +618,7 @@ namespace pmm
 
     template <MemPolicy MemoryPolicy, TelPolicy TelemetryPolicy, SafeModePolicy SafeMode,
               mt::MTPolicy MultithreadingPolicy>
-    PMM_INLINE constexpr void TLSF<MemoryPolicy, TelemetryPolicy, SafeMode, MultithreadingPolicy>::clear() noexcept
+    PGN_INLINE constexpr void TLSF<MemoryPolicy, TelemetryPolicy, SafeMode, MultithreadingPolicy>::clear() noexcept
     {
         // Clear the FL and SL bitmask
         _flBitmap = 0;
@@ -651,7 +651,7 @@ namespace pmm
 
     template <MemPolicy MemoryPolicy, TelPolicy TelemetryPolicy, SafeModePolicy SafeMode,
               mt::MTPolicy MultithreadingPolicy>
-    PMM_INLINE constexpr TLSF<MemoryPolicy, TelemetryPolicy, SafeMode, MultithreadingPolicy>::BitmapIndices TLSF<
+    PGN_INLINE constexpr TLSF<MemoryPolicy, TelemetryPolicy, SafeMode, MultithreadingPolicy>::BitmapIndices TLSF<
         MemoryPolicy, TelemetryPolicy, SafeMode, MultithreadingPolicy>::_mappingInsert(size_t blockSize) noexcept
     {
         // The allocator always hands out memory in 64-byte chunks.
@@ -677,7 +677,7 @@ namespace pmm
 
     template <MemPolicy MemoryPolicy, TelPolicy TelemetryPolicy, SafeModePolicy SafeMode,
               mt::MTPolicy MultithreadingPolicy>
-    PMM_INLINE constexpr TLSF<MemoryPolicy, TelemetryPolicy, SafeMode, MultithreadingPolicy>::BitmapIndices TLSF<
+    PGN_INLINE constexpr TLSF<MemoryPolicy, TelemetryPolicy, SafeMode, MultithreadingPolicy>::BitmapIndices TLSF<
         MemoryPolicy, TelemetryPolicy, SafeMode, MultithreadingPolicy>::_mappingSearch(size_t blockSize) noexcept
     {
         // When allocating a block, we typically round to the next nearest bucket,
@@ -700,7 +700,7 @@ namespace pmm
 
     template <MemPolicy MemoryPolicy, TelPolicy TelemetryPolicy, SafeModePolicy SafeMode,
               mt::MTPolicy MultithreadingPolicy>
-    PMM_INLINE constexpr TLSF<MemoryPolicy, TelemetryPolicy, SafeMode, MultithreadingPolicy>::TLSFFreeNode* TLSF<
+    PGN_INLINE constexpr TLSF<MemoryPolicy, TelemetryPolicy, SafeMode, MultithreadingPolicy>::TLSFFreeNode* TLSF<
         MemoryPolicy, TelemetryPolicy, SafeMode, MultithreadingPolicy>::_searchSuitableBlock(BitmapIndices& index)
         const noexcept
     {
@@ -728,7 +728,7 @@ namespace pmm
         else
         {
             bitmapTemp = _flBitmap & (~0ULL << (index.flIndex + 1));
-            PMM_ASSERT_MSG(bitmapTemp > 0, "Out of memory: No suitable FL bucket.");
+            PGN_ASSERT_MSG(bitmapTemp > 0, "Out of memory: No suitable FL bucket.");
             if constexpr (SafeMode == SafeModePolicy::Safe)
             {
                 if (bitmapTemp == 0)
@@ -741,7 +741,7 @@ namespace pmm
         }
         // Out of range FL and SL index indicate that there is no memory left with
         // that satisfies the FL and SL requirements.
-        PMM_ASSERT_MSG(
+        PGN_ASSERT_MSG(
             nonEmptyFL < FL_SIZE && nonEmptySL < SL_SIZE,
             std::format(
                 "FL and/or SL indices out-of-range.\nProvided\n\tFL: {} and SL: {}.\nDeduced\n\tFL: {} and SL: {}.\n",
@@ -764,11 +764,11 @@ namespace pmm
 
     template <MemPolicy MemoryPolicy, TelPolicy TelemetryPolicy, SafeModePolicy SafeMode,
               mt::MTPolicy MultithreadingPolicy>
-    PMM_INLINE constexpr void TLSF<MemoryPolicy, TelemetryPolicy, SafeMode, MultithreadingPolicy>::_insertBlock(
+    PGN_INLINE constexpr void TLSF<MemoryPolicy, TelemetryPolicy, SafeMode, MultithreadingPolicy>::_insertBlock(
         uint8_t* pBlock, const size_t blockSize) noexcept
     {
         /// Since the function is internal this check is unnecessary but kept for safety.
-        PMM_ASSERT_MSG(pBlock != nullptr && blockSize > 0, "Cannot insert a zero sized or nullptr block.");
+        PGN_ASSERT_MSG(pBlock != nullptr && blockSize > 0, "Cannot insert a zero sized or nullptr block.");
 
         // Get the FL and SL index
         auto index = _mappingInsert(blockSize);
@@ -807,7 +807,7 @@ namespace pmm
 
     template <MemPolicy MemoryPolicy, TelPolicy TelemetryPolicy, SafeModePolicy SafeMode,
               mt::MTPolicy MultithreadingPolicy>
-    PMM_INLINE constexpr TLSF<MemoryPolicy, TelemetryPolicy, SafeMode, MultithreadingPolicy>::Header* TLSF<
+    PGN_INLINE constexpr TLSF<MemoryPolicy, TelemetryPolicy, SafeMode, MultithreadingPolicy>::Header* TLSF<
         MemoryPolicy, TelemetryPolicy, SafeMode, MultithreadingPolicy>::_getHeader(TLSFFreeNode* pNode) noexcept
     {
         // Note: Header is placed below the free node.
@@ -857,7 +857,7 @@ namespace pmm
 
     template <MemPolicy MemoryPolicy, TelPolicy TelemetryPolicy, SafeModePolicy SafeMode,
               mt::MTPolicy MultithreadingPolicy>
-    PMM_INLINE constexpr uint8_t* TLSF<MemoryPolicy, TelemetryPolicy, SafeMode, MultithreadingPolicy>::_mergeNext(
+    PGN_INLINE constexpr uint8_t* TLSF<MemoryPolicy, TelemetryPolicy, SafeMode, MultithreadingPolicy>::_mergeNext(
         uint8_t* pBlock) noexcept
     {
         // To merge with the next block we need to check if the next block is free
@@ -935,7 +935,7 @@ namespace pmm
 
     template <MemPolicy MemoryPolicy, TelPolicy TelemetryPolicy, SafeModePolicy SafeMode,
               mt::MTPolicy MultithreadingPolicy>
-    PMM_INLINE constexpr size_t TLSF<MemoryPolicy, TelemetryPolicy, SafeMode,
+    PGN_INLINE constexpr size_t TLSF<MemoryPolicy, TelemetryPolicy, SafeMode,
                                      MultithreadingPolicy>::_getLargestBlockSize() noexcept
     { // To get the largest block in the allocator
         // we need to find the largest fl and sl index.
@@ -948,4 +948,4 @@ namespace pmm
     }
 
 
-} // namespace pmm
+} // namespace pgn

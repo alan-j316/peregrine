@@ -19,7 +19,7 @@
 #include <span>
 
 
-namespace pmm
+namespace pgn
 {
     /// Forward Declaration
     template <MemPolicy MemoryPolicy, TelPolicy TelemetryPolicy, SafeModePolicy SafeMode,
@@ -31,9 +31,9 @@ namespace pmm
      * @ingroup Peregrine_Allocators
      * @brief Linear memory allocator.
      *
-     * @tparam MemoryPolicy         Memory management type. See @ref pmm::MemPolicy.
+     * @tparam MemoryPolicy         Memory management type. See @ref pgn::MemPolicy.
      * @tparam TelemetryPolicy      Policy indicating whether telemetry is enabled for this allocator.
-     *                              See @ref pmm::TelPolicy. Disabled by default.
+     *                              See @ref pgn::TelPolicy. Disabled by default.
      * @tparam SafeMode             Policy dictating the safety of this allocator. When in safe mode, certain actions
      *                              like `nullptr` resize or free are handled gracefully, in *Release Mode*. Assertions
      *                              acts as safety value in both mode, given *Debug Mode* is enabled. Disabled by
@@ -55,7 +55,7 @@ namespace pmm
          *
          * @warning This allocator is Linear and is NOT thread-safe by default.
          *
-         * @remarks API specialized for @ref pmm::ManagedMemory.
+         * @remarks API specialized for @ref pgn::ManagedMemory.
          */
         constexpr explicit Arena(size_t arenaSize) noexcept
             requires(MemoryPolicy == MemPolicy::Internal);
@@ -72,7 +72,7 @@ namespace pmm
          *
          * @warning This allocator is Linear and is NOT thread-safe by default.
          *
-         * @remarks API specialized for @ref pmm::UnmanagedMemory.
+         * @remarks API specialized for @ref pgn::UnmanagedMemory.
          */
         constexpr explicit Arena(void* pBuffer, size_t bufferSize) noexcept
             requires(MemoryPolicy == MemPolicy::External);
@@ -83,7 +83,7 @@ namespace pmm
          *
          * @note For clearing the Arena, use @ref clear.
          *
-         * @remarks API specialized for @ref pmm::ManagedMemory.
+         * @remarks API specialized for @ref pgn::ManagedMemory.
          */
         constexpr ~Arena() noexcept
             requires(MemoryPolicy == MemPolicy::Internal);
@@ -93,7 +93,7 @@ namespace pmm
          * @brief Arena Destructor.
          * @note User must free the buffer they provided.
          *
-         * @remarks API specialized for @ref pmm::UnmanagedMemory.
+         * @remarks API specialized for @ref pgn::UnmanagedMemory.
          */
         constexpr ~Arena() noexcept
             requires(MemoryPolicy == MemPolicy::External)
@@ -311,15 +311,15 @@ namespace pmm
          * @brief Get the telemetry instance associated with this arena.
          * @return A const reference to the @ref ArenaTelemetry instance.
          */
-        [[nodiscard]] PMM_INLINE constexpr const ArenaTelemetryType<TelemetryPolicy>& getTelemetry() const noexcept
+        [[nodiscard]] PGN_INLINE constexpr const ArenaTelemetryType<TelemetryPolicy>& getTelemetry() const noexcept
         { return _telemetry; };
 
 
     private:
         uint8_t* _buffer;
         uint64_t _size, _offset, _prevOffset;
-        PMM_NO_UNIQUE_ADDR ArenaTelemetryType<TelemetryPolicy> _telemetry{ 0 };
-        PMM_NO_UNIQUE_ADDR mt::MutexType<MultithreadingPolicy> _mutex;
+        PGN_NO_UNIQUE_ADDR ArenaTelemetryType<TelemetryPolicy> _telemetry{ 0 };
+        PGN_NO_UNIQUE_ADDR mt::MutexType<MultithreadingPolicy> _mutex;
 
         /**
          * @brief Align the internal buffer to @p alignment.
@@ -349,7 +349,7 @@ namespace pmm
         template <TelPolicy, MemPolicy>
         friend class MemoryManager; // NOLINT
 
-#ifdef ENABLE_PMM_TESTS
+#ifdef ENABLE_PGN_TESTS
     // FRIEND TEST macros for verifying internal states
     #include <gtest/gtest_prod.h>
 
@@ -392,7 +392,7 @@ namespace pmm
     ///< Ensure that Arena is a monotonic allocator.
     static_assert(MonotonicAllocator<Arena<>>);
 
-} // namespace pmm
+} // namespace pgn
 
 
 #include "Arena.tpp"

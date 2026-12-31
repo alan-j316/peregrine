@@ -17,10 +17,10 @@
 
 
 
-/** Verify that the @ref pmm::constant primitives are initialized to the correct size. */
+/** Verify that the @ref pgn::constant primitives are initialized to the correct size. */
 namespace
 {
-    using namespace pmm::constants;
+    using namespace pgn::constants;
     static_assert(BYTE == 1);
     static_assert(WORD == 2);
     static_assert(DWORD == 4);

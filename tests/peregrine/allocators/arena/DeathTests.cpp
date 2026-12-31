@@ -16,31 +16,31 @@
 
 
 
-#ifdef ENABLE_PMM_DEATH_TESTS
+#ifdef ENABLE_PGN_DEATH_TESTS
 namespace
 {
     /**************************************
      *            TEST SETUP              *
      **************************************/
-    /// @brief Test Fixture for @ref pmm::Arena<UnmanagedMemory> debug assertions.
+    /// @brief Test Fixture for @ref pgn::Arena<UnmanagedMemory> debug assertions.
     class ManagedArenaDeathTests: public testing::Test
     {
     public:
         static constexpr size_t arenaSize{ 4096 };
-        pmm::Arena<> arena{ arenaSize };
+        pgn::Arena<> arena{ arenaSize };
     };
 
 
-    /// @brief Test Fixture for @ref pmm::Arena<UnmanagedMemory> debug assertions.
+    /// @brief Test Fixture for @ref pgn::Arena<UnmanagedMemory> debug assertions.
     class UnmanagedArenaDeathTests: public testing::Test
     {
     public:
         static constexpr size_t arenaSize{ 4096 };
-        pmm::Arena<> arena{ arenaSize };
+        pgn::Arena<> arena{ arenaSize };
     };
 
 
-    /// @brief Test fixture for @ref pmm::Arena debug assertions for alignments.
+    /// @brief Test fixture for @ref pgn::Arena debug assertions for alignments.
     class ArenaAllocAlignmentTests: public testing::TestWithParam<size_t>
     {};
     INSTANTIATE_TEST_SUITE_P(ArenaNonPowersOfTwoAlignment, ArenaAllocAlignmentTests, testing::Values(0, 1, 3, 6, 12));
@@ -55,7 +55,7 @@ namespace
  **************************************/
 
 TEST(ManagedArenaCtorTests, ZeroArenaSize_TriggersAssertionInDebugMode)
-{ EXPECT_DEBUG_DEATH(static_cast<void>(pmm::Arena<pmm::MemPolicy::Internal>{ 0 }), ""); }
+{ EXPECT_DEBUG_DEATH(static_cast<void>(pgn::Arena<pgn::MemPolicy::Internal>{ 0 }), ""); }
 
 TEST_F(ManagedArenaDeathTests, Malloc_ZeroSize_TriggersAssertionInDebugMode)
 { EXPECT_DEBUG_DEATH(static_cast<void>(arena.malloc(0)), ""); }
@@ -67,7 +67,7 @@ TEST_F(ManagedArenaDeathTests, Malloc_SizeGreaterThanArenaSize_TriggersAssertion
 
 TEST_P(ArenaAllocAlignmentTests, Malloc_UnevenAlignment_TriggersAssertionInDebugMode)
 {
-    pmm::Arena arena(512);
+    pgn::Arena arena(512);
     EXPECT_DEBUG_DEATH(static_cast<void>(arena.malloc(12, 12)), "");
 }
 
@@ -142,13 +142,13 @@ TEST_F(ManagedArenaDeathTests, ResizeFast_LargerThanArenaSize_TriggersAssertionI
 TEST(UnmanagedArenaCtorTests, ZeroArenaSize_TriggersAssertionInDebugMode)
 {
     const auto buffer = new uint8_t[512];
-    EXPECT_DEBUG_DEATH(static_cast<void>(pmm::Arena<pmm::MemPolicy::External>(buffer, 0)), "");
+    EXPECT_DEBUG_DEATH(static_cast<void>(pgn::Arena<pgn::MemPolicy::External>(buffer, 0)), "");
     delete[] buffer;
 }
 
 
 TEST(UnmanagedArenaCtorTests, NullptrForBackingBuffer_TriggersAssertionInDebugMode)
-{ EXPECT_DEBUG_DEATH(static_cast<void>(pmm::Arena<pmm::MemPolicy::External>(nullptr, 512)), ""); }
+{ EXPECT_DEBUG_DEATH(static_cast<void>(pgn::Arena<pgn::MemPolicy::External>(nullptr, 512)), ""); }
 
 
 TEST_F(UnmanagedArenaDeathTests, Malloc_ZeroSize_TriggersAssertionInDebugMode)
@@ -162,7 +162,7 @@ TEST_F(UnmanagedArenaDeathTests, Malloc_SizeGreaterThanArenaSize_TriggersAsserti
 TEST_P(ArenaAllocAlignmentTests, UnmanagedArena_Malloc_UnevenAlignment_TriggersAssertionInDebugMode)
 {
     const auto buffer = new uint8_t[512];
-    pmm::Arena<pmm::MemPolicy::External> arena(buffer, 512);
+    pgn::Arena<pgn::MemPolicy::External> arena(buffer, 512);
     EXPECT_DEBUG_DEATH(static_cast<void>(arena.malloc(12, 12)), "");
     delete[] buffer;
 }

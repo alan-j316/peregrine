@@ -14,7 +14,7 @@
 #include "peregrine/utils/Preprocessors.h"
 
 
-namespace pmm
+namespace pgn
 {
     /**************************************
      *          INITIALIZATIONS           *
@@ -22,7 +22,7 @@ namespace pmm
 
     template <MemPolicy MemoryPolicy, TelPolicy TelemetryPolicy, SafeModePolicy SafeMode,
               mt::MTPolicy MultithreadingPolicy>
-    PMM_INLINE constexpr TempArena<MemoryPolicy, TelemetryPolicy, SafeMode, MultithreadingPolicy>::TempArena(
+    PGN_INLINE constexpr TempArena<MemoryPolicy, TelemetryPolicy, SafeMode, MultithreadingPolicy>::TempArena(
         Arena<MemoryPolicy, TelemetryPolicy, SafeMode, MultithreadingPolicy>* pArena) noexcept
         : targetArena(pArena), prevOffset(pArena->_prevOffset), currentOffset(pArena->_offset)
     {}
@@ -30,7 +30,7 @@ namespace pmm
 
     template <MemPolicy MemoryPolicy, TelPolicy TelemetryPolicy, SafeModePolicy SafeMode,
               mt::MTPolicy MultithreadingPolicy>
-    PMM_INLINE constexpr TempArena<MemoryPolicy, TelemetryPolicy, SafeMode, MultithreadingPolicy>::~TempArena() noexcept
+    PGN_INLINE constexpr TempArena<MemoryPolicy, TelemetryPolicy, SafeMode, MultithreadingPolicy>::~TempArena() noexcept
     {
         targetArena->_prevOffset = prevOffset;
         targetArena->_offset     = currentOffset;
@@ -43,14 +43,14 @@ namespace pmm
 
     template <MemPolicy MemoryPolicy, TelPolicy TelemetryPolicy, SafeModePolicy SafeMode,
               mt::MTPolicy MultithreadingPolicy>
-    PMM_INLINE void* TempArena<MemoryPolicy, TelemetryPolicy, SafeMode, MultithreadingPolicy>::malloc(
+    PGN_INLINE void* TempArena<MemoryPolicy, TelemetryPolicy, SafeMode, MultithreadingPolicy>::malloc(
         const size_t bytes, const size_t alignment) const noexcept
     { return targetArena->malloc(bytes, alignment); }
 
 
     template <MemPolicy MemoryPolicy, TelPolicy TelemetryPolicy, SafeModePolicy SafeMode,
               mt::MTPolicy MultithreadingPolicy>
-    PMM_INLINE void* TempArena<MemoryPolicy, TelemetryPolicy, SafeMode, MultithreadingPolicy>::calloc(
+    PGN_INLINE void* TempArena<MemoryPolicy, TelemetryPolicy, SafeMode, MultithreadingPolicy>::calloc(
         size_t count, size_t size) const noexcept
     { return targetArena->calloc(count, size); }
 
@@ -58,7 +58,7 @@ namespace pmm
     template <MemPolicy MemoryPolicy, TelPolicy TelemetryPolicy, SafeModePolicy SafeMode,
               mt::MTPolicy MultithreadingPolicy>
     template <typename T, typename... Args>
-    PMM_INLINE constexpr T* TempArena<MemoryPolicy, TelemetryPolicy, SafeMode, MultithreadingPolicy>::alloc(
+    PGN_INLINE constexpr T* TempArena<MemoryPolicy, TelemetryPolicy, SafeMode, MultithreadingPolicy>::alloc(
         Args... args) noexcept
     { return targetArena->template alloc<T>(args...); }
 
@@ -66,9 +66,9 @@ namespace pmm
     template <MemPolicy MemoryPolicy, TelPolicy TelemetryPolicy, SafeModePolicy SafeMode,
               mt::MTPolicy MultithreadingPolicy>
     template <typename T>
-    PMM_INLINE constexpr std::span<T> TempArena<MemoryPolicy, TelemetryPolicy, SafeMode, MultithreadingPolicy>::allocV(
+    PGN_INLINE constexpr std::span<T> TempArena<MemoryPolicy, TelemetryPolicy, SafeMode, MultithreadingPolicy>::allocV(
         const size_t count) noexcept
     { return targetArena->template allocV<T>(count); }
 
 
-} // namespace pmm
+} // namespace pgn

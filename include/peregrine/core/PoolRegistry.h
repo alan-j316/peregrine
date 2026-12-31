@@ -15,7 +15,7 @@
 
 
 
-namespace pmm
+namespace pgn
 {
     /**
      * @addtogroup Peregrine_Core
@@ -56,7 +56,7 @@ namespace pmm
         /**
          * @brief Create and initialize an instance of @ref Klass type.
          *
-         * @note If PMM_REGISTRY_UNSAFE is defined then release builds won't have
+         * @note If PGN_REGISTRY_UNSAFE is defined then release builds won't have
          *       empty checks and user will have to do the checks manually.
          * @note The call can trigger assertions if the registry is full.
          *
@@ -67,8 +67,8 @@ namespace pmm
         template <typename... Args>
         [[nodiscard]] constexpr Klass* create(Args&&... args) noexcept
         {
-            PMM_ASSERT_MSG(!full(), "[Pool Registry]: No free space left in pool for allocations");
-#ifndef PMM_REGISTRY_UNSAFE
+            PGN_ASSERT_MSG(!full(), "[Pool Registry]: No free space left in pool for allocations");
+#ifndef PGN_REGISTRY_UNSAFE
             // Only return a nullptr if the size is zero is no nullptr is
             if (full())
             {
@@ -226,4 +226,4 @@ namespace pmm
     };
     /** @} */
 
-} // namespace pmm
+} // namespace pgn

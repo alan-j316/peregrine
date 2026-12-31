@@ -9,7 +9,7 @@
  */
 
 
-#define PGN_MEMORY_MANAGER_MEM_POLICY pmm::MemPolicy::Internal
+#define PGN_MEMORY_MANAGER_MEM_POLICY pgn::MemPolicy::Internal
 #include "MemoryManagerTestSetup.h"
 
 #include <atomic>
@@ -20,7 +20,7 @@
 
 namespace
 {
-    using namespace pmm;
+    using namespace pgn;
 
     /// Base test fixture memory manager's multithreaded tests.
     /// @tparam TestMatrix <AllocatorSpec x MemoryPolicy> Test matrix. See @ref test::AllocatorSpecTestMatrix
@@ -93,11 +93,11 @@ namespace
     };
 } // namespace
 
-TYPED_TEST_SUITE(MemoryManagerVariableSizeAllocatorMTTests, pmm::test::MemoryManagerVariableSizeAllocatorTestMatrix,
-                 pmm::test::AllocatorSpecTestMatrixNameGenerator);
+TYPED_TEST_SUITE(MemoryManagerVariableSizeAllocatorMTTests, test::MemoryManagerVariableSizeAllocatorTestMatrix,
+                 test::AllocatorSpecTestMatrixNameGenerator);
 
-TYPED_TEST_SUITE(MemoryManagerBlockAllocatorMTTests, pmm::test::MemoryManagerBlockAllocatorTestMatrix,
-                 pmm::test::AllocatorSpecTestMatrixNameGenerator);
+TYPED_TEST_SUITE(MemoryManagerBlockAllocatorMTTests, test::MemoryManagerBlockAllocatorTestMatrix,
+                 test::AllocatorSpecTestMatrixNameGenerator);
 
 
 
@@ -136,7 +136,6 @@ TYPED_TEST(MemoryManagerVariableSizeAllocatorMTTests, CanBeCreatedInMTEnvironmen
     // Number of successful allocations must match threads * iterations
     EXPECT_EQ(numSuccessfulAllocations, this->THREAD_COUNT * this->ITERATIONS);
 }
-
 
 TYPED_TEST(MemoryManagerVariableSizeAllocatorMTTests, CanBeFreedInAnMTEnvironment)
 {
@@ -180,7 +179,6 @@ TYPED_TEST(MemoryManagerVariableSizeAllocatorMTTests, CanBeFreedInAnMTEnvironmen
     // Memory  allocated must not be null
     EXPECT_NE(nullptr, largeAllocator.malloc(this->BLOCK_SIZE));
 }
-
 
 TYPED_TEST(MemoryManagerVariableSizeAllocatorMTTests, CanBeResizedInAnMTEnvironment)
 {
@@ -232,6 +230,7 @@ TYPED_TEST(MemoryManagerVariableSizeAllocatorMTTests, CanBeResizedInAnMTEnvironm
 }
 
 
+
 /// +---------------------------------------------------------------------------------------+
 /// |                               BLOCK ALLOCATOR TESTS                                   |
 /// +---------------------------------------------------------------------------------------+
@@ -267,7 +266,6 @@ TYPED_TEST(MemoryManagerBlockAllocatorMTTests, CanBeCreatedInMTEnvironment)
     // Number of successful allocations must match threads * iterations
     EXPECT_EQ(numSuccessfulAllocations, this->THREAD_COUNT * this->ITERATIONS);
 }
-
 
 TYPED_TEST(MemoryManagerBlockAllocatorMTTests, CanBeFreedInAnMTEnvironment)
 {
@@ -311,7 +309,6 @@ TYPED_TEST(MemoryManagerBlockAllocatorMTTests, CanBeFreedInAnMTEnvironment)
     // Memory  allocated must not be null
     EXPECT_NE(nullptr, largeAllocator.malloc(this->BLOCK_SIZE));
 }
-
 
 TYPED_TEST(MemoryManagerBlockAllocatorMTTests, CanBeResizedInAnMTEnvironment)
 {

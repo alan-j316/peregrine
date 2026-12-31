@@ -11,7 +11,7 @@
 
 #include <cstddef>
 
-namespace pmm
+namespace pgn
 {
 
     /**
@@ -41,7 +41,7 @@ namespace pmm
 
     /** @} */
 
-} // namespace pmm
+} // namespace pgn
 
 
 #include "Helpers.tpp"

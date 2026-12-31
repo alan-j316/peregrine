@@ -14,13 +14,13 @@
 #include <optional>
 #include <peregrine/Peregrine.h>
 
-using namespace pmm::constants;
+using namespace pgn::constants;
 
 class InternalMemoryManagerTests: public testing::Test
 {
 public:
     static constexpr size_t SIZE = 100_MB;
-    pmm::MemoryManager<> manager{ SIZE };
+    pgn::MemoryManager<> manager{ SIZE };
 };
 
 
@@ -29,13 +29,13 @@ class ExternalMemoryManagerTests: public testing::Test
 public:
     static constexpr size_t SIZE = 100_MB;
     uint8_t* managerBuffer       = new uint8_t[SIZE];
-    pmm::MemoryManager<pmm::TelPolicy::Enabled, pmm::MemPolicy::External> manager{ managerBuffer, SIZE };
+    pgn::MemoryManager<pgn::TelPolicy::Enabled, pgn::MemPolicy::External> manager{ managerBuffer, SIZE };
 
     ~ExternalMemoryManagerTests() override { delete[] managerBuffer; }
 };
 
 
-namespace pmm::test
+namespace pgn::test
 {
 
     // NOTE: All memory allocator created from memory manager uses external memory policy as
@@ -308,4 +308,4 @@ namespace pmm::test
         AllocatorSpecTestMatrix<MTPoolSpec, MemPolicy::External>,
         AllocatorSpecTestMatrix<SafeMTPoolSpec, MemPolicy::External>>;
 
-} // namespace pmm::test
+} // namespace pgn::test

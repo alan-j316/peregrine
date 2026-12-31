@@ -18,7 +18,7 @@
 #include <span>
 #include <utility>
 
-namespace pmm
+namespace pgn
 {
 
     /**************************************
@@ -27,7 +27,7 @@ namespace pmm
 
     template <MemPolicy MemoryPolicy, TelPolicy TelemetryPolicy, SafeModePolicy SafeMode,
               mt::MTPolicy MultithreadingPolicy>
-    PMM_INLINE constexpr Arena<MemoryPolicy, TelemetryPolicy, SafeMode, MultithreadingPolicy>::Arena(
+    PGN_INLINE constexpr Arena<MemoryPolicy, TelemetryPolicy, SafeMode, MultithreadingPolicy>::Arena(
         const size_t arenaSize) noexcept
         requires(MemoryPolicy == MemPolicy::Internal)
         : _buffer(static_cast<uint8_t*>(memAlloc(arenaSize))),
@@ -36,12 +36,12 @@ namespace pmm
           _prevOffset(0),
           _telemetry{ getArenaTelemetryInstance<TelemetryPolicy>(arenaSize) },
           _mutex{}
-    { PMM_ASSERT_MSG(arenaSize > 0, "Cannot allocate zero size arena"); }
+    { PGN_ASSERT_MSG(arenaSize > 0, "Cannot allocate zero size arena"); }
 
 
     template <MemPolicy MemoryPolicy, TelPolicy TelemetryPolicy, SafeModePolicy SafeMode,
               mt::MTPolicy MultithreadingPolicy>
-    PMM_INLINE constexpr Arena<MemoryPolicy, TelemetryPolicy, SafeMode, MultithreadingPolicy>::Arena(
+    PGN_INLINE constexpr Arena<MemoryPolicy, TelemetryPolicy, SafeMode, MultithreadingPolicy>::Arena(
         void* pBuffer, const size_t bufferSize) noexcept
         requires(MemoryPolicy == MemPolicy::External)
         : _buffer(static_cast<uint8_t*>(pBuffer)),
@@ -51,21 +51,21 @@ namespace pmm
           _telemetry{ getArenaTelemetryInstance<TelemetryPolicy>(bufferSize) },
           _mutex{}
     {
-        PMM_ASSERT_MSG(pBuffer != nullptr, "Backing buffer cannot be a nullptr");
-        PMM_ASSERT_MSG(bufferSize > 0, "Cannot allocate zero size arena");
+        PGN_ASSERT_MSG(pBuffer != nullptr, "Backing buffer cannot be a nullptr");
+        PGN_ASSERT_MSG(bufferSize > 0, "Cannot allocate zero size arena");
     }
 
 
     template <MemPolicy MemoryPolicy, TelPolicy TelemetryPolicy, SafeModePolicy SafeMode,
               mt::MTPolicy MultithreadingPolicy>
-    PMM_INLINE constexpr Arena<MemoryPolicy, TelemetryPolicy, SafeMode, MultithreadingPolicy>::~Arena() noexcept
+    PGN_INLINE constexpr Arena<MemoryPolicy, TelemetryPolicy, SafeMode, MultithreadingPolicy>::~Arena() noexcept
         requires(MemoryPolicy == MemPolicy::Internal)
     { memFree(_buffer, _size); }
 
 
     template <MemPolicy MemoryPolicy, TelPolicy TelemetryPolicy, SafeModePolicy SafeMode,
               mt::MTPolicy MultithreadingPolicy>
-    PMM_INLINE constexpr Arena<MemoryPolicy, TelemetryPolicy, SafeMode, MultithreadingPolicy>::Arena(
+    PGN_INLINE constexpr Arena<MemoryPolicy, TelemetryPolicy, SafeMode, MultithreadingPolicy>::Arena(
         Arena&& arena) noexcept
         : _buffer{ std::exchange(arena._buffer, nullptr) },
           _size{ arena._size },
@@ -78,7 +78,7 @@ namespace pmm
 
     template <MemPolicy MemoryPolicy, TelPolicy TelemetryPolicy, SafeModePolicy SafeMode,
               mt::MTPolicy MultithreadingPolicy>
-    PMM_INLINE constexpr Arena<MemoryPolicy, TelemetryPolicy, SafeMode, MultithreadingPolicy>& Arena<
+    PGN_INLINE constexpr Arena<MemoryPolicy, TelemetryPolicy, SafeMode, MultithreadingPolicy>& Arena<
         MemoryPolicy, TelemetryPolicy, SafeMode, MultithreadingPolicy>::operator=(Arena&& arena) noexcept
     {
         // For self assignment return the current arena.
@@ -104,21 +104,21 @@ namespace pmm
 
     template <MemPolicy MemoryPolicy, TelPolicy TelemetryPolicy, SafeModePolicy SafeMode,
               mt::MTPolicy MultithreadingPolicy>
-    PMM_INLINE constexpr size_t Arena<MemoryPolicy, TelemetryPolicy, SafeMode, MultithreadingPolicy>::freeSize()
+    PGN_INLINE constexpr size_t Arena<MemoryPolicy, TelemetryPolicy, SafeMode, MultithreadingPolicy>::freeSize()
         const noexcept
     { return _size - _offset; }
 
 
     template <MemPolicy MemoryPolicy, TelPolicy TelemetryPolicy, SafeModePolicy SafeMode,
               mt::MTPolicy MultithreadingPolicy>
-    PMM_INLINE constexpr size_t Arena<MemoryPolicy, TelemetryPolicy, SafeMode, MultithreadingPolicy>::usedSize()
+    PGN_INLINE constexpr size_t Arena<MemoryPolicy, TelemetryPolicy, SafeMode, MultithreadingPolicy>::usedSize()
         const noexcept
     { return _offset; }
 
 
     template <MemPolicy MemoryPolicy, TelPolicy TelemetryPolicy, SafeModePolicy SafeMode,
               mt::MTPolicy MultithreadingPolicy>
-    PMM_INLINE constexpr size_t Arena<MemoryPolicy, TelemetryPolicy, SafeMode, MultithreadingPolicy>::size()
+    PGN_INLINE constexpr size_t Arena<MemoryPolicy, TelemetryPolicy, SafeMode, MultithreadingPolicy>::size()
         const noexcept
     { return _size; }
 
@@ -129,11 +129,11 @@ namespace pmm
      */
     template <MemPolicy MemoryPolicy, TelPolicy TelemetryPolicy, SafeModePolicy SafeMode,
               mt::MTPolicy MultithreadingPolicy>
-    PMM_INLINE void Arena<MemoryPolicy, TelemetryPolicy, SafeMode, MultithreadingPolicy>::_alignForward(
+    PGN_INLINE void Arena<MemoryPolicy, TelemetryPolicy, SafeMode, MultithreadingPolicy>::_alignForward(
         const size_t alignment) noexcept
     {
         // To make sure alignment is the power of 2
-        PMM_ASSERT_MSG(std::has_single_bit(alignment), "Alignment must be a power of 2");
+        PGN_ASSERT_MSG(std::has_single_bit(alignment), "Alignment must be a power of 2");
         // Base address of the pointer
         const auto absoluteBaseAddress = reinterpret_cast<uintptr_t>(_buffer);
 
@@ -160,7 +160,7 @@ namespace pmm
 
     template <MemPolicy MemoryPolicy, TelPolicy TelemetryPolicy, SafeModePolicy SafeMode,
               mt::MTPolicy MultithreadingPolicy>
-    PMM_INLINE void* Arena<MemoryPolicy, TelemetryPolicy, SafeMode, MultithreadingPolicy>::malloc(
+    PGN_INLINE void* Arena<MemoryPolicy, TelemetryPolicy, SafeMode, MultithreadingPolicy>::malloc(
         const size_t size, const size_t alignment) noexcept
     {
         if constexpr (MultithreadingPolicy == mt::MTPolicy::SpinLock)
@@ -177,10 +177,10 @@ namespace pmm
 
     template <MemPolicy MemoryPolicy, TelPolicy TelemetryPolicy, SafeModePolicy SafeMode,
               mt::MTPolicy MultithreadingPolicy>
-    PMM_INLINE void* Arena<MemoryPolicy, TelemetryPolicy, SafeMode, MultithreadingPolicy>::calloc(
+    PGN_INLINE void* Arena<MemoryPolicy, TelemetryPolicy, SafeMode, MultithreadingPolicy>::calloc(
         const size_t count, const size_t size) noexcept
     {
-        PMM_ASSERT_MSG(size * count <= freeSize(), "[Arena]: Exceeded allocation capacity.");
+        PGN_ASSERT_MSG(size * count <= freeSize(), "[Arena]: Exceeded allocation capacity.");
         const auto pRaw = malloc(size * count);
         if constexpr (SafeMode == SafeModePolicy::Safe)
         {
@@ -197,7 +197,7 @@ namespace pmm
     template <MemPolicy MemoryPolicy, TelPolicy TelemetryPolicy, SafeModePolicy SafeMode,
               mt::MTPolicy MultithreadingPolicy>
     template <typename T, typename... Args>
-    PMM_INLINE T* Arena<MemoryPolicy, TelemetryPolicy, SafeMode, MultithreadingPolicy>::alloc(Args... args) noexcept
+    PGN_INLINE T* Arena<MemoryPolicy, TelemetryPolicy, SafeMode, MultithreadingPolicy>::alloc(Args... args) noexcept
     {
         // Allocate memory in the arena.
         void* pRaw = malloc(sizeof(T), alignof(T));
@@ -218,7 +218,7 @@ namespace pmm
     template <MemPolicy MemoryPolicy, TelPolicy TelemetryPolicy, SafeModePolicy SafeMode,
               mt::MTPolicy MultithreadingPolicy>
     template <typename T>
-    PMM_INLINE std::span<T> Arena<MemoryPolicy, TelemetryPolicy, SafeMode, MultithreadingPolicy>::allocV(
+    PGN_INLINE std::span<T> Arena<MemoryPolicy, TelemetryPolicy, SafeMode, MultithreadingPolicy>::allocV(
         size_t count) noexcept
     {
         if constexpr (SafeMode == SafeModePolicy::Safe)
@@ -234,7 +234,7 @@ namespace pmm
 
     template <MemPolicy MemoryPolicy, TelPolicy TelemetryPolicy, SafeModePolicy SafeMode,
               mt::MTPolicy MultithreadingPolicy>
-    PMM_INLINE void Arena<MemoryPolicy, TelemetryPolicy, SafeMode, MultithreadingPolicy>::clear() noexcept
+    PGN_INLINE void Arena<MemoryPolicy, TelemetryPolicy, SafeMode, MultithreadingPolicy>::clear() noexcept
     {
         _offset     = 0;
         _prevOffset = _offset;
@@ -245,18 +245,18 @@ namespace pmm
 
     template <MemPolicy MemoryPolicy, TelPolicy TelemetryPolicy, SafeModePolicy SafeMode,
               mt::MTPolicy MultithreadingPolicy>
-    PMM_INLINE void Arena<MemoryPolicy, TelemetryPolicy, SafeMode, MultithreadingPolicy>::zeroOut() const noexcept
+    PGN_INLINE void Arena<MemoryPolicy, TelemetryPolicy, SafeMode, MultithreadingPolicy>::zeroOut() const noexcept
     { std::memset(_buffer, 0, _size); }
 
 
     template <MemPolicy MemoryPolicy, TelPolicy TelemetryPolicy, SafeModePolicy SafeMode,
               mt::MTPolicy MultithreadingPolicy>
-    PMM_INLINE void* Arena<MemoryPolicy, TelemetryPolicy, SafeMode, MultithreadingPolicy>::resize(
+    PGN_INLINE void* Arena<MemoryPolicy, TelemetryPolicy, SafeMode, MultithreadingPolicy>::resize(
         void* pOldMemory, const size_t oldSize, const size_t newSize, const size_t alignment) noexcept
     {
-        PMM_ASSERT_MSG(pOldMemory != nullptr, "Cannot resize a nullptr. Use alloc* variants for fresh allocations.");
-        PMM_ASSERT_MSG(oldSize != 0, "Cannot resize 0 bytes of memory.");
-        PMM_ASSERT_MSG(newSize != 0, "Cannot resize to 0 bytes. Arena does not support individual frees.");
+        PGN_ASSERT_MSG(pOldMemory != nullptr, "Cannot resize a nullptr. Use alloc* variants for fresh allocations.");
+        PGN_ASSERT_MSG(oldSize != 0, "Cannot resize 0 bytes of memory.");
+        PGN_ASSERT_MSG(newSize != 0, "Cannot resize to 0 bytes. Arena does not support individual frees.");
 
         if constexpr (SafeMode == SafeModePolicy::Safe)
         {
@@ -287,14 +287,14 @@ namespace pmm
 
     template <MemPolicy MemoryPolicy, TelPolicy TelemetryPolicy, SafeModePolicy SafeMode,
               mt::MTPolicy MultithreadingPolicy>
-    PMM_INLINE void* Arena<MemoryPolicy, TelemetryPolicy, SafeMode, MultithreadingPolicy>::resizeFast(
+    PGN_INLINE void* Arena<MemoryPolicy, TelemetryPolicy, SafeMode, MultithreadingPolicy>::resizeFast(
         const void* pOldMemory, const size_t oldSize, const size_t newSize, const size_t alignment)
     {
-        PMM_ASSERT_MSG(
+        PGN_ASSERT_MSG(
             pOldMemory != nullptr,
             "Cannot resize a nullptr. If you want to allocate memory, use alloc<Type>, allocBytes, or allocV instead.");
-        PMM_ASSERT_MSG(oldSize != 0, "Cannot resize 0 bytes of memory.");
-        PMM_ASSERT_MSG(newSize != 0, "Cannot resize to 0 size. Use `free` to deallocate memory.");
+        PGN_ASSERT_MSG(oldSize != 0, "Cannot resize 0 bytes of memory.");
+        PGN_ASSERT_MSG(newSize != 0, "Cannot resize to 0 size. Use `free` to deallocate memory.");
         if constexpr (SafeMode == SafeModePolicy::Safe)
         {
             if (pOldMemory == nullptr || oldSize == 0 || newSize == 0 || !std::has_single_bit(alignment))
@@ -323,11 +323,11 @@ namespace pmm
 
     template <MemPolicy MemoryPolicy, TelPolicy TelemetryPolicy, SafeModePolicy SafeMode,
               mt::MTPolicy MultithreadingPolicy>
-    PMM_INLINE void* Arena<MemoryPolicy, TelemetryPolicy, SafeMode, MultithreadingPolicy>::_mallocInternal(
+    PGN_INLINE void* Arena<MemoryPolicy, TelemetryPolicy, SafeMode, MultithreadingPolicy>::_mallocInternal(
         const size_t size, const size_t alignment) noexcept
     {
         _alignForward(alignment);
-        PMM_ASSERT_MSG(size > 0 && _size >= _offset + size, "Arena: Not Enough Memory");
+        PGN_ASSERT_MSG(size > 0 && _size >= _offset + size, "Arena: Not Enough Memory");
         if constexpr (SafeMode == SafeModePolicy::Safe)
         {
             if (size == 0 || _offset + size > _size)
@@ -349,7 +349,7 @@ namespace pmm
               mt::MTPolicy MultithreadingPolicy>
 
 
-    PMM_INLINE void* Arena<MemoryPolicy, TelemetryPolicy, SafeMode, MultithreadingPolicy>::_resizeInternal(
+    PGN_INLINE void* Arena<MemoryPolicy, TelemetryPolicy, SafeMode, MultithreadingPolicy>::_resizeInternal(
         void* pOldMemory, const size_t oldSize, const size_t newSize, const size_t alignment) noexcept
     {
         // Check whether the old memory is the last allocation we made
@@ -381,7 +381,7 @@ namespace pmm
         // The memory exists else where in the arena, so create a new byte chunk
         // copy the existing data and return it
         // @note: This leaves a "hole" where the previous allocation was
-        PMM_ASSERT_MSG(_size >= _offset + newSize, "Not enough memory for resize");
+        PGN_ASSERT_MSG(_size >= _offset + newSize, "Not enough memory for resize");
         if constexpr (SafeMode == SafeModePolicy::Safe)
         {
             if (_offset + newSize > _size)
@@ -395,4 +395,4 @@ namespace pmm
         return pNewLocation;
     }
 
-} // namespace pmm
+} // namespace pgn

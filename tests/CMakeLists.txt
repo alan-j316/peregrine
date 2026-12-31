@@ -1,4 +1,4 @@
-message(STATUS "[Peregrine]: Unit Tests Enabled(PMM_TESTS).")
+message(STATUS "[Peregrine]: Unit Tests Enabled(PGN_TESTS).")
 add_executable(PeregrineTests)
 add_executable(PeregrineDeathTests)
 
@@ -22,13 +22,13 @@ target_link_libraries(
 
 # Enable death tests only in debug mode
 target_compile_definitions(PeregrineTestSetup INTERFACE
-        $<$<CONFIG:Debug>:ENABLE_PMM_DEATH_TESTS>
+        $<$<CONFIG:Debug>:ENABLE_PGN_DEATH_TESTS>
 )
 
 
 # Enables GTest's Friend tests
 # Unless the consuming application has GTest imported, DON'T enable this!!
-target_compile_definitions(PeregrineTestSetup INTERFACE ENABLE_PMM_TESTS ENABLE_PMM_TELEMETRY)
+target_compile_definitions(PeregrineTestSetup INTERFACE ENABLE_PGN_TESTS ENABLE_PGN_TELEMETRY)
 
 
 target_include_directories(

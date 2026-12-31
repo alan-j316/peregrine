@@ -13,16 +13,16 @@
 #include "Memory.h"
 
 
-#ifdef PMM_PLATFORM_GENERIC
+#ifdef PGN_PLATFORM_GENERIC
 
     #include <cstdlib>
     #include <cstring>
 
-namespace pmm
+namespace pgn
 {
     void* memAlloc(const size_t byteSize) noexcept // NOLINT(bugprone-exception-escape)
     {
-        PMM_ASSERT_MSG(byteSize > 0, "Cannot allocate 0 bytes!");
+        PGN_ASSERT_MSG(byteSize > 0, "Cannot allocate 0 bytes!");
         auto buffer = std::malloc(byteSize);
         return memset(buffer, 0, byteSize);
     }
@@ -43,6 +43,6 @@ namespace pmm
         return MemoryDetails{ .pageSize = 4096, .granularity = 4096 };
     }
 
-} // namespace pmm
+} // namespace pgn
 
 #endif

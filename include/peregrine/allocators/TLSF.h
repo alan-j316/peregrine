@@ -22,16 +22,16 @@
 #include <cstdint>
 
 
-namespace pmm
+namespace pgn
 {
     /**
      * @ingroup Peregrine_Allocators
      *
      * @brief Constant time dynamic memory allocator(Two Level Segregated Fit).
      *
-     * @tparam MemoryPolicy         Memory management type. See @ref pmm::MemPolicy.
+     * @tparam MemoryPolicy         Memory management type. See @ref pgn::MemPolicy.
      * @tparam TelemetryPolicy      Policy indicating whether telemetry is enabled for this allocator.
-     *                              See @ref pmm::TelPolicy. Disabled by default.
+     *                              See @ref pgn::TelPolicy. Disabled by default.
      * @tparam SafeMode             Policy dictating the safety of this allocator. When in safe mode, certain actions
      *                              like `nullptr` resize or free are handled gracefully, in *Release Mode*. Assertions
      *                              acts as safety value in both mode, given *Debug Mode* is enabled. Disabled by
@@ -80,30 +80,30 @@ namespace pmm
 
 
             /// Return whether the current block is free.
-            [[nodiscard]] PMM_INLINE constexpr bool isFree() const noexcept
+            [[nodiscard]] PGN_INLINE constexpr bool isFree() const noexcept
             { return (sizeWithFlags & MASK_FREE) == MASK_FREE; }
             /// Return whether the previous block is free.
-            [[nodiscard]] PMM_INLINE constexpr bool isPrevFree() const noexcept
+            [[nodiscard]] PGN_INLINE constexpr bool isPrevFree() const noexcept
             {
                 // Previous block is free if bit before MSB is 01
                 return (sizeWithFlags & MASK_PREV_FREE) == MASK_PREV_FREE;
             }
             /// Return the true size of the block.
-            [[nodiscard]] PMM_INLINE constexpr size_t getSize() const noexcept { return sizeWithFlags & MASK_SIZE; }
+            [[nodiscard]] PGN_INLINE constexpr size_t getSize() const noexcept { return sizeWithFlags & MASK_SIZE; }
 
             /// Set the size of the block to @p size.
-            PMM_INLINE constexpr void setSize(const size_t size) noexcept
+            PGN_INLINE constexpr void setSize(const size_t size) noexcept
             { sizeWithFlags = size | (sizeWithFlags & MASK_FLAGS); }
 
             /// Mark the block as free.
-            PMM_INLINE constexpr void markFree() noexcept
+            PGN_INLINE constexpr void markFree() noexcept
             {
                 // To mark a block as free we need to turn on the LSB
                 // so we just or the sizeWithFlag with 1
                 sizeWithFlags |= FREE_MAN_BIT;
             }
             /// Mark the block as used.
-            PMM_INLINE constexpr void markUsed() noexcept
+            PGN_INLINE constexpr void markUsed() noexcept
             {
                 // To mark a block as used we need to turn off the LSB
                 // so we and it the binary equivalent of 0b1111...1110
@@ -113,7 +113,7 @@ namespace pmm
             /// Mark the block previous as free.
             /// @note This doesn't manipulate the previous memory address, but only updates
             ///       internal state of current block.
-            PMM_INLINE constexpr void markPrevFree() noexcept
+            PGN_INLINE constexpr void markPrevFree() noexcept
             {
                 // We can't directly manipulate the free bits so we need to mask that bit and update it to
                 // 1 such that 0bxxxx...xxxx0x | 0b0000...000010 -> 0bxxxx...xxxx1x
@@ -123,7 +123,7 @@ namespace pmm
             /// Mark the block as used.
             /// @note This doesn't manipulate the previous memory address, but only updates
             ///       internal state of current block.
-            PMM_INLINE constexpr void markPrevUsed() noexcept
+            PGN_INLINE constexpr void markPrevUsed() noexcept
             {
                 // We can't directly manipulate the free bits so we need to mask that bit and update it to
                 // 1 such that 0bxxxx...xxxx1x & 0b1111...111101 -> 0bxxxx...xxxx0x
@@ -160,7 +160,7 @@ namespace pmm
          * @param[in] pBuffer The buffer to use for allocations.
          * @param[in] size    The size of the buffer, which will also acts as the allocator's size.
          *
-         * @remarks API specialized for @ref pmm::UnmanagedMemory.
+         * @remarks API specialized for @ref pgn::UnmanagedMemory.
          */
         constexpr TLSF(void* pBuffer, size_t size) noexcept
             requires(MemoryPolicy == MemPolicy::External);
@@ -173,7 +173,7 @@ namespace pmm
          *                          Will not be the true usable size due internal paddings
          *                          for headers and alignment.
          *
-         * @remarks API specialized for @ref pmm::ManagedMemory.
+         * @remarks API specialized for @ref pgn::ManagedMemory.
          */
         explicit constexpr TLSF(size_t allocatorSize) noexcept
             requires(MemoryPolicy == MemPolicy::Internal);
@@ -225,7 +225,7 @@ namespace pmm
          *
          * @warning Will not free the backing buffer since it is managed by the user.
          *
-         * @remarks API specialized for @ref pmm::UnmanagedMemory.
+         * @remarks API specialized for @ref pgn::UnmanagedMemory.
          */
         constexpr ~TLSF() noexcept
             requires(MemoryPolicy == MemPolicy::External)
@@ -238,7 +238,7 @@ namespace pmm
          * @note For clearing the TLSF allocator use @ref clear or
          *       use @ref mfree / @ref free / @ref freeV to free individual allocations.
          *
-         * @remarks API specialized for @ref pmm::ManagedMemory.
+         * @remarks API specialized for @ref pgn::ManagedMemory.
          */
         constexpr ~TLSF() noexcept
             requires(MemoryPolicy == MemPolicy::Internal);
@@ -409,8 +409,8 @@ namespace pmm
         // NOLINTNEXTLINE
         TLSFFreeNode* _freeList[FL_SIZE][SL_SIZE]; /// Free-list
 
-        PMM_NO_UNIQUE_ADDR TLSFTelemetryType<TelemetryPolicy> _telemetry;
-        PMM_NO_UNIQUE_ADDR mt::MutexType<MultithreadingPolicy> _mutex;
+        PGN_NO_UNIQUE_ADDR TLSFTelemetryType<TelemetryPolicy> _telemetry;
+        PGN_NO_UNIQUE_ADDR mt::MutexType<MultithreadingPolicy> _mutex;
 
         // For freeing the allocators from memory manager
         template <TelPolicy, MemPolicy>
@@ -526,7 +526,7 @@ namespace pmm
 
 
 
-#ifdef ENABLE_PMM_TESTS
+#ifdef ENABLE_PGN_TESTS
     // FRIEND TEST macros for verifying internal states
     #include <gtest/gtest_prod.h>
 
@@ -606,6 +606,6 @@ namespace pmm
 #endif
     };
 
-} // namespace pmm
+} // namespace pgn
 
 #include "TLSF.tpp"

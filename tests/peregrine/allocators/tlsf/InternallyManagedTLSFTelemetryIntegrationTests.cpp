@@ -28,18 +28,18 @@ namespace
     /**************************************
      *            TEST SETUP              *
      **************************************/
-    using namespace pmm::constants;
+    using namespace pgn::constants;
 
     /**
-     * @brief Test fixture for managed @ref pmm::TLSF.
+     * @brief Test fixture for managed @ref pgn::TLSF.
      */
     class InternallyManagedTLSFTelemetryIntegrationTests: public testing::Test
     {
     public:
         static constexpr size_t tlsfSize{ 2_MB };
-        pmm::TLSF<pmm::MemPolicy::Internal, pmm::TelPolicy::Enabled> tlsf{ tlsfSize };
-        using Offset_t = pmm::TLSF<pmm::MemPolicy::Internal, pmm::TelPolicy::Enabled>::HeaderOffsetType;
-        using Header   = pmm::TLSF<pmm::MemPolicy::Internal, pmm::TelPolicy::Enabled>::Header;
+        pgn::TLSF<pgn::MemPolicy::Internal, pgn::TelPolicy::Enabled> tlsf{ tlsfSize };
+        using Offset_t = pgn::TLSF<pgn::MemPolicy::Internal, pgn::TelPolicy::Enabled>::HeaderOffsetType;
+        using Header   = pgn::TLSF<pgn::MemPolicy::Internal, pgn::TelPolicy::Enabled>::Header;
     };
 } // namespace
 
@@ -55,18 +55,18 @@ namespace
 
 TEST_F(InternallyManagedTLSFTelemetryIntegrationTests, EnabledTelemetry_ReturnsRealTelemetry)
 {
-    [[maybe_unused]] const pmm::TLSF<pmm::MemPolicy::Internal, pmm::TelPolicy::Enabled> telemetryEnabledTLSF(512);
+    [[maybe_unused]] const pgn::TLSF<pgn::MemPolicy::Internal, pgn::TelPolicy::Enabled> telemetryEnabledTLSF(512);
     [[maybe_unused]] auto telemetry = telemetryEnabledTLSF.getTelemetry();
-    const bool result               = std::is_same_v<decltype(telemetry), pmm::TLSFTelemetry>;
+    const bool result               = std::is_same_v<decltype(telemetry), pgn::TLSFTelemetry>;
     EXPECT_TRUE(result);
 }
 
 
 TEST_F(InternallyManagedTLSFTelemetryIntegrationTests, DisabledTelemetry_ReturnsDummyTelemetry)
 {
-    [[maybe_unused]] const pmm::TLSF<pmm::MemPolicy::Internal, pmm::TelPolicy::Disabled> telemetryDisabledTLSF(512);
+    [[maybe_unused]] const pgn::TLSF<pgn::MemPolicy::Internal, pgn::TelPolicy::Disabled> telemetryDisabledTLSF(512);
     [[maybe_unused]] auto telemetry = telemetryDisabledTLSF.getTelemetry();
-    const bool result               = std::is_same_v<decltype(telemetry), pmm::DummyTLSFTelemetry>;
+    const bool result               = std::is_same_v<decltype(telemetry), pgn::DummyTLSFTelemetry>;
     EXPECT_TRUE(result);
 }
 
@@ -99,7 +99,7 @@ TEST_F(InternallyManagedTLSFTelemetryIntegrationTests, MoveCtor_MovesTelemetry)
     // DON'T get by reference as it will change internally
     const auto telemetry = tlsf.getTelemetry();
 
-    const pmm::TLSF<pmm::MemPolicy::Internal, pmm::TelPolicy::Enabled> tlsf2 = std::move(tlsf);
+    const pgn::TLSF<pgn::MemPolicy::Internal, pgn::TelPolicy::Enabled> tlsf2 = std::move(tlsf);
 
     // Checking for telemetry equality
     EXPECT_EQ(telemetry.getActiveAllocations(), tlsf2.getTelemetry().getActiveAllocations());
@@ -128,7 +128,7 @@ TEST_F(InternallyManagedTLSFTelemetryIntegrationTests, MoveAssign_MovesTelemetry
     // DON'T get by reference as it will change internally
     const auto telemetry = tlsf.getTelemetry();
 
-    pmm::TLSF<pmm::MemPolicy::Internal, pmm::TelPolicy::Enabled> tlsf2(256);
+    pgn::TLSF<pgn::MemPolicy::Internal, pgn::TelPolicy::Enabled> tlsf2(256);
     tlsf2 = std::move(tlsf);
 
     // Checking for telemetry equality

@@ -12,7 +12,7 @@
 #include "../utils/Preprocessors.h"
 #include "Memory.h"
 
-#ifdef PMM_PLATFORM_WINDOWS
+#ifdef PGN_PLATFORM_WINDOWS
     #ifndef WIN32_LEAN_AND_MEAN
         #define WIN32_LEAN_AND_MEAN
     #endif
@@ -21,12 +21,12 @@
     #endif
     #include <Windows.h>
 
-namespace pmm
+namespace pgn
 {
 
     void* memAlloc(const size_t byteSize) noexcept // NOLINT(bugprone-exception-escape)
     {
-        PMM_ASSERT_MSG(byteSize > 0, "Cannot allocate 0 bytes!");
+        PGN_ASSERT_MSG(byteSize > 0, "Cannot allocate 0 bytes!");
         return VirtualAlloc(nullptr, byteSize, MEM_RESERVE | MEM_COMMIT, PAGE_READWRITE);
     }
 
@@ -50,6 +50,6 @@ namespace pmm
     }
 
 
-} // namespace pmm
+} // namespace pgn
 
 #endif

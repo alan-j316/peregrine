@@ -18,7 +18,7 @@
 #include <type_traits>
 
 
-namespace pmm
+namespace pgn
 {
     /// @addtogroup Peregrine_Alias
     /// @{
@@ -265,4 +265,4 @@ namespace pmm
 
     /// @} Peregrine_Alias
 
-} // namespace pmm
+} // namespace pgn

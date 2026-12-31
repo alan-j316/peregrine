@@ -20,12 +20,12 @@
 #include <type_traits>
 
 
-namespace pmm
+namespace pgn
 {
 
     template <StackPolicy Type, MemPolicy MemoryPolicy, TelPolicy TelemetryPolicy, SafeModePolicy SafeMode,
               mt::MTPolicy MultithreadingPolicy>
-    PMM_INLINE constexpr Stack<Type, MemoryPolicy, TelemetryPolicy, SafeMode, MultithreadingPolicy>::Stack(
+    PGN_INLINE constexpr Stack<Type, MemoryPolicy, TelemetryPolicy, SafeMode, MultithreadingPolicy>::Stack(
         const size_t stackSize) noexcept
         requires(MemoryPolicy == MemPolicy::Internal)
         : _buffer{ static_cast<uint8_t*>(memAlloc(stackSize)) },
@@ -33,12 +33,12 @@ namespace pmm
           _prevOffset{},
           _telemetry{ getStackTelemetryInstance<TelemetryPolicy>(stackSize) },
           _mutex{}
-    { PMM_ASSERT_MSG(stackSize > 0, "Cannot allocate a zero size stack"); }
+    { PGN_ASSERT_MSG(stackSize > 0, "Cannot allocate a zero size stack"); }
 
 
     template <StackPolicy Type, MemPolicy MemoryPolicy, TelPolicy TelemetryPolicy, SafeModePolicy SafeMode,
               mt::MTPolicy MultithreadingPolicy>
-    PMM_INLINE constexpr Stack<Type, MemoryPolicy, TelemetryPolicy, SafeMode, MultithreadingPolicy>::Stack(
+    PGN_INLINE constexpr Stack<Type, MemoryPolicy, TelemetryPolicy, SafeMode, MultithreadingPolicy>::Stack(
         void* pBuffer, const size_t bufferSize) noexcept
         requires(MemoryPolicy == MemPolicy::External)
         : _buffer{ static_cast<uint8_t*>(pBuffer) },
@@ -47,14 +47,14 @@ namespace pmm
           _telemetry{ getStackTelemetryInstance<TelemetryPolicy>(bufferSize) },
           _mutex{}
     {
-        PMM_ASSERT_MSG(bufferSize > 0, "Cannot allocate a zero size stack");
-        PMM_ASSERT_MSG(pBuffer != nullptr, "Stack backing buffer must not be a nullptr");
+        PGN_ASSERT_MSG(bufferSize > 0, "Cannot allocate a zero size stack");
+        PGN_ASSERT_MSG(pBuffer != nullptr, "Stack backing buffer must not be a nullptr");
     }
 
 
     template <StackPolicy Type, MemPolicy MemoryPolicy, TelPolicy TelemetryPolicy, SafeModePolicy SafeMode,
               mt::MTPolicy MultithreadingPolicy>
-    PMM_INLINE constexpr Stack<Type, MemoryPolicy, TelemetryPolicy, SafeMode, MultithreadingPolicy>::Stack(
+    PGN_INLINE constexpr Stack<Type, MemoryPolicy, TelemetryPolicy, SafeMode, MultithreadingPolicy>::Stack(
         Stack&& stack) noexcept
         : _buffer{ std::exchange(stack._buffer, nullptr) },
           _size{ stack._size },
@@ -71,7 +71,7 @@ namespace pmm
 
     template <StackPolicy Type, MemPolicy MemoryPolicy, TelPolicy TelemetryPolicy, SafeModePolicy SafeMode,
               mt::MTPolicy MultithreadingPolicy>
-    PMM_INLINE constexpr Stack<Type, MemoryPolicy, TelemetryPolicy, SafeMode, MultithreadingPolicy>& Stack<
+    PGN_INLINE constexpr Stack<Type, MemoryPolicy, TelemetryPolicy, SafeMode, MultithreadingPolicy>& Stack<
         Type, MemoryPolicy, TelemetryPolicy, SafeMode, MultithreadingPolicy>::operator=(Stack&& stack) noexcept
     {
         // For self assignment return the current arena.
@@ -104,35 +104,35 @@ namespace pmm
 
     template <StackPolicy Type, MemPolicy MemoryPolicy, TelPolicy TelemetryPolicy, SafeModePolicy SafeMode,
               mt::MTPolicy MultithreadingPolicy>
-    PMM_INLINE constexpr size_t Stack<Type, MemoryPolicy, TelemetryPolicy, SafeMode, MultithreadingPolicy>::size()
+    PGN_INLINE constexpr size_t Stack<Type, MemoryPolicy, TelemetryPolicy, SafeMode, MultithreadingPolicy>::size()
         const noexcept
     { return _size; }
 
 
     template <StackPolicy Type, MemPolicy MemoryPolicy, TelPolicy TelemetryPolicy, SafeModePolicy SafeMode,
               mt::MTPolicy MultithreadingPolicy>
-    PMM_INLINE constexpr size_t Stack<Type, MemoryPolicy, TelemetryPolicy, SafeMode, MultithreadingPolicy>::freeSize()
+    PGN_INLINE constexpr size_t Stack<Type, MemoryPolicy, TelemetryPolicy, SafeMode, MultithreadingPolicy>::freeSize()
         const noexcept
     { return _size - _offset; }
 
 
     template <StackPolicy Type, MemPolicy MemoryPolicy, TelPolicy TelemetryPolicy, SafeModePolicy SafeMode,
               mt::MTPolicy MultithreadingPolicy>
-    PMM_INLINE constexpr size_t Stack<Type, MemoryPolicy, TelemetryPolicy, SafeMode, MultithreadingPolicy>::usedSize()
+    PGN_INLINE constexpr size_t Stack<Type, MemoryPolicy, TelemetryPolicy, SafeMode, MultithreadingPolicy>::usedSize()
         const noexcept
     { return _offset; }
 
 
     template <StackPolicy Type, MemPolicy MemoryPolicy, TelPolicy TelemetryPolicy, SafeModePolicy SafeMode,
               mt::MTPolicy MultithreadingPolicy>
-    PMM_INLINE constexpr bool Stack<Type, MemoryPolicy, TelemetryPolicy, SafeMode,
+    PGN_INLINE constexpr bool Stack<Type, MemoryPolicy, TelemetryPolicy, SafeMode,
                                     MultithreadingPolicy>::isTelemetryEnabled() noexcept
     { return TelemetryPolicy == TelPolicy::Enabled; }
 
 
     template <StackPolicy Type, MemPolicy MemoryPolicy, TelPolicy TelemetryPolicy, SafeModePolicy SafeMode,
               mt::MTPolicy MultithreadingPolicy>
-    PMM_INLINE constexpr const StackTelemetryType<TelemetryPolicy>& Stack<
+    PGN_INLINE constexpr const StackTelemetryType<TelemetryPolicy>& Stack<
         Type, MemoryPolicy, TelemetryPolicy, SafeMode, MultithreadingPolicy>::getTelemetry() const noexcept
     { return _telemetry; }
 
@@ -147,11 +147,11 @@ namespace pmm
 
     template <StackPolicy Type, MemPolicy MemoryPolicy, TelPolicy TelemetryPolicy, SafeModePolicy SafeMode,
               mt::MTPolicy MultithreadingPolicy>
-    PMM_INLINE void* Stack<Type, MemoryPolicy, TelemetryPolicy, SafeMode, MultithreadingPolicy>::malloc(
+    PGN_INLINE void* Stack<Type, MemoryPolicy, TelemetryPolicy, SafeMode, MultithreadingPolicy>::malloc(
         const size_t size, const size_t alignment) noexcept
         requires(Type == StackPolicy::Loose)
     {
-        PMM_ASSERT_MSG(std::has_single_bit(alignment), "Alignment must be a power of 2");
+        PGN_ASSERT_MSG(std::has_single_bit(alignment), "Alignment must be a power of 2");
 
         if constexpr (MultithreadingPolicy == mt::MTPolicy::SpinLock)
         {
@@ -167,11 +167,11 @@ namespace pmm
 
     template <StackPolicy Type, MemPolicy MemoryPolicy, TelPolicy TelemetryPolicy, SafeModePolicy SafeMode,
               mt::MTPolicy MultithreadingPolicy>
-    PMM_INLINE void* Stack<Type, MemoryPolicy, TelemetryPolicy, SafeMode, MultithreadingPolicy>::malloc(
+    PGN_INLINE void* Stack<Type, MemoryPolicy, TelemetryPolicy, SafeMode, MultithreadingPolicy>::malloc(
         const size_t size, const size_t alignment) noexcept
         requires(Type == StackPolicy::Strict)
     {
-        PMM_ASSERT_MSG(std::has_single_bit(alignment), "Alignment must be a power of 2");
+        PGN_ASSERT_MSG(std::has_single_bit(alignment), "Alignment must be a power of 2");
 
         if constexpr (MultithreadingPolicy == mt::MTPolicy::SpinLock)
         {
@@ -187,11 +187,11 @@ namespace pmm
 
     template <StackPolicy Type, MemPolicy MemoryPolicy, TelPolicy TelemetryPolicy, SafeModePolicy SafeMode,
               mt::MTPolicy MultithreadingPolicy>
-    PMM_INLINE void* Stack<Type, MemoryPolicy, TelemetryPolicy, SafeMode, MultithreadingPolicy>::calloc(
+    PGN_INLINE void* Stack<Type, MemoryPolicy, TelemetryPolicy, SafeMode, MultithreadingPolicy>::calloc(
         const size_t count, const size_t size) noexcept
         requires(Type == StackPolicy::Loose)
     {
-        PMM_ASSERT_MSG(size * count <= freeSize(), "[Stack]: Exceeded allocation capacity.");
+        PGN_ASSERT_MSG(size * count <= freeSize(), "[Stack]: Exceeded allocation capacity.");
         const auto pRaw = malloc(size * count);
         if constexpr (SafeMode == SafeModePolicy::Safe)
         {
@@ -207,11 +207,11 @@ namespace pmm
 
     template <StackPolicy Type, MemPolicy MemoryPolicy, TelPolicy TelemetryPolicy, SafeModePolicy SafeMode,
               mt::MTPolicy MultithreadingPolicy>
-    PMM_INLINE void* Stack<Type, MemoryPolicy, TelemetryPolicy, SafeMode, MultithreadingPolicy>::calloc(
+    PGN_INLINE void* Stack<Type, MemoryPolicy, TelemetryPolicy, SafeMode, MultithreadingPolicy>::calloc(
         const size_t count, const size_t size) noexcept
         requires(Type == StackPolicy::Strict)
     {
-        PMM_ASSERT_MSG(size * count <= freeSize(), "[Stack]: Exceeded allocation capacity.");
+        PGN_ASSERT_MSG(size * count <= freeSize(), "[Stack]: Exceeded allocation capacity.");
         const auto pRaw = malloc(size * count);
         if constexpr (SafeMode == SafeModePolicy::Safe)
         {
@@ -228,7 +228,7 @@ namespace pmm
     template <StackPolicy Type, MemPolicy MemoryPolicy, TelPolicy TelemetryPolicy, SafeModePolicy SafeMode,
               mt::MTPolicy MultithreadingPolicy>
     template <typename T, typename... Args>
-    PMM_INLINE T* Stack<Type, MemoryPolicy, TelemetryPolicy, SafeMode, MultithreadingPolicy>::alloc(
+    PGN_INLINE T* Stack<Type, MemoryPolicy, TelemetryPolicy, SafeMode, MultithreadingPolicy>::alloc(
         Args... args) noexcept
     {
         auto pRawMem = malloc(sizeof(T), alignof(T));
@@ -246,10 +246,10 @@ namespace pmm
     template <StackPolicy Type, MemPolicy MemoryPolicy, TelPolicy TelemetryPolicy, SafeModePolicy SafeMode,
               mt::MTPolicy MultithreadingPolicy>
     template <typename T>
-    PMM_INLINE std::span<T> Stack<Type, MemoryPolicy, TelemetryPolicy, SafeMode, MultithreadingPolicy>::allocV(
+    PGN_INLINE std::span<T> Stack<Type, MemoryPolicy, TelemetryPolicy, SafeMode, MultithreadingPolicy>::allocV(
         size_t count) noexcept
     {
-        PMM_ASSERT_MSG(count > 0, "[Stack]: Cannot allocate an array of size 0");
+        PGN_ASSERT_MSG(count > 0, "[Stack]: Cannot allocate an array of size 0");
         if constexpr (SafeMode == SafeModePolicy::Safe)
         {
             if (_offset + sizeof(T) * count > _size || count == 0)
@@ -264,15 +264,15 @@ namespace pmm
 
     template <StackPolicy Type, MemPolicy MemoryPolicy, TelPolicy TelemetryPolicy, SafeModePolicy SafeMode,
               mt::MTPolicy MultithreadingPolicy>
-    PMM_INLINE void* Stack<Type, MemoryPolicy, TelemetryPolicy, SafeMode, MultithreadingPolicy>::resize(
+    PGN_INLINE void* Stack<Type, MemoryPolicy, TelemetryPolicy, SafeMode, MultithreadingPolicy>::resize(
         void* pBuffer, const size_t oldSize, const size_t newSize, const size_t alignment) noexcept
         requires(Type == StackPolicy::Loose)
     {
-        PMM_ASSERT_MSG(
+        PGN_ASSERT_MSG(
             pBuffer != nullptr,
             "Cannot resize a nullptr. If you want to allocate memory, use alloc<Type>, allocBytes, or allocV instead.");
-        PMM_ASSERT_MSG(newSize != 0, "Cannot resize to 0 size. Use `free` to deallocate memory.");
-        PMM_ASSERT_MSG(oldSize != 0, "Cannot resize from 0 size.");
+        PGN_ASSERT_MSG(newSize != 0, "Cannot resize to 0 size. Use `free` to deallocate memory.");
+        PGN_ASSERT_MSG(oldSize != 0, "Cannot resize from 0 size.");
         if constexpr (MultithreadingPolicy == mt::MTPolicy::SpinLock)
         {
             [[maybe_unused]] const mt::LockGuard guard(_mutex);
@@ -287,15 +287,15 @@ namespace pmm
 
     template <StackPolicy Type, MemPolicy MemoryPolicy, TelPolicy TelemetryPolicy, SafeModePolicy SafeMode,
               mt::MTPolicy MultithreadingPolicy>
-    PMM_INLINE void* Stack<Type, MemoryPolicy, TelemetryPolicy, SafeMode, MultithreadingPolicy>::resize(
+    PGN_INLINE void* Stack<Type, MemoryPolicy, TelemetryPolicy, SafeMode, MultithreadingPolicy>::resize(
         void* pBuffer, const size_t oldSize, const size_t newSize, const size_t alignment) noexcept
         requires(Type == StackPolicy::Strict)
     {
-        PMM_ASSERT_MSG(
+        PGN_ASSERT_MSG(
             pBuffer != nullptr,
             "Cannot resize a nullptr. If you want to allocate memory, use alloc<Type>, allocBytes, or allocV instead.");
-        PMM_ASSERT_MSG(newSize != 0, "Cannot resize to 0 size. Use `free` to deallocate memory.");
-        PMM_ASSERT_MSG(oldSize != 0, "Cannot resize from 0 size.");
+        PGN_ASSERT_MSG(newSize != 0, "Cannot resize to 0 size. Use `free` to deallocate memory.");
+        PGN_ASSERT_MSG(oldSize != 0, "Cannot resize from 0 size.");
         if constexpr (SafeMode == SafeModePolicy::Safe)
         {
             if (pBuffer == nullptr || newSize == 0 || oldSize == 0 || !std::has_single_bit(alignment) || alignment < 1)
@@ -317,14 +317,14 @@ namespace pmm
 
     template <StackPolicy Type, MemPolicy MemoryPolicy, TelPolicy TelemetryPolicy, SafeModePolicy SafeMode,
               mt::MTPolicy MultithreadingPolicy>
-    PMM_INLINE void* Stack<Type, MemoryPolicy, TelemetryPolicy, SafeMode, MultithreadingPolicy>::resizeFast(
+    PGN_INLINE void* Stack<Type, MemoryPolicy, TelemetryPolicy, SafeMode, MultithreadingPolicy>::resizeFast(
         const void* pBuffer, const size_t oldSize, const size_t newSize, const size_t alignment)
     {
-        PMM_ASSERT_MSG(
+        PGN_ASSERT_MSG(
             pBuffer != nullptr,
             "Cannot resize a nullptr. If you want to allocate memory, use alloc<Type>, allocBytes, or allocV instead.");
-        PMM_ASSERT_MSG(newSize != 0, "Cannot resize to 0 size. Use `free` to deallocate memory.");
-        PMM_ASSERT_MSG(oldSize != 0, "Cannot resize from 0 size.");
+        PGN_ASSERT_MSG(newSize != 0, "Cannot resize to 0 size. Use `free` to deallocate memory.");
+        PGN_ASSERT_MSG(oldSize != 0, "Cannot resize from 0 size.");
         if constexpr (SafeMode == SafeModePolicy::Safe)
         {
             if (pBuffer == nullptr || newSize == 0 || oldSize == 0 || std::has_single_bit(alignment) || alignment < 1)
@@ -348,15 +348,15 @@ namespace pmm
 
     template <StackPolicy Type, MemPolicy MemoryPolicy, TelPolicy TelemetryPolicy, SafeModePolicy SafeMode,
               mt::MTPolicy MultithreadingPolicy>
-    PMM_INLINE void* Stack<Type, MemoryPolicy, TelemetryPolicy, SafeMode, MultithreadingPolicy>::resizeLast(
+    PGN_INLINE void* Stack<Type, MemoryPolicy, TelemetryPolicy, SafeMode, MultithreadingPolicy>::resizeLast(
         void* pBuffer, const size_t oldSize, const size_t newSize)
         requires(Type == StackPolicy::Loose && MultithreadingPolicy == mt::MTPolicy::NoMT)
     {
-        PMM_ASSERT_MSG(
+        PGN_ASSERT_MSG(
             pBuffer != nullptr,
             "Cannot resize a nullptr. If you want to allocate memory, use alloc<Type>, allocBytes, or allocV instead.");
-        PMM_ASSERT_MSG(newSize != 0, "Cannot resize to 0 size. Use `free` to deallocate memory.");
-        PMM_ASSERT_MSG(oldSize != 0, "Cannot resize from 0 size.");
+        PGN_ASSERT_MSG(newSize != 0, "Cannot resize to 0 size. Use `free` to deallocate memory.");
+        PGN_ASSERT_MSG(oldSize != 0, "Cannot resize from 0 size.");
         if constexpr (SafeMode == SafeModePolicy::Safe)
         {
             if (pBuffer == nullptr || newSize == 0 || oldSize == 0 ||
@@ -386,16 +386,16 @@ namespace pmm
 
     template <StackPolicy Type, MemPolicy MemoryPolicy, TelPolicy TelemetryPolicy, SafeModePolicy SafeMode,
               mt::MTPolicy MultithreadingPolicy>
-    PMM_INLINE void* Stack<Type, MemoryPolicy, TelemetryPolicy, SafeMode, MultithreadingPolicy>::resizeLast(
+    PGN_INLINE void* Stack<Type, MemoryPolicy, TelemetryPolicy, SafeMode, MultithreadingPolicy>::resizeLast(
         void* pBuffer, const size_t oldSize, const size_t newSize)
         requires(Type == StackPolicy::Strict && MultithreadingPolicy == mt::MTPolicy::NoMT)
     {
-        PMM_ASSERT_MSG(
+        PGN_ASSERT_MSG(
             pBuffer != nullptr,
             "Cannot resize a nullptr. If you want to allocate memory, use alloc<Type>, allocBytes, or allocV instead.");
-        PMM_ASSERT_MSG(newSize != 0, "Cannot resize to 0 size. Use `free` to deallocate memory.");
-        PMM_ASSERT_MSG(oldSize != 0, "Cannot resize from 0 size.");
-        PMM_ASSERT_MSG(reinterpret_cast<uintptr_t>(pBuffer) ==
+        PGN_ASSERT_MSG(newSize != 0, "Cannot resize to 0 size. Use `free` to deallocate memory.");
+        PGN_ASSERT_MSG(oldSize != 0, "Cannot resize from 0 size.");
+        PGN_ASSERT_MSG(reinterpret_cast<uintptr_t>(pBuffer) ==
                            reinterpret_cast<uintptr_t>(_buffer) + _prevOffset + sizeof(StrictStackHeader),
                        "Out-of-order resize. resizeLast will only allow resizing the latest allocation.");
         if constexpr (SafeMode == SafeModePolicy::Safe)
@@ -429,12 +429,12 @@ namespace pmm
 
     template <StackPolicy Type, MemPolicy MemoryPolicy, TelPolicy TelemetryPolicy, SafeModePolicy SafeMode,
               mt::MTPolicy MultithreadingPolicy>
-    PMM_INLINE bool Stack<Type, MemoryPolicy, TelemetryPolicy, SafeMode, MultithreadingPolicy>::mfree(
+    PGN_INLINE bool Stack<Type, MemoryPolicy, TelemetryPolicy, SafeMode, MultithreadingPolicy>::mfree(
         void* ptr) noexcept
         requires(Type == StackPolicy::Loose && MultithreadingPolicy == mt::MTPolicy::NoMT)
     {
-        PMM_ASSERT_MSG(ptr != nullptr, "Cannot free a nullptr");
-        PMM_ASSERT_MSG(ptr >= _buffer + sizeof(LooseStackHeader) && ptr <= _buffer + _offset, "Out-of-bounds free!");
+        PGN_ASSERT_MSG(ptr != nullptr, "Cannot free a nullptr");
+        PGN_ASSERT_MSG(ptr >= _buffer + sizeof(LooseStackHeader) && ptr <= _buffer + _offset, "Out-of-bounds free!");
         if constexpr (SafeMode == SafeModePolicy::Safe)
         {
             if (ptr == nullptr || ptr < _buffer + sizeof(LooseStackHeader) || ptr > _buffer + _offset)
@@ -464,12 +464,12 @@ namespace pmm
 
     template <StackPolicy Type, MemPolicy MemoryPolicy, TelPolicy TelemetryPolicy, SafeModePolicy SafeMode,
               mt::MTPolicy MultithreadingPolicy>
-    PMM_INLINE bool Stack<Type, MemoryPolicy, TelemetryPolicy, SafeMode, MultithreadingPolicy>::mfree(
+    PGN_INLINE bool Stack<Type, MemoryPolicy, TelemetryPolicy, SafeMode, MultithreadingPolicy>::mfree(
         void* ptr) noexcept
         requires(Type == StackPolicy::Strict && MultithreadingPolicy == mt::MTPolicy::NoMT)
     {
-        PMM_ASSERT_MSG(ptr != nullptr, "Cannot free a nullptr");
-        PMM_ASSERT_MSG(ptr >= _buffer + sizeof(StrictStackHeader) && ptr <= _buffer + _offset, "Out-of-bounds free!");
+        PGN_ASSERT_MSG(ptr != nullptr, "Cannot free a nullptr");
+        PGN_ASSERT_MSG(ptr >= _buffer + sizeof(StrictStackHeader) && ptr <= _buffer + _offset, "Out-of-bounds free!");
         if constexpr (SafeMode == SafeModePolicy::Safe)
         {
             if (ptr == nullptr || ptr < _buffer + sizeof(StrictStackHeader) || ptr > _buffer + _offset)
@@ -482,7 +482,7 @@ namespace pmm
         const auto currentBlockStart =
             reinterpret_cast<uintptr_t>(ptr) - reinterpret_cast<uintptr_t>(_buffer) - header->padding;
 
-        PMM_ASSERT_MSG(_prevOffset == currentBlockStart, "Out of order stack free!");
+        PGN_ASSERT_MSG(_prevOffset == currentBlockStart, "Out of order stack free!");
         if constexpr (SafeMode == SafeModePolicy::Safe)
         {
             if (_prevOffset != currentBlockStart)
@@ -504,7 +504,7 @@ namespace pmm
     template <StackPolicy Type, MemPolicy MemoryPolicy, TelPolicy TelemetryPolicy, SafeModePolicy SafeMode,
               mt::MTPolicy MultithreadingPolicy>
     template <typename T>
-    PMM_INLINE bool Stack<Type, MemoryPolicy, TelemetryPolicy, SafeMode, MultithreadingPolicy>::free(T* ptr) noexcept
+    PGN_INLINE bool Stack<Type, MemoryPolicy, TelemetryPolicy, SafeMode, MultithreadingPolicy>::free(T* ptr) noexcept
         requires(MultithreadingPolicy == mt::MTPolicy::NoMT)
     {
         if constexpr (!std::is_trivially_destructible_v<T>)
@@ -518,7 +518,7 @@ namespace pmm
     template <StackPolicy Type, MemPolicy MemoryPolicy, TelPolicy TelemetryPolicy, SafeModePolicy SafeMode,
               mt::MTPolicy MultithreadingPolicy>
     template <typename T>
-    PMM_INLINE bool Stack<Type, MemoryPolicy, TelemetryPolicy, SafeMode, MultithreadingPolicy>::freeV(
+    PGN_INLINE bool Stack<Type, MemoryPolicy, TelemetryPolicy, SafeMode, MultithreadingPolicy>::freeV(
         std::span<T> vector) noexcept
         requires(MultithreadingPolicy == mt::MTPolicy::NoMT)
     {
@@ -535,7 +535,7 @@ namespace pmm
 
     template <StackPolicy Type, MemPolicy MemoryPolicy, TelPolicy TelemetryPolicy, SafeModePolicy SafeMode,
               mt::MTPolicy MultithreadingPolicy>
-    PMM_INLINE void Stack<Type, MemoryPolicy, TelemetryPolicy, SafeMode, MultithreadingPolicy>::clear()
+    PGN_INLINE void Stack<Type, MemoryPolicy, TelemetryPolicy, SafeMode, MultithreadingPolicy>::clear()
     {
         _offset = 0;
         if constexpr (Type == StackPolicy::Strict)
@@ -551,13 +551,13 @@ namespace pmm
 
     template <StackPolicy Type, MemPolicy MemoryPolicy, TelPolicy TelemetryPolicy, SafeModePolicy SafeMode,
               mt::MTPolicy MultithreadingPolicy>
-    PMM_INLINE void Stack<Type, MemoryPolicy, TelemetryPolicy, SafeMode, MultithreadingPolicy>::zeroOut() const noexcept
+    PGN_INLINE void Stack<Type, MemoryPolicy, TelemetryPolicy, SafeMode, MultithreadingPolicy>::zeroOut() const noexcept
     { std::memset(_buffer, 0, _size); }
 
 
     template <StackPolicy Type, MemPolicy MemoryPolicy, TelPolicy TelemetryPolicy, SafeModePolicy SafeMode,
               mt::MTPolicy MultithreadingPolicy>
-    PMM_INLINE Stack<Type, MemoryPolicy, TelemetryPolicy, SafeMode, MultithreadingPolicy>::~Stack() noexcept
+    PGN_INLINE Stack<Type, MemoryPolicy, TelemetryPolicy, SafeMode, MultithreadingPolicy>::~Stack() noexcept
         requires(MemoryPolicy == MemPolicy::Internal)
     { memFree(_buffer, _size); }
 
@@ -571,7 +571,7 @@ namespace pmm
 
     template <StackPolicy Type, MemPolicy MemoryPolicy, TelPolicy TelemetryPolicy, SafeModePolicy SafeMode,
               mt::MTPolicy MultithreadingPolicy>
-    PMM_INLINE constexpr size_t Stack<Type, MemoryPolicy, TelemetryPolicy, SafeMode,
+    PGN_INLINE constexpr size_t Stack<Type, MemoryPolicy, TelemetryPolicy, SafeMode,
                                       MultithreadingPolicy>::_calcAlignment(const size_t alignment) noexcept
     {
         const auto baseAddress    = reinterpret_cast<uintptr_t>(_buffer);
@@ -609,17 +609,17 @@ namespace pmm
 
     template <StackPolicy Type, MemPolicy MemoryPolicy, TelPolicy TelemetryPolicy, SafeModePolicy SafeMode,
               mt::MTPolicy MultithreadingPolicy>
-    PMM_INLINE void* Stack<Type, MemoryPolicy, TelemetryPolicy, SafeMode, MultithreadingPolicy>::_mallocInternal(
+    PGN_INLINE void* Stack<Type, MemoryPolicy, TelemetryPolicy, SafeMode, MultithreadingPolicy>::_mallocInternal(
         const size_t size, const size_t alignment) noexcept
         requires(Type == StackPolicy::Loose)
     {
-        PMM_ASSERT_MSG(std::has_single_bit(alignment), "Alignment must be a power of 2");
+        PGN_ASSERT_MSG(std::has_single_bit(alignment), "Alignment must be a power of 2");
 
         const auto padding = _calcAlignment(alignment);
-        PMM_ASSERT_MSG(_offset + size + padding <= _size, "Stack capacity exceeded. Cannot assign memory!");
+        PGN_ASSERT_MSG(_offset + size + padding <= _size, "Stack capacity exceeded. Cannot assign memory!");
         // NOTE: This assertion is redundant since we are using size_t, and it's impossible to pad that amount of memory
         // realistically
-        PMM_ASSERT_MSG(padding <= std::numeric_limits<decltype(LooseStackHeader::padding)>::max(),
+        PGN_ASSERT_MSG(padding <= std::numeric_limits<decltype(LooseStackHeader::padding)>::max(),
                        "Alignment exceeded maximum permissible size of padding.");
         if constexpr (SafeMode == SafeModePolicy::Safe)
         {
@@ -653,15 +653,15 @@ namespace pmm
 
     template <StackPolicy Type, MemPolicy MemoryPolicy, TelPolicy TelemetryPolicy, SafeModePolicy SafeMode,
               mt::MTPolicy MultithreadingPolicy>
-    PMM_INLINE void* Stack<Type, MemoryPolicy, TelemetryPolicy, SafeMode, MultithreadingPolicy>::_mallocInternal(
+    PGN_INLINE void* Stack<Type, MemoryPolicy, TelemetryPolicy, SafeMode, MultithreadingPolicy>::_mallocInternal(
         const size_t size, const size_t alignment) noexcept
         requires(Type == StackPolicy::Strict)
     {
         const auto padding = _calcAlignment(alignment);
-        PMM_ASSERT_MSG(_offset + size + padding <= _size, "Stack capacity exceeded. Cannot assign memory!");
+        PGN_ASSERT_MSG(_offset + size + padding <= _size, "Stack capacity exceeded. Cannot assign memory!");
         // NOTE: This assertion is redundant since we are using size_t, and it's impossible to pad that amount of memory
         // realistically
-        PMM_ASSERT_MSG(padding <= std::numeric_limits<decltype(StrictStackHeader::padding)>::max(),
+        PGN_ASSERT_MSG(padding <= std::numeric_limits<decltype(StrictStackHeader::padding)>::max(),
                        "Alignment exceeded maximum permissible size of padding.");
         if constexpr (SafeMode == SafeModePolicy::Safe)
         {
@@ -694,7 +694,7 @@ namespace pmm
 
     template <StackPolicy Type, MemPolicy MemoryPolicy, TelPolicy TelemetryPolicy, SafeModePolicy SafeMode,
               mt::MTPolicy MultithreadingPolicy>
-    PMM_INLINE void* Stack<Type, MemoryPolicy, TelemetryPolicy, SafeMode, MultithreadingPolicy>::_resizeInternal(
+    PGN_INLINE void* Stack<Type, MemoryPolicy, TelemetryPolicy, SafeMode, MultithreadingPolicy>::_resizeInternal(
         void* pBuffer, const size_t oldSize, const size_t newSize, const size_t alignment) noexcept
         requires(Type == StackPolicy::Loose)
     {
@@ -727,7 +727,7 @@ namespace pmm
 
     template <StackPolicy Type, MemPolicy MemoryPolicy, TelPolicy TelemetryPolicy, SafeModePolicy SafeMode,
               mt::MTPolicy MultithreadingPolicy>
-    PMM_INLINE void* Stack<Type, MemoryPolicy, TelemetryPolicy, SafeMode, MultithreadingPolicy>::_resizeInternal(
+    PGN_INLINE void* Stack<Type, MemoryPolicy, TelemetryPolicy, SafeMode, MultithreadingPolicy>::_resizeInternal(
         void* pBuffer, const size_t oldSize, const size_t newSize, const size_t alignment) noexcept
         requires(Type == StackPolicy::Strict)
     {
@@ -756,7 +756,7 @@ namespace pmm
         // or provided with a new memory address
         if (isLatestAllocation)
         {
-            PMM_ASSERT_MSG(_offset + (newSize - oldSize) <= _size, "Insufficient memory for resize.");
+            PGN_ASSERT_MSG(_offset + (newSize - oldSize) <= _size, "Insufficient memory for resize.");
             if constexpr (SafeMode == SafeModePolicy::Safe)
             {
                 if (_offset + (newSize - oldSize) > _size)
@@ -783,4 +783,4 @@ namespace pmm
         return memmove(newPtr, pBuffer, oldSize);
     }
 
-} // namespace pmm
+} // namespace pgn

@@ -12,7 +12,7 @@
 
 
 
-#ifdef ENABLE_PMM_DEATH_TESTS
+#ifdef ENABLE_PGN_DEATH_TESTS
 
 namespace
 {
@@ -30,7 +30,7 @@ namespace
  **************************************/
 
 TEST(InternallyManagedTLSFCtorTests, ZeroSize_TriggersAssertionInDebugMode)
-{ EXPECT_DEBUG_DEATH(static_cast<void>(pmm::TLSF<pmm::MemPolicy::Internal>(0)), ""); }
+{ EXPECT_DEBUG_DEATH(static_cast<void>(pgn::TLSF<pgn::MemPolicy::Internal>(0)), ""); }
 
 TEST_F(InternallyManagedTLSFTests, Malloc_ZeroSizeTriggersAssertionInDebugMode)
 { EXPECT_DEBUG_DEATH(static_cast<void>(tlsf.malloc(0)), ""); }
@@ -63,7 +63,7 @@ TEST_F(InternallyManagedTLSFTests, Malloc_OutofMemoryDueToFragmentation_Triggers
 
 TEST_P(TLSFAlignmentNonPowersOfTwo, InternallyManagedTLSF_Malloc_NonPowerOfTwoAlignmentTriggersAssertionInDebugMode)
 {
-    pmm::TLSF<pmm::MemPolicy::Internal> tlsf{ 1_KB };
+    pgn::TLSF<pgn::MemPolicy::Internal> tlsf{ 1_KB };
     EXPECT_DEBUG_DEATH(static_cast<void>(tlsf.malloc(24, this->GetParam())), "");
 }
 
@@ -109,7 +109,7 @@ TEST_F(InternallyManagedTLSFTests, Resize_ToZeroSizeTriggersAssertionInDebugMode
 
 TEST_F(TLSFAlignmentNonPowersOfTwo, InternallyManagedTLSF_Resize_NonPowerOfTwoAlignmentTriggersAssertionInDebugMode)
 {
-    pmm::TLSF<pmm::MemPolicy::Internal> tlsf{ 1_KB };
+    pgn::TLSF<pgn::MemPolicy::Internal> tlsf{ 1_KB };
     const auto mem = tlsf.malloc(128);
     EXPECT_DEBUG_DEATH(static_cast<void>(tlsf.resize(mem, 256, this->GetParam())), "");
 }
@@ -160,12 +160,12 @@ TEST_F(InternallyManagedTLSFTests, MFree_NullptrTriggersAssertionInDebugMode)
 
 
 TEST(ExternallyManagedTLSFCtorTests, NullptrForBackingBuffer_TriggersAssertionInDebugMode)
-{ EXPECT_DEBUG_DEATH(static_cast<void>(pmm::TLSF<pmm::MemPolicy::External>(nullptr, 512)), ""); }
+{ EXPECT_DEBUG_DEATH(static_cast<void>(pgn::TLSF<pgn::MemPolicy::External>(nullptr, 512)), ""); }
 
 TEST(ExternallyManagedTLSFCtorTests, ZeroSize_TriggersAssertionInDebugMode)
 {
     const auto buffer = new uint8_t[1_KB];
-    EXPECT_DEBUG_DEATH(static_cast<void>(pmm::TLSF<pmm::MemPolicy::External>(buffer, 0)), "");
+    EXPECT_DEBUG_DEATH(static_cast<void>(pgn::TLSF<pgn::MemPolicy::External>(buffer, 0)), "");
     delete[] buffer;
 }
 
@@ -202,7 +202,7 @@ TEST_F(ExternallyManagedTLSFTests, Malloc_OutofMemoryDueToFragmentation_Triggers
 TEST_P(TLSFAlignmentNonPowersOfTwo, ExternallyManagedTLSF_Malloc_NonPowerOfTwoAlignmentTriggersAssertionInDebugMode)
 {
     const auto buffer = new uint8_t[1_KB];
-    pmm::TLSF<pmm::MemPolicy::External> tlsf{ buffer, 1_KB };
+    pgn::TLSF<pgn::MemPolicy::External> tlsf{ buffer, 1_KB };
     EXPECT_DEBUG_DEATH(static_cast<void>(tlsf.malloc(24, this->GetParam())), "");
     delete[] buffer;
 }
@@ -251,7 +251,7 @@ TEST_F(ExternallyManagedTLSFTests, Resize_ToZeroSizeTriggersAssertionInDebugMode
 TEST_P(TLSFAlignmentNonPowersOfTwo, ExternallyManagedTLSF_Resize_NonPowerOfTwoAlignmentTriggersAssertionInDebugMode)
 {
     const auto buffer = new uint8_t[1_KB];
-    pmm::TLSF<pmm::MemPolicy::External> tlsf{ buffer, 1_KB };
+    pgn::TLSF<pgn::MemPolicy::External> tlsf{ buffer, 1_KB };
     const auto mem = tlsf.malloc(128);
     EXPECT_DEBUG_DEATH(static_cast<void>(tlsf.resize(mem, 256, this->GetParam())), "");
     delete[] buffer;

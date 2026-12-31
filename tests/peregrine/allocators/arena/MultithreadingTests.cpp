@@ -24,14 +24,14 @@
 
 namespace
 {
-    using namespace pmm::constants;
+    using namespace pgn::constants;
 
     class InternallyManagedArena_MTTests: public testing::Test // NOLINT
     {
     public:
         static constexpr size_t SIZE = 4_MB;
-        pmm::Arena<pmm::MemPolicy::Internal, pmm::TelPolicy::Enabled, pmm::SafeModePolicy::Unsafe,
-                   pmm::mt::MTPolicy::SpinLock>
+        pgn::Arena<pgn::MemPolicy::Internal, pgn::TelPolicy::Enabled, pgn::SafeModePolicy::Unsafe,
+                   pgn::mt::MTPolicy::SpinLock>
             arena{ SIZE };
     };
 
@@ -40,8 +40,8 @@ namespace
     public:
         static constexpr size_t SIZE = 4_MB;
         uint8_t* mem                 = new uint8_t[SIZE];
-        pmm::Arena<pmm::MemPolicy::External, pmm::TelPolicy::Enabled, pmm::SafeModePolicy::Unsafe,
-                   pmm::mt::MTPolicy::SpinLock>
+        pgn::Arena<pgn::MemPolicy::External, pgn::TelPolicy::Enabled, pgn::SafeModePolicy::Unsafe,
+                   pgn::mt::MTPolicy::SpinLock>
             arena{ mem, SIZE };
         ~ExternallyManagedArena_MTTests() override { delete[] mem; }
     };
@@ -116,7 +116,7 @@ TEST_F(InternallyManagedArena_MTTests, Malloc_ConcurrentAllocationsDoNotCorruptI
 
     std::vector<int*> allocations;
     std::vector<int> ids;
-    pmm::mt::SpinLock mutex;
+    pgn::mt::SpinLock mutex;
 
     // Allocation Job
     const auto allocFn = [&]() {
@@ -211,7 +211,7 @@ TEST_F(InternallyManagedArena_MTTests, Calloc_ConcurrentAllocationsDoNotCorruptI
 
     std::vector<int*> allocations;
     std::vector<int> ids;
-    pmm::mt::SpinLock mutex;
+    pgn::mt::SpinLock mutex;
 
     // Allocation Job
     const auto allocFn = [&]() {
@@ -299,7 +299,7 @@ TEST_F(InternallyManagedArena_MTTests, Alloc_ConcurrentAllocationsDoNotCorruptIn
 
     std::vector<Vec4*> allocations;
     std::vector<Vec4> vecs;
-    pmm::mt::SpinLock mutex;
+    pgn::mt::SpinLock mutex;
 
     // Allocation Job
     const auto allocFn = [&]() {
@@ -394,7 +394,7 @@ TEST_F(InternallyManagedArena_MTTests, AllocV_ConcurrentAllocationsDoNotCorruptI
 
     std::vector<std::span<SpanType>> allocations;
     std::vector<std::array<SpanType, spanCount>> spans;
-    pmm::mt::SpinLock mutex;
+    pgn::mt::SpinLock mutex;
 
     // Allocation Job
     const auto allocFn = [&]() {
@@ -727,8 +727,8 @@ TEST_F(InternallyManagedArena_MTTests, ResizeFast_ToLargerSize_CanRunConcurrentl
 
 TEST_F(InternallyManagedArena_MTTests, MoveCtor_MovesTheAllocator)
 {
-    pmm::Arena<pmm::MemPolicy::Internal, pmm::TelPolicy::Enabled, pmm::SafeModePolicy::Unsafe,
-               pmm::mt::MTPolicy::SpinLock>
+    pgn::Arena<pgn::MemPolicy::Internal, pgn::TelPolicy::Enabled, pgn::SafeModePolicy::Unsafe,
+               pgn::mt::MTPolicy::SpinLock>
         arena2 = std::move(arena);
     // Without testing internal states, we can only allocate a block with the new allocator and check if its
     // non-null to ensure that the move worked.
@@ -740,8 +740,8 @@ TEST_F(InternallyManagedArena_MTTests, MoveCtor_MovesTheAllocator)
 TEST_F(InternallyManagedArena_MTTests, MoveAssignment_MovesTheAllocator)
 {
     constexpr size_t size2{ 1024 };
-    pmm::Arena<pmm::MemPolicy::Internal, pmm::TelPolicy::Enabled, pmm::SafeModePolicy::Unsafe,
-               pmm::mt::MTPolicy::SpinLock>
+    pgn::Arena<pgn::MemPolicy::Internal, pgn::TelPolicy::Enabled, pgn::SafeModePolicy::Unsafe,
+               pgn::mt::MTPolicy::SpinLock>
         arena2{ size2 };
 
     arena2 = std::move(arena);
@@ -811,7 +811,7 @@ TEST_F(ExternallyManagedArena_MTTests, Malloc_ConcurrentAllocationsDoNotCorruptI
 
     std::vector<int*> allocations;
     std::vector<int> ids;
-    pmm::mt::SpinLock mutex;
+    pgn::mt::SpinLock mutex;
 
     // Allocation Job
     const auto allocFn = [&]() {
@@ -906,7 +906,7 @@ TEST_F(ExternallyManagedArena_MTTests, Calloc_ConcurrentAllocationsDoNotCorruptI
 
     std::vector<int*> allocations;
     std::vector<int> ids;
-    pmm::mt::SpinLock mutex;
+    pgn::mt::SpinLock mutex;
 
     // Allocation Job
     const auto allocFn = [&]() {
@@ -994,7 +994,7 @@ TEST_F(ExternallyManagedArena_MTTests, Alloc_ConcurrentAllocationsDoNotCorruptIn
 
     std::vector<Vec4*> allocations;
     std::vector<Vec4> vecs;
-    pmm::mt::SpinLock mutex;
+    pgn::mt::SpinLock mutex;
 
     // Allocation Job
     const auto allocFn = [&]() {
@@ -1089,7 +1089,7 @@ TEST_F(ExternallyManagedArena_MTTests, AllocV_ConcurrentAllocationsDoNotCorruptI
 
     std::vector<std::span<SpanType>> allocations;
     std::vector<std::array<SpanType, spanCount>> spans;
-    pmm::mt::SpinLock mutex;
+    pgn::mt::SpinLock mutex;
 
     // Allocation Job
     const auto allocFn = [&]() {
@@ -1422,8 +1422,8 @@ TEST_F(ExternallyManagedArena_MTTests, ResizeFast_ToLargerSize_CanRunConcurrentl
 
 TEST_F(ExternallyManagedArena_MTTests, MoveCtor_MovesTheAllocator)
 {
-    pmm::Arena<pmm::MemPolicy::External, pmm::TelPolicy::Enabled, pmm::SafeModePolicy::Unsafe,
-               pmm::mt::MTPolicy::SpinLock>
+    pgn::Arena<pgn::MemPolicy::External, pgn::TelPolicy::Enabled, pgn::SafeModePolicy::Unsafe,
+               pgn::mt::MTPolicy::SpinLock>
         arena2 = std::move(arena);
     // Without testing internal states, we can only allocate a block with the new allocator and check if its
     // non-null to ensure that the move worked.
@@ -1436,8 +1436,8 @@ TEST_F(ExternallyManagedArena_MTTests, MoveAssignment_MovesTheAllocator)
 {
     constexpr size_t size2{ 1024 };
     const auto mem2 = new uint8_t[size2];
-    pmm::Arena<pmm::MemPolicy::External, pmm::TelPolicy::Enabled, pmm::SafeModePolicy::Unsafe,
-               pmm::mt::MTPolicy::SpinLock>
+    pgn::Arena<pgn::MemPolicy::External, pgn::TelPolicy::Enabled, pgn::SafeModePolicy::Unsafe,
+               pgn::mt::MTPolicy::SpinLock>
         arena2{ mem2, size2 };
 
     arena2 = std::move(arena);

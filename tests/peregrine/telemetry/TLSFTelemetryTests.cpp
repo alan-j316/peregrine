@@ -3,7 +3,7 @@
  * @author Alan Abraham P Kochumon
  * @date Created on: September 22, 2026
  *
- * @brief Verify @ref pmm::TLSFTelemetry creation and update logic.
+ * @brief Verify @ref pgn::TLSFTelemetry creation and update logic.
  *
  * @copyright Copyright (c) 2026 Alan Abraham P Kochumon
  */
@@ -25,7 +25,7 @@ namespace
     {
     public:
         size_t size{ 10240 };
-        pmm::TLSFTelemetry telemetry{ size };
+        pgn::TLSFTelemetry telemetry{ size };
     };
 
 
@@ -39,10 +39,10 @@ namespace
         namespace telemetry_type
         {
             /// @test Verify that TLSFTelemetryType returns TLSFTelemetry when the telemetry policy is Managed.
-            static_assert(std::same_as<pmm::TLSFTelemetryType<pmm::TelPolicy::Enabled>, pmm::TLSFTelemetry> == true);
+            static_assert(std::same_as<pgn::TLSFTelemetryType<pgn::TelPolicy::Enabled>, pgn::TLSFTelemetry> == true);
 
             /// @test Verify that TLSFTelemetryType returns DummyTLSFTelemetry when the telemetry policy is Disabled.
-            static_assert(std::same_as<pmm::TLSFTelemetryType<pmm::TelPolicy::Disabled>, pmm::DummyTLSFTelemetry> ==
+            static_assert(std::same_as<pgn::TLSFTelemetryType<pgn::TelPolicy::Disabled>, pgn::DummyTLSFTelemetry> ==
                           true);
 
         } // namespace telemetry_type
@@ -52,14 +52,14 @@ namespace
         {
             /// @test Verify that getTelemetryInstance returns a real TLSF when the telemetry policy is Managed.
             [[maybe_unused]] constexpr auto TLSF_TEL_MANAGED =
-                pmm::getTLSFTelemetryInstance<pmm::TelPolicy::Enabled>(512);
-            static_assert(std::is_same_v<decltype(TLSF_TEL_MANAGED), const pmm::TLSFTelemetry> == true);
+                pgn::getTLSFTelemetryInstance<pgn::TelPolicy::Enabled>(512);
+            static_assert(std::is_same_v<decltype(TLSF_TEL_MANAGED), const pgn::TLSFTelemetry> == true);
 
 
             /// @test Verify that getTelemetryInstance returns a real TLSF when the telemetry policy is Disabled.
             [[maybe_unused]] constexpr auto TLSF_TEL_DISABLED =
-                pmm::getTLSFTelemetryInstance<pmm::TelPolicy::Disabled>(512);
-            static_assert(std::is_same_v<decltype(TLSF_TEL_DISABLED), const pmm::DummyTLSFTelemetry> == true);
+                pgn::getTLSFTelemetryInstance<pgn::TelPolicy::Disabled>(512);
+            static_assert(std::is_same_v<decltype(TLSF_TEL_DISABLED), const pgn::DummyTLSFTelemetry> == true);
 
         } // namespace telemetry_helpers
     } // namespace static_tests

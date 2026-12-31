@@ -59,7 +59,7 @@ namespace
 TEST_P(AlignmentPaddingTests, ReturnsValidPadding)
 {
     const auto& [unAlignedSize, alignment, padding] = GetParam();
-    ASSERT_EQ(padding, pmm::calcAlignmentPadding(unAlignedSize, alignment));
+    ASSERT_EQ(padding, pgn::calcAlignmentPadding(unAlignedSize, alignment));
 }
 
 #ifndef NDEBUG
@@ -67,7 +67,7 @@ TEST_P(AlignmentPaddingTests, ReturnsValidPadding)
 TEST_P(NonPowerOfTwoAlignmentTests, NonPowerOfTwoAlignment_TriggersAssertion_InDebugMode)
 {
     const auto alignment = GetParam();
-    ASSERT_DEBUG_DEATH(pmm::calcAlignmentPadding(2049, alignment), "");
+    ASSERT_DEBUG_DEATH(pgn::calcAlignmentPadding(2049, alignment), "");
 }
 
 #endif

@@ -73,24 +73,24 @@ namespace
 
 
 TYPED_TEST(BitUtilsTypedTests, FFS_WorksAcrossDifferentIntegralTypes)
-{ EXPECT_EQ(this->ffs, pmm::utils::ffs(this->value)); }
+{ EXPECT_EQ(this->ffs, pgn::utils::ffs(this->value)); }
 
 
 TYPED_TEST(BitUtilsTypedTests, FLS_WorksAcrossDifferentIntegralTypes)
-{ EXPECT_EQ(this->fls, pmm::utils::fls(this->value)); }
+{ EXPECT_EQ(this->fls, pgn::utils::fls(this->value)); }
 
 
 TEST_P(BitUtilsFFSTest, ReturnsAValidIndex)
 {
     const auto [num, expectedIndex] = GetParam();
-    EXPECT_EQ(expectedIndex, pmm::utils::ffs(num));
+    EXPECT_EQ(expectedIndex, pgn::utils::ffs(num));
 }
 
 
 TEST_P(BitUtilsFLSTest, ReturnsAValidIndex)
 {
     const auto [num, expectedIndex] = GetParam();
-    EXPECT_EQ(expectedIndex, pmm::utils::fls(num));
+    EXPECT_EQ(expectedIndex, pgn::utils::fls(num));
 }
 
 

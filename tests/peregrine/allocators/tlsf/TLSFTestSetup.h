@@ -18,32 +18,32 @@
 #include <peregrine/utils/Constants.h>
 
 
-using namespace pmm::constants;
+using namespace pgn::constants;
 
 /**
- * @brief Test fixture for internally memory managed @ref pmm::TLSF.
+ * @brief Test fixture for internally memory managed @ref pgn::TLSF.
  */
 class InternallyManagedTLSFTests: public testing::Test
 {
 public:
     static constexpr size_t tlsfSize{ 2_MB };
-    pmm::TLSF<pmm::MemPolicy::Internal> tlsf{ tlsfSize };
-    using Header   = pmm::TLSF<pmm::MemPolicy::Internal>::Header;
-    using Offset_t = pmm::TLSF<pmm::MemPolicy::Internal>::HeaderOffsetType;
+    pgn::TLSF<pgn::MemPolicy::Internal> tlsf{ tlsfSize };
+    using Header   = pgn::TLSF<pgn::MemPolicy::Internal>::Header;
+    using Offset_t = pgn::TLSF<pgn::MemPolicy::Internal>::HeaderOffsetType;
 };
 
 
 /**
- * @brief Test fixture for externally memory managed @ref pmm::TLSF.
+ * @brief Test fixture for externally memory managed @ref pgn::TLSF.
  */
 class ExternallyManagedTLSFTests: public testing::Test
 {
 public:
     static constexpr size_t tlsfSize{ 2_MB };
     uint8_t* buffer = new uint8_t[tlsfSize]();
-    pmm::TLSF<pmm::MemPolicy::External> tlsf{ buffer, tlsfSize };
-    using Header   = pmm::TLSF<pmm::MemPolicy::External>::Header;
-    using Offset_t = pmm::TLSF<pmm::MemPolicy::External>::HeaderOffsetType;
+    pgn::TLSF<pgn::MemPolicy::External> tlsf{ buffer, tlsfSize };
+    using Header   = pgn::TLSF<pgn::MemPolicy::External>::Header;
+    using Offset_t = pgn::TLSF<pgn::MemPolicy::External>::HeaderOffsetType;
 
 protected:
     ~ExternallyManagedTLSFTests() override { delete[] buffer; }

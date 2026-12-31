@@ -13,7 +13,7 @@
 #include <cstdint>
 #include <span>
 
-namespace pmm
+namespace pgn
 {
     /**
      * @addtogroup Peregrine_Policy
@@ -96,4 +96,4 @@ namespace pmm
 
     /** @} */
 
-} // namespace pmm
+} // namespace pgn

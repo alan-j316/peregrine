@@ -19,7 +19,7 @@
 #include <cstdint>
 
 
-namespace pmm
+namespace pgn
 {
     /**
      * @brief Header for storing *minimal* information about a stack entry.
@@ -59,9 +59,9 @@ namespace pmm
      *                              compliance.
      *                              StackPolicy::Strict takes up twice the header space, but ensure LIFO compliance via
      *                              asserts in Debug Mode and conditionals in Release Mode with @p Safe.
-     * @tparam MemoryPolicy         Memory management type. See @ref pmm::MemPolicy.
+     * @tparam MemoryPolicy         Memory management type. See @ref pgn::MemPolicy.
      * @tparam TelemetryPolicy      Policy indicating whether telemetry is enabled for this allocator.
-     *                              See @ref pmm::TelPolicy. Disabled by default.
+     *                              See @ref pgn::TelPolicy. Disabled by default.
      * @tparam SafeMode             Policy dictating the safety of this allocator. When in safe mode, certain actions
      *                              like `nullptr` resize or free are handled gracefully, in *Release Mode*. Assertions
      *                              acts as safety value in both mode, given *Debug Mode* is enabled. Disabled by
@@ -82,7 +82,7 @@ namespace pmm
          *
          * @param[in] stackSize The total capacity of the stack in bytes.
          *
-         * @remarks API specialized for @ref pmm::ManagedMemory.
+         * @remarks API specialized for @ref pgn::ManagedMemory.
          *
          * @warning This allocator is Linear and is NOT thread-safe by default.
          */
@@ -97,7 +97,7 @@ namespace pmm
          * @param[in] bufferSize  The size of the backing buffer in bytes, which will directly
          *                        translate into the stack size.
          *
-         * @remarks API specialized for @ref pmm::UnmanagedMemory.
+         * @remarks API specialized for @ref pgn::UnmanagedMemory.
          *
          * @warning This allocator is Linear and is NOT thread-safe by default.
          */
@@ -186,7 +186,7 @@ namespace pmm
          *
          * @return A `void pointer` to starting memory address of the allocation.
          *
-         * @remarks API specialized for @ref pmm::stack::Loose.
+         * @remarks API specialized for @ref pgn::stack::Loose.
          *
          * @relatedalso alloc
          * @relatedalso allocV
@@ -207,7 +207,7 @@ namespace pmm
          *
          * @return A `void pointer` to starting memory address of the allocation.
          *
-         * @remarks API specialized for @ref pmm::stack::Strict.
+         * @remarks API specialized for @ref pgn::stack::Strict.
          *
          * @relatedalso alloc
          * @relatedalso allocV
@@ -301,7 +301,7 @@ namespace pmm
          *
          * @return A reference to the new memory location in stack.
          *
-         * @remarks API specialized for @ref pmm::stack::Strict.
+         * @remarks API specialized for @ref pgn::stack::Strict.
          *
          * @relatedalso resizeFast
          * @relatedalso resizeLast
@@ -329,7 +329,7 @@ namespace pmm
          *
          * @return A reference to the new memory location in stack.
          *
-         * @remarks API specialized for @ref pmm::stack::Strict.
+         * @remarks API specialized for @ref pgn::stack::Strict.
          *
          * @relatedalso resizeFast
          * @relatedalso resizeLast
@@ -383,7 +383,7 @@ namespace pmm
          *
          * @return A reference to the passed-in memory location.
          *
-         * @remarks API specialized for @ref pmm::stack::Loose.
+         * @remarks API specialized for @ref pgn::stack::Loose.
          *
          * @relatedalso resize
          * @relatedalso resizeFast
@@ -409,7 +409,7 @@ namespace pmm
          *
          * @return A reference to the passed-in memory location.
          *
-         * @remarks API specialized for @ref pmm::stack::Strict.
+         * @remarks API specialized for @ref pgn::stack::Strict.
          *
          * @relatedalso resize
          * @relatedalso resizeFast
@@ -432,7 +432,7 @@ namespace pmm
          * @return A boolean status indicating whether the free was valid.
          *         **Validation is available ONLY for SafePool in Release Mode**
          *
-         * @remarks API specialized for @ref pmm::stack::Loose.
+         * @remarks API specialized for @ref pgn::stack::Loose.
          *
          * @relatedalso free
          * @relatedalso freeV
@@ -456,7 +456,7 @@ namespace pmm
          * @return A boolean status indicating whether the free was valid.
          *         **Validation is available ONLY for SafePool in Release Mode**
          *
-         * @remarks API specialized for @ref pmm::stack::Strict.
+         * @remarks API specialized for @ref pgn::stack::Strict.
          *
          * @relatedalso free
          * @relatedalso freeV
@@ -536,7 +536,7 @@ namespace pmm
          *
          * @note For clearing the Stack, use @ref clear, or to move free individual frames use @ref free.
          *
-         * @remarks API specialized for @ref pmm::ManagedMemory.
+         * @remarks API specialized for @ref pgn::ManagedMemory.
          */
         ~Stack() noexcept
             requires(MemoryPolicy == MemPolicy::Internal);
@@ -549,7 +549,7 @@ namespace pmm
          *
          * @warning Will not clear free the backing buffer since its managed by the user.
          *
-         * @remarks API specialized for @ref pmm::UnmanagedMemory.
+         * @remarks API specialized for @ref pgn::UnmanagedMemory.
          */
         ~Stack() noexcept
             requires(MemoryPolicy == MemPolicy::External)
@@ -573,9 +573,9 @@ namespace pmm
         /// Member Variables
         uint8_t* _buffer;
         size_t _size, _offset{ 0 };
-        PMM_NO_UNIQUE_ADDR PreviousOffsetType _prevOffset;
-        PMM_NO_UNIQUE_ADDR StackTelemetryType<TelemetryPolicy> _telemetry;
-        PMM_NO_UNIQUE_ADDR mt::MutexType<MultithreadingPolicy> _mutex;
+        PGN_NO_UNIQUE_ADDR PreviousOffsetType _prevOffset;
+        PGN_NO_UNIQUE_ADDR StackTelemetryType<TelemetryPolicy> _telemetry;
+        PGN_NO_UNIQUE_ADDR mt::MutexType<MultithreadingPolicy> _mutex;
 
         // For freeing the allocators from memory manager
         template <TelPolicy, MemPolicy>
@@ -629,7 +629,7 @@ namespace pmm
             requires(Type == StackPolicy::Strict);
 
 
-#ifdef ENABLE_PMM_TESTS
+#ifdef ENABLE_PGN_TESTS
     // FRIEND TEST macros for verifying internal states
     #include <gtest/gtest_prod.h>
 
@@ -667,7 +667,7 @@ namespace pmm
     };
 
     // static_assert(BaseAllocator<Stack<>>);
-} // namespace pmm
+} // namespace pgn
 
 
 #include "Stack.tpp"

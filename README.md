@@ -23,11 +23,11 @@ Ensure the following tools are installed and available in your system `PATH`:
 
 ### CMake Flags
 
-- **PMM_ASAN**: Enables AddressSanitizer in Debug mode.
-- **PMM_STRICT_MODE**: Enables Strict Mode, treating warnings as errors.
-- **PMM_DOCS**: Enables Peregrine Doxygen generation.
-- **PMM_BENCHMARK**: Enables Peregrine benchmarks.
-- **PMM_TESTS**: Enables Peregrine unit tests.
+- **PGN_ASAN**: Enables AddressSanitizer in Debug mode.
+- **PGN_STRICT_MODE**: Enables Strict Mode, treating warnings as errors.
+- **PGN_DOCS**: Enables Peregrine Doxygen generation.
+- **PGN_BENCHMARK**: Enables Peregrine benchmarks.
+- **PGN_TESTS**: Enables Peregrine unit tests.
 
 ### Configuration
 
@@ -101,13 +101,13 @@ footprint to enforce strict LIFO ordering, and `Loose` Stack, which trades safet
 ```c++
 #include <peregrine/Peregrine.h>
 
-using pmm::constants; // Enables 1_MB
+using pgn::constants; // Enables 1_MB
 
 
-pmm::MemoryManager<> manager{ 1_MB }; // Options 
+pgn::MemoryManager<> manager{ 1_MB }; // Options 
 // OR with an externally-managed buffer
 const auto buffer = memAlloc(1_MB);
-pmm::MemoryManager<pmm::TelPolicy::Enabled, pmm::MemPolicy::External> extManager{ buffer, 1_MB };
+pgn::MemoryManager<pgn::TelPolicy::Enabled, pgn::MemPolicy::External> extManager{ buffer, 1_MB };
 
 // Allocation
 auto stack = manager.getSafeStack(1_KB);
@@ -119,13 +119,13 @@ stack.mfree(matrix); // Pointer free
 stack.free(matrix2); // Free for instantiated classes, will call the destructor for non-trivial types.
 
 ///----------------- INDIVIDUAL ALLOCATORS ---------------------
-pmm::MTPool transformPool(1_MB, 64, 1); // Byte aligned pool. Must specify the alignment.
+pgn::MTPool transformPool(1_MB, 64, 1); // Byte aligned pool. Must specify the alignment.
 auto actorTransform = transformPool.alloc<TransformComponent>(...);
 /// ...CODE...
 transformPool.free(actorTransform);
 
 
-pmm::TLSF< MemPolicy::Internal, TelPolicy::Disabled, SafeModePolicy::Unsafe, mt::MTPolicy::NoMT> dynamicAllocator(1_GB);
+pgn::TLSF< MemPolicy::Internal, TelPolicy::Disabled, SafeModePolicy::Unsafe, mt::MTPolicy::NoMT> dynamicAllocator(1_GB);
 std::span<int> elements = dynamicAllocator.allocV<int>(500); // Auto aligned to alignment of type(here int)
 /// ...CODE...
 dynamicAllocator.freeV(elements);
@@ -135,7 +135,7 @@ dynamicAllocator.freeV(elements);
 const auto& telemetry = dynamicAllocator.getTelemetry();
 const auto minUsage = telemetry.getMinPayloadUsage();
 
-pmm::memFree(buffer); // Don't use delete. It will not work.
+pgn::memFree(buffer); // Don't use delete. It will not work.
 
 ```
 

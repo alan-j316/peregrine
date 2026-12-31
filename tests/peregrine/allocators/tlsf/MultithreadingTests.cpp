@@ -23,14 +23,14 @@
 
 namespace
 {
-    using namespace pmm::constants;
+    using namespace pgn::constants;
 
     class InternallyManagedTLSF_MTTests: public testing::Test
     {
     public:
         static constexpr size_t SIZE = 1_MB;
-        pmm::TLSF<pmm::MemPolicy::Internal, pmm::TelPolicy::Enabled, pmm::SafeModePolicy::Unsafe,
-                  pmm::mt::MTPolicy::SpinLock>
+        pgn::TLSF<pgn::MemPolicy::Internal, pgn::TelPolicy::Enabled, pgn::SafeModePolicy::Unsafe,
+                  pgn::mt::MTPolicy::SpinLock>
             tlsf{ SIZE };
     };
 
@@ -39,8 +39,8 @@ namespace
     public:
         static constexpr size_t SIZE = 1_MB;
         uint8_t* mem                 = new uint8_t[SIZE];
-        pmm::TLSF<pmm::MemPolicy::External, pmm::TelPolicy::Enabled, pmm::SafeModePolicy::Unsafe,
-                  pmm::mt::MTPolicy::SpinLock>
+        pgn::TLSF<pgn::MemPolicy::External, pgn::TelPolicy::Enabled, pgn::SafeModePolicy::Unsafe,
+                  pgn::mt::MTPolicy::SpinLock>
             tlsf{ mem, SIZE };
         ~ExternallyManagedTLSF_MTTests() override { delete[] mem; }
     };
@@ -114,7 +114,7 @@ TEST_F(InternallyManagedTLSF_MTTests, Malloc_ConcurrentAllocationsDoNotCorruptIn
 
     std::vector<int*> allocations;
     std::vector<int> ids;
-    pmm::mt::SpinLock mutex;
+    pgn::mt::SpinLock mutex;
 
     // Allocation Job
     const auto allocFn = [&]() {
@@ -209,7 +209,7 @@ TEST_F(InternallyManagedTLSF_MTTests, Calloc_ConcurrentAllocationsDoNotCorruptIn
 
     std::vector<int*> allocations;
     std::vector<int> ids;
-    pmm::mt::SpinLock mutex;
+    pgn::mt::SpinLock mutex;
 
     // Allocation Job
     const auto allocFn = [&]() {
@@ -296,7 +296,7 @@ TEST_F(InternallyManagedTLSF_MTTests, Alloc_ConcurrentAllocationsDoNotCorruptInt
 
     std::vector<Vec4*> allocations;
     std::vector<Vec4> vecs;
-    pmm::mt::SpinLock mutex;
+    pgn::mt::SpinLock mutex;
 
     // Allocation Job
     const auto allocFn = [&]() {
@@ -389,7 +389,7 @@ TEST_F(InternallyManagedTLSF_MTTests, AllocV_ConcurrentAllocationsDoNotCorruptIn
 
     std::vector<std::span<SpanType>> allocations;
     std::vector<std::array<SpanType, spanCount>> spans;
-    pmm::mt::SpinLock mutex;
+    pgn::mt::SpinLock mutex;
 
     // Allocation Job
     const auto allocFn = [&]() {
@@ -748,8 +748,8 @@ TEST_F(InternallyManagedTLSF_MTTests, ResizeToLargerSize_CanRunConcurrently)
 
 TEST_F(InternallyManagedTLSF_MTTests, MoveCtor_MovesTheAllocator)
 {
-    pmm::TLSF<pmm::MemPolicy::Internal, pmm::TelPolicy::Enabled, pmm::SafeModePolicy::Unsafe,
-              pmm::mt::MTPolicy::SpinLock>
+    pgn::TLSF<pgn::MemPolicy::Internal, pgn::TelPolicy::Enabled, pgn::SafeModePolicy::Unsafe,
+              pgn::mt::MTPolicy::SpinLock>
         tlsf2 = std::move(tlsf);
     // Without testing internal states, we can only allocate a block with the new allocator and check if its
     // non-null to ensure that the move worked.
@@ -761,8 +761,8 @@ TEST_F(InternallyManagedTLSF_MTTests, MoveCtor_MovesTheAllocator)
 TEST_F(InternallyManagedTLSF_MTTests, MoveAssignment_MovesTheAllocator)
 {
     constexpr size_t size2{ 1024 };
-    pmm::TLSF<pmm::MemPolicy::Internal, pmm::TelPolicy::Enabled, pmm::SafeModePolicy::Unsafe,
-              pmm::mt::MTPolicy::SpinLock>
+    pgn::TLSF<pgn::MemPolicy::Internal, pgn::TelPolicy::Enabled, pgn::SafeModePolicy::Unsafe,
+              pgn::mt::MTPolicy::SpinLock>
         tlsf2{ size2 };
 
     tlsf2 = std::move(tlsf);
@@ -830,7 +830,7 @@ TEST_F(ExternallyManagedTLSF_MTTests, Malloc_ConcurrentAllocationsDoNotCorruptIn
 
     std::vector<int*> allocations;
     std::vector<int> ids;
-    pmm::mt::SpinLock mutex;
+    pgn::mt::SpinLock mutex;
 
     // Allocation Job
     const auto allocFn = [&]() {
@@ -925,7 +925,7 @@ TEST_F(ExternallyManagedTLSF_MTTests, Calloc_ConcurrentAllocationsDoNotCorruptIn
 
     std::vector<int*> allocations;
     std::vector<int> ids;
-    pmm::mt::SpinLock mutex;
+    pgn::mt::SpinLock mutex;
 
     // Allocation Job
     const auto allocFn = [&]() {
@@ -1012,7 +1012,7 @@ TEST_F(ExternallyManagedTLSF_MTTests, Alloc_ConcurrentAllocationsDoNotCorruptInt
 
     std::vector<Vec4*> allocations;
     std::vector<Vec4> vecs;
-    pmm::mt::SpinLock mutex;
+    pgn::mt::SpinLock mutex;
 
     // Allocation Job
     const auto allocFn = [&]() {
@@ -1105,7 +1105,7 @@ TEST_F(ExternallyManagedTLSF_MTTests, AllocV_ConcurrentAllocationsDoNotCorruptIn
 
     std::vector<std::span<SpanType>> allocations;
     std::vector<std::array<SpanType, spanCount>> spans;
-    pmm::mt::SpinLock mutex;
+    pgn::mt::SpinLock mutex;
 
     // Allocation Job
     const auto allocFn = [&]() {
@@ -1465,8 +1465,8 @@ TEST_F(ExternallyManagedTLSF_MTTests, ResizeToLargerSize_CanRunConcurrently)
 
 TEST_F(ExternallyManagedTLSF_MTTests, MoveCtor_MovesTheAllocator)
 {
-    pmm::TLSF<pmm::MemPolicy::External, pmm::TelPolicy::Enabled, pmm::SafeModePolicy::Unsafe,
-              pmm::mt::MTPolicy::SpinLock>
+    pgn::TLSF<pgn::MemPolicy::External, pgn::TelPolicy::Enabled, pgn::SafeModePolicy::Unsafe,
+              pgn::mt::MTPolicy::SpinLock>
         tlsf2 = std::move(tlsf);
     // Without testing internal states, we can only allocate a block with the new allocator and check if its
     // non-null to ensure that the move worked.
@@ -1479,8 +1479,8 @@ TEST_F(ExternallyManagedTLSF_MTTests, MoveAssignment_MovesTheAllocator)
 {
     constexpr size_t size2{ 1024 };
     const auto mem2 = new uint8_t[size2];
-    pmm::TLSF<pmm::MemPolicy::External, pmm::TelPolicy::Enabled, pmm::SafeModePolicy::Unsafe,
-              pmm::mt::MTPolicy::SpinLock>
+    pgn::TLSF<pgn::MemPolicy::External, pgn::TelPolicy::Enabled, pgn::SafeModePolicy::Unsafe,
+              pgn::mt::MTPolicy::SpinLock>
         tlsf2{ mem2, size2 };
 
     tlsf2 = std::move(tlsf);

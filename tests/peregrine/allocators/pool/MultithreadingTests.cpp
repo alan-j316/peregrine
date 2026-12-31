@@ -23,15 +23,15 @@
 
 namespace
 {
-    using namespace pmm::constants;
+    using namespace pgn::constants;
 
     class InternallyManagedPool_MTTests: public testing::Test // NOLINT
     {
     public:
         static constexpr size_t SIZE       = 12_MB;
         static constexpr size_t CHUNK_SIZE = 1_KB;
-        pmm::Pool<pmm::MemPolicy::Internal, pmm::TelPolicy::Enabled, pmm::SafeModePolicy::Unsafe,
-                  pmm::mt::MTPolicy::SpinLock>
+        pgn::Pool<pgn::MemPolicy::Internal, pgn::TelPolicy::Enabled, pgn::SafeModePolicy::Unsafe,
+                  pgn::mt::MTPolicy::SpinLock>
             pool{ SIZE, CHUNK_SIZE, 1 };
     };
 
@@ -41,8 +41,8 @@ namespace
         static constexpr size_t SIZE       = 12_MB;
         static constexpr size_t CHUNK_SIZE = 1_KB;
         uint8_t* mem                       = new uint8_t[SIZE];
-        pmm::Pool<pmm::MemPolicy::External, pmm::TelPolicy::Enabled, pmm::SafeModePolicy::Unsafe,
-                  pmm::mt::MTPolicy::SpinLock>
+        pgn::Pool<pgn::MemPolicy::External, pgn::TelPolicy::Enabled, pgn::SafeModePolicy::Unsafe,
+                  pgn::mt::MTPolicy::SpinLock>
             pool{ mem, SIZE, CHUNK_SIZE, 1 };
         ~ExternallyManagedPool_MTTests() override { delete[] mem; }
     };
@@ -113,7 +113,7 @@ TEST_F(InternallyManagedPool_MTTests, Malloc_ConcurrentAllocationsDoNotCorruptIn
 
     std::vector<int*> allocations;
     std::vector<int> ids;
-    pmm::mt::SpinLock mutex;
+    pgn::mt::SpinLock mutex;
 
     // Allocation Job
     const auto allocFn = [&]() {
@@ -203,7 +203,7 @@ TEST_F(InternallyManagedPool_MTTests, Alloc_ConcurrentAllocationsDoNotCorruptInt
 
     std::vector<Vec4*> allocations;
     std::vector<Vec4> vecs;
-    pmm::mt::SpinLock mutex;
+    pgn::mt::SpinLock mutex;
 
     // Allocation Job
     const auto allocFn = [&]() {
@@ -365,8 +365,8 @@ TEST_F(InternallyManagedPool_MTTests, Free_ConcurrentFreesDoNotCorruptInternalSt
 
 TEST_F(InternallyManagedPool_MTTests, MoveCtor_MovesTheAllocator)
 {
-    pmm::Pool<pmm::MemPolicy::Internal, pmm::TelPolicy::Enabled, pmm::SafeModePolicy::Unsafe,
-              pmm::mt::MTPolicy::SpinLock>
+    pgn::Pool<pgn::MemPolicy::Internal, pgn::TelPolicy::Enabled, pgn::SafeModePolicy::Unsafe,
+              pgn::mt::MTPolicy::SpinLock>
         pool2 = std::move(pool);
     // Without testing internal states, we can only allocate a block with the new allocator and check if its
     // non-null to ensure that the move worked.
@@ -379,8 +379,8 @@ TEST_F(InternallyManagedPool_MTTests, MoveAssignment_MovesTheAllocator)
 {
     constexpr size_t size2{ 1024 };
     constexpr size_t chunkSize2{ 128 };
-    pmm::Pool<pmm::MemPolicy::Internal, pmm::TelPolicy::Enabled, pmm::SafeModePolicy::Unsafe,
-              pmm::mt::MTPolicy::SpinLock>
+    pgn::Pool<pgn::MemPolicy::Internal, pgn::TelPolicy::Enabled, pgn::SafeModePolicy::Unsafe,
+              pgn::mt::MTPolicy::SpinLock>
         pool2{ size2, chunkSize2, 1 };
 
     pool2 = std::move(pool);
@@ -446,7 +446,7 @@ TEST_F(ExternallyManagedPool_MTTests, Malloc_ConcurrentAllocationsDoNotCorruptIn
 
     std::vector<int*> allocations;
     std::vector<int> ids;
-    pmm::mt::SpinLock mutex;
+    pgn::mt::SpinLock mutex;
 
     // Allocation Job
     const auto allocFn = [&]() {
@@ -536,7 +536,7 @@ TEST_F(ExternallyManagedPool_MTTests, Alloc_ConcurrentAllocationsDoNotCorruptInt
 
     std::vector<Vec4*> allocations;
     std::vector<Vec4> vecs;
-    pmm::mt::SpinLock mutex;
+    pgn::mt::SpinLock mutex;
 
     // Allocation Job
     const auto allocFn = [&]() {
@@ -700,8 +700,8 @@ TEST_F(ExternallyManagedPool_MTTests, Free_ConcurrentFreesDoNotCorruptInternalSt
 
 TEST_F(ExternallyManagedPool_MTTests, MoveCtor_MovesTheAllocator)
 {
-    pmm::Pool<pmm::MemPolicy::External, pmm::TelPolicy::Enabled, pmm::SafeModePolicy::Unsafe,
-              pmm::mt::MTPolicy::SpinLock>
+    pgn::Pool<pgn::MemPolicy::External, pgn::TelPolicy::Enabled, pgn::SafeModePolicy::Unsafe,
+              pgn::mt::MTPolicy::SpinLock>
         pool2 = std::move(pool);
     // Without testing internal states, we can only allocate a block with the new allocator and check if its
     // non-null to ensure that the move worked.
@@ -715,8 +715,8 @@ TEST_F(ExternallyManagedPool_MTTests, MoveAssignment_MovesTheAllocator)
     constexpr size_t size2{ 1024 };
     constexpr size_t chunkSize2{ 128 };
     const auto mem2 = new uint8_t[size2];
-    pmm::Pool<pmm::MemPolicy::External, pmm::TelPolicy::Enabled, pmm::SafeModePolicy::Unsafe,
-              pmm::mt::MTPolicy::SpinLock>
+    pgn::Pool<pgn::MemPolicy::External, pgn::TelPolicy::Enabled, pgn::SafeModePolicy::Unsafe,
+              pgn::mt::MTPolicy::SpinLock>
         pool2{ mem2, size2, chunkSize2, 1 };
 
     pool2 = std::move(pool);

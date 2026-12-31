@@ -15,7 +15,7 @@
 #include <cstddef>
 
 
-namespace pmm
+namespace pgn
 {
     /// @ingroup Peregrine_Telemetry
     /// Telemetry for @ref Pool allocator.
@@ -167,7 +167,7 @@ namespace pmm
 
     /**
      * @ingroup Peregrine_Telemetry
-     * @brief Pool Telemetry used when telemetry policy is set to @p pmm::TelPolicy::Disabled.
+     * @brief Pool Telemetry used when telemetry policy is set to @p pgn::TelPolicy::Disabled.
      */
     struct DummyPoolTelemetry
     {
@@ -231,7 +231,7 @@ namespace pmm
 
     /** @} */
 
-} // namespace pmm
+} // namespace pgn
 
 
 #include "PoolTelemetry.tpp"

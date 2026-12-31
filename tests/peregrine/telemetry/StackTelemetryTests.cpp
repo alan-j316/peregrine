@@ -3,7 +3,7 @@
  * @author Alan Abraham P Kochumon
  * @date Created on: July 24, 2026
  *
- * @brief Verify @ref pmm::StackTelemetry creation and update logic.
+ * @brief Verify @ref pgn::StackTelemetry creation and update logic.
  *
  * @copyright Copyright (c) 2026 Alan Abraham P Kochumon
  */
@@ -27,7 +27,7 @@ namespace
     {
     public:
         size_t size{ 10240 };
-        pmm::StackTelemetry telemetry{ size };
+        pgn::StackTelemetry telemetry{ size };
     };
 
 
@@ -41,11 +41,11 @@ namespace
         namespace telemetry_type
         {
             /// @test Verify that StackTelemetryType returns StackTelemetry when the telemetry policy is Managed.
-            static_assert(std::same_as<pmm::StackTelemetryType<pmm::TelPolicy::Enabled>, pmm::StackTelemetry> == true);
+            static_assert(std::same_as<pgn::StackTelemetryType<pgn::TelPolicy::Enabled>, pgn::StackTelemetry> == true);
 
 
             /// @test Verify that StackTelemetryType returns DummyStackTelemetry when the telemetry policy is Disabled.
-            static_assert(std::same_as<pmm::StackTelemetryType<pmm::TelPolicy::Disabled>, pmm::DummyStackTelemetry> ==
+            static_assert(std::same_as<pgn::StackTelemetryType<pgn::TelPolicy::Disabled>, pgn::DummyStackTelemetry> ==
                           true);
 
         } // namespace telemetry_type
@@ -55,14 +55,14 @@ namespace
         {
             /// @test Verify that getTelemetryInstance returns a real stack when the telemetry policy is Managed.
             [[maybe_unused]] constexpr auto STACK_TEL_MANAGED =
-                pmm::getStackTelemetryInstance<pmm::TelPolicy::Enabled>(512);
-            static_assert(std::is_same_v<decltype(STACK_TEL_MANAGED), const pmm::StackTelemetry> == true);
+                pgn::getStackTelemetryInstance<pgn::TelPolicy::Enabled>(512);
+            static_assert(std::is_same_v<decltype(STACK_TEL_MANAGED), const pgn::StackTelemetry> == true);
 
 
             /// @test Verify that getTelemetryInstance returns a real stack when the telemetry policy is Disabled.
             [[maybe_unused]] constexpr auto STACK_TEL_DISABLED =
-                pmm::getStackTelemetryInstance<pmm::TelPolicy::Disabled>(512);
-            static_assert(std::is_same_v<decltype(STACK_TEL_DISABLED), const pmm::DummyStackTelemetry> == true);
+                pgn::getStackTelemetryInstance<pgn::TelPolicy::Disabled>(512);
+            static_assert(std::is_same_v<decltype(STACK_TEL_DISABLED), const pgn::DummyStackTelemetry> == true);
 
         } // namespace telemetry_helpers
     } // namespace static_tests

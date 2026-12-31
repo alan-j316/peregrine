@@ -14,25 +14,25 @@ include_guard()
 # NOTE: Platforms like PS5, XBox, and Switch are proprietary and defined under "Generic" Category
 #       so autodetect will not work on those platforms.
 
-# Usage(Override): -DPMM_TARGET_PLAFORM=Darwin or set(PMM_TARGET_PLATFORM Windows)
-# The platform value can be queried using PMM_CURRENT_PLATFORM
+# Usage(Override): -DPGN_TARGET_PLAFORM=Darwin or set(PGN_TARGET_PLATFORM Windows)
+# The platform value can be queried using PGN_CURRENT_PLATFORM
 
-set(PMM_TARGET_PLATFORM "Auto" CACHE STRING "Target platform: Auto, Windows, Darwin, Linux, Xbox, Switch, or PS5")
-set_property(CACHE PMM_TARGET_PLATFORM PROPERTY STRINGS "Auto" "Windows" "Darwin" "Linux" "Xbox" "Switch" "PS5")
+set(PGN_TARGET_PLATFORM "Auto" CACHE STRING "Target platform: Auto, Windows, Darwin, Linux, Xbox, Switch, or PS5")
+set_property(CACHE PGN_TARGET_PLATFORM PROPERTY STRINGS "Auto" "Windows" "Darwin" "Linux" "Xbox" "Switch" "PS5")
 
 
-if (PMM_TARGET_PLATFORM STREQUAL "Auto")
+if (PGN_TARGET_PLATFORM STREQUAL "Auto")
     message(STATUS "[Peregrine] No target specified. Auto-detecting host platform...")
     if (CMAKE_HOST_SYSTEM_NAME STREQUAL "Windows")
-        set(PMM_CURRENT_PLATFORM "Windows")
+        set(PGN_CURRENT_PLATFORM "Windows")
     elseif (CMAKE_HOST_SYSTEM_NAME STREQUAL "Darwin")
-        set(PMM_CURRENT_PLATFORM "Darwin")
+        set(PGN_CURRENT_PLATFORM "Darwin")
     elseif (CMAKE_HOST_SYSTEM_NAME STREQUAL "Linux")
-        set(PMM_CURRENT_PLATFORM "Linux")
+        set(PGN_CURRENT_PLATFORM "Linux")
     else ()
         message(FATAL_ERROR "[Peregrine] Unsupported host OS for auto-detection!\nDefine a target platform using -D<Platform>")
     endif ()
 else ()
-    message(STATUS "[Peregrine] Manual override active. Target Platform set to: ${PMM_TARGET_PLATFORM}")
-    set(PMM_CURRENT_PLATFORM ${PMM_TARGET_PLATFORM})
+    message(STATUS "[Peregrine] Manual override active. Target Platform set to: ${PGN_TARGET_PLATFORM}")
+    set(PGN_CURRENT_PLATFORM ${PGN_TARGET_PLATFORM})
 endif ()

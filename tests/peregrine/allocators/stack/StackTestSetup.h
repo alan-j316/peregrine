@@ -20,14 +20,14 @@
 
 
 
-using namespace pmm::constants;
+using namespace pgn::constants;
 constexpr auto STACK_SIZE = 5_KB;
 class LooseStackTests: public testing::Test
 {
 
 public:
     size_t stackSize{ STACK_SIZE };
-    pmm::Stack<pmm::StackPolicy::Loose, pmm::MemPolicy::Internal, pmm::TelPolicy::Enabled> stack{ stackSize };
+    pgn::Stack<pgn::StackPolicy::Loose, pgn::MemPolicy::Internal, pgn::TelPolicy::Enabled> stack{ stackSize };
 };
 
 
@@ -35,5 +35,5 @@ class StrictStackTests: public testing::Test
 {
 public:
     size_t stackSize{ STACK_SIZE };
-    pmm::Stack<pmm::StackPolicy::Strict, pmm::MemPolicy::Internal, pmm::TelPolicy::Enabled> stack{ stackSize };
+    pgn::Stack<pgn::StackPolicy::Strict, pgn::MemPolicy::Internal, pgn::TelPolicy::Enabled> stack{ stackSize };
 };

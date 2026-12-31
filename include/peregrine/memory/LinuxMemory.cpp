@@ -11,16 +11,16 @@
 #include "../utils/Preprocessors.h"
 #include "Memory.h"
 
-#ifdef PMM_PLATFORM_LINUX
+#ifdef PGN_PLATFORM_LINUX
 
-namespace pmm
+namespace pgn
 {
     #include <sys/mman.h>
     #include <unistd.h>
 
     void* memAlloc(const size_t byteSize) noexcept // NOLINT(bugprone-exception-escape)
     {
-        PMM_ASSERT_MSG(byteSize > 0, "Cannot allocate 0 bytes!");
+        PGN_ASSERT_MSG(byteSize > 0, "Cannot allocate 0 bytes!");
         auto ptr = mmap(nullptr, byteSize, PROT_READ | PROT_WRITE, MAP_PRIVATE | MAP_ANON, -1, 0);
         return ptr == MAP_FAILED ? nullptr : ptr;
     }
@@ -42,6 +42,6 @@ namespace pmm
         return MemoryDetails{ .pageSize = pageSize, .granularity = pageSize };
     }
 
-} // namespace pmm
+} // namespace pgn
 
 #endif

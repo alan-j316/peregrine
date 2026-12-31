@@ -20,11 +20,11 @@
 
 TEST_F(ManagedPoolAllocatorTests, EnabledTelemetry_ReturnsRealTelemetry)
 {
-    [[maybe_unused]] const pmm::Pool<pmm::MemPolicy::Internal, pmm::TelPolicy::Enabled> telemetryEnabledPool(512, 16,
+    [[maybe_unused]] const pgn::Pool<pgn::MemPolicy::Internal, pgn::TelPolicy::Enabled> telemetryEnabledPool(512, 16,
                                                                                                              8);
 
     [[maybe_unused]] auto telemetry = telemetryEnabledPool.getTelemetry();
-    const bool result               = std::is_same_v<decltype(telemetry), pmm::PoolTelemetry>;
+    const bool result               = std::is_same_v<decltype(telemetry), pgn::PoolTelemetry>;
 
     EXPECT_TRUE(result);
 }
@@ -32,11 +32,11 @@ TEST_F(ManagedPoolAllocatorTests, EnabledTelemetry_ReturnsRealTelemetry)
 
 TEST_F(ManagedPoolAllocatorTests, DisabledTelemetry_ReturnsDummyTelemetry)
 {
-    [[maybe_unused]] const pmm::Pool<pmm::MemPolicy::Internal, pmm::TelPolicy::Disabled> telemetryDisabledPool(512, 16,
+    [[maybe_unused]] const pgn::Pool<pgn::MemPolicy::Internal, pgn::TelPolicy::Disabled> telemetryDisabledPool(512, 16,
                                                                                                                8);
 
     [[maybe_unused]] auto telemetry = telemetryDisabledPool.getTelemetry();
-    const bool result               = std::is_same_v<decltype(telemetry), pmm::DummyPoolTelemetry>;
+    const bool result               = std::is_same_v<decltype(telemetry), pgn::DummyPoolTelemetry>;
 
     EXPECT_TRUE(result);
 }
@@ -47,7 +47,7 @@ TEST_F(ManagedPoolAllocatorTests, IsTelemetryEnabled_ReturnsTrue) { EXPECT_TRUE(
 
 TEST(ManagedPoolAllocatorTests_TelemetryDisabled, IsTelemetryEnabled_ReturnsFalse)
 {
-    const pmm::Pool<pmm::MemPolicy::Internal, pmm::TelPolicy::Disabled> pool(512, 24, 4);
+    const pgn::Pool<pgn::MemPolicy::Internal, pgn::TelPolicy::Disabled> pool(512, 24, 4);
     EXPECT_FALSE(pool.isTelemetryEnabled());
 }
 
@@ -114,11 +114,11 @@ TEST_F(UnmanagedPoolAllocatorTests, EnabledTelemetry_ReturnsRealTelemetry)
 {
     const auto backingBuffer = new uint8_t[512];
 
-    [[maybe_unused]] const pmm::Pool<pmm::MemPolicy::External, pmm::TelPolicy::Enabled> telemetryEnabledPool(
+    [[maybe_unused]] const pgn::Pool<pgn::MemPolicy::External, pgn::TelPolicy::Enabled> telemetryEnabledPool(
         backingBuffer, 512, 16, 8);
 
     [[maybe_unused]] auto telemetry = telemetryEnabledPool.getTelemetry();
-    const bool result               = std::is_same_v<decltype(telemetry), pmm::PoolTelemetry>;
+    const bool result               = std::is_same_v<decltype(telemetry), pgn::PoolTelemetry>;
     EXPECT_TRUE(result);
 
     delete[] backingBuffer;
@@ -129,11 +129,11 @@ TEST_F(UnmanagedPoolAllocatorTests, DisabledTelemetry_ReturnsDummyTelemetry)
 {
     const auto backingBuffer = new uint8_t[512];
 
-    [[maybe_unused]] const pmm::Pool<pmm::MemPolicy::External, pmm::TelPolicy::Disabled> telemetryDisabledPool(
+    [[maybe_unused]] const pgn::Pool<pgn::MemPolicy::External, pgn::TelPolicy::Disabled> telemetryDisabledPool(
         backingBuffer, 512, 16, 8);
     [[maybe_unused]] auto telemetry = telemetryDisabledPool.getTelemetry();
 
-    const bool result = std::is_same_v<decltype(telemetry), pmm::DummyPoolTelemetry>;
+    const bool result = std::is_same_v<decltype(telemetry), pgn::DummyPoolTelemetry>;
     EXPECT_TRUE(result);
 
     delete[] backingBuffer;
@@ -148,7 +148,7 @@ TEST(UnmanagedPoolAllocator_TelemetryDisabledTests, IsTelemetryEnabled_ReturnsFa
     constexpr size_t size{ 512 };
     const auto buffer = new uint8_t[size];
 
-    const pmm::Pool<pmm::MemPolicy::External, pmm::TelPolicy::Disabled> pool(buffer, 512, 24, 4);
+    const pgn::Pool<pgn::MemPolicy::External, pgn::TelPolicy::Disabled> pool(buffer, 512, 24, 4);
     EXPECT_FALSE(pool.isTelemetryEnabled());
 
     delete[] buffer;
@@ -214,7 +214,7 @@ TEST_F(UnmanagedPoolAllocatorTests, Clear_ClearsUsageInTelemetry)
  *                                    *
  **************************************/
 
-namespace pmm
+namespace pgn
 {
 
     TEST_F(ManagedPoolAllocatorTests, Ctor_InitializesTelemetryWithCorrectValues)
@@ -239,6 +239,6 @@ namespace pmm
         EXPECT_EQ(pool._chunkSize, telemetry.getAlignedChunkSize());
         EXPECT_EQ(pool._initialAlignmentPadding, telemetry.getPadding());
     }
-} // namespace pmm
+} // namespace pgn
 
 

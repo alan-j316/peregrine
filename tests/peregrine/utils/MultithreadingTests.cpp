@@ -31,7 +31,7 @@ namespace
      **************************************/
     namespace static_tests
     {
-        using namespace pmm::mt;
+        using namespace pgn::mt;
         /// @test Verify that @ref MutexType returns a @ref SpinLock type with an MTPolicy of SpinLock.
         static_assert(std::is_same_v<MutexType<MTPolicy::SpinLock>, SpinLock>);
 
@@ -42,13 +42,13 @@ namespace
 } // namespace
 
 
-/// @ref Verify that @ref pmm::mt::SpinLock is able to keep mutual exclusivity of resources.
+/// @ref Verify that @ref pgn::mt::SpinLock is able to keep mutual exclusivity of resources.
 TEST(PeregrineMultithreadingTests, SpinLockKeepsMutualExclusivity)
 {
     constexpr size_t numTotalIterations = 10000000; // 10MIL
     const size_t numThreads = std::thread::hardware_concurrency() == 0 ? 4 : std::thread::hardware_concurrency();
     const size_t numIterationsPerThread = numTotalIterations / numThreads;
-    pmm::mt::SpinLock mutex;
+    pgn::mt::SpinLock mutex;
     std::vector<std::thread> threads;
     threads.reserve(numThreads);
 
@@ -81,7 +81,7 @@ TEST(PeregrineMultithreadingTests, SpinLockKeepsMutualExclusivity)
 }
 
 
-// @test Verify that @ref pmm::mt::LockGuard provides an RAII-based locking and unlocking.
+// @test Verify that @ref pgn::mt::LockGuard provides an RAII-based locking and unlocking.
 TEST(PeregrineMultithreadingTests, LockGuardProvidesRAIIBasedMutexControl)
 {
 
@@ -98,7 +98,7 @@ TEST(PeregrineMultithreadingTests, LockGuardProvidesRAIIBasedMutexControl)
     MockMutex mutex;
     // Test scoped locking and unlocking
     {
-        [[maybe_unused]] pmm::mt::LockGuard guard(mutex);
+        [[maybe_unused]] pgn::mt::LockGuard guard(mutex);
     }
 
     EXPECT_EQ(1, mutex.lockCalled);
@@ -111,7 +111,7 @@ TEST(PeregrineMultithreadingTests, LockGuardWithSpinLockKeepsMutualExclusivity)
     constexpr size_t numTotalIterations = 10000000; // 10MIL
     const size_t numThreads = std::thread::hardware_concurrency() == 0 ? 4 : std::thread::hardware_concurrency();
     const size_t numIterationsPerThread = numTotalIterations / numThreads;
-    pmm::mt::SpinLock mutex;
+    pgn::mt::SpinLock mutex;
     std::vector<std::thread> threads;
     threads.reserve(numThreads);
 
@@ -121,7 +121,7 @@ TEST(PeregrineMultithreadingTests, LockGuardWithSpinLockKeepsMutualExclusivity)
     const auto incrementCounter = [&]() {
         for (size_t j{ 0 }; j < numIterationsPerThread; ++j)
         {
-            [[maybe_unused]] pmm::mt::LockGuard guard(mutex); // Use the lock guard for spinlock
+            [[maybe_unused]] pgn::mt::LockGuard guard(mutex); // Use the lock guard for spinlock
             ++runningCounter;                                 // Mutate the value
         }
     };

@@ -16,14 +16,14 @@
 
 #if defined(__i386__) || defined(__x86_64__) || defined(_M_IX86) || defined(_M_X64)
     #include <immintrin.h>
-    #define PMM_MT_YIELD() _mm_pause()
+    #define PGN_MT_YIELD() _mm_pause()
 #elif defined(__arm64__) || defined(_M_ARM64)
-    #define PMM_MT_YIELD() __asm__ __volatile__("isb sy" : : : "memory")
+    #define PGN_MT_YIELD() __asm__ __volatile__("isb sy" : : : "memory")
 #else
-    #define PMM_MT_YIELD()
+    #define PGN_MT_YIELD()
 #endif
 
-namespace pmm::mt
+namespace pgn::mt
 {
     /**
      * @addtogroup Peregrine_MT
@@ -49,7 +49,7 @@ namespace pmm::mt
         {
             while (_flag.test_and_set(std::memory_order_acquire))
             {
-                PMM_MT_YIELD();
+                PGN_MT_YIELD();
             }
         }
         void unlock() { _flag.clear(std::memory_order_release); }
@@ -112,4 +112,4 @@ namespace pmm::mt
 
     /** @} */
 
-} // namespace pmm::mt
+} // namespace pgn::mt

@@ -18,7 +18,7 @@
 #include <peregrine/utils/Constants.h>
 
 
-using namespace pmm::constants;
+using namespace pgn::constants;
 
 /// @brief Parameters for Pool allocator's alignment testing.
 struct PoolAllocatorAlignmentParams
@@ -33,11 +33,11 @@ struct PoolAllocatorAlignmentParams
 };
 
 
-/// @brief Test fixture for @ref pmm::Pool<pmm::MemPolicy::Internal> tests.
+/// @brief Test fixture for @ref pgn::Pool<pgn::MemPolicy::Internal> tests.
 struct ManagedPoolAllocatorTests: public testing::Test
 {
     size_t poolSize{ 2_KB }, chunkSize{ 8 }, alignment{ 8 };
-    pmm::Pool<pmm::MemPolicy::Internal, pmm::TelPolicy::Enabled> pool{ poolSize, chunkSize, alignment };
+    pgn::Pool<pgn::MemPolicy::Internal, pgn::TelPolicy::Enabled> pool{ poolSize, chunkSize, alignment };
 
     [[maybe_unused]] friend void PrintTo(const ManagedPoolAllocatorTests& param, std::ostream* os)
     {
@@ -47,12 +47,12 @@ struct ManagedPoolAllocatorTests: public testing::Test
 };
 
 
-/// @brief Test fixture for @ref pmm::Pool<pmm::MemPolicy::External> tests.
+/// @brief Test fixture for @ref pgn::Pool<pgn::MemPolicy::External> tests.
 struct UnmanagedPoolAllocatorTests: public testing::Test
 {
     size_t bufferSize{ 2_KB }, chunkSize{ 8 }, alignment{ 8 };
     uint8_t* buffer = new uint8_t[bufferSize];
-    pmm::Pool<pmm::MemPolicy::External, pmm::TelPolicy::Enabled> pool{ buffer, bufferSize, chunkSize, alignment };
+    pgn::Pool<pgn::MemPolicy::External, pgn::TelPolicy::Enabled> pool{ buffer, bufferSize, chunkSize, alignment };
 
     [[maybe_unused]] friend void PrintTo(const UnmanagedPoolAllocatorTests& param, std::ostream* os)
     {
