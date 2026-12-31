@@ -1,45 +1,28 @@
-set(PEREGRINE_MEM_TARGET "PeregrineMemory${PEREGRINE_INTERNAL_TARGET_SUFFIX}")
+set(PEREGRINE_MEMORY_TARGET ${CMAKE_PROJECT_NAME}_Memory)
 
-add_library(${PEREGRINE_MEM_TARGET} STATIC Memory.h)
-add_library(${PEREGRINE_LIB_NAME}::Internal::Memory ALIAS ${PEREGRINE_MEM_TARGET})
+add_library(${PEREGRINE_MEMORY_TARGET} INTERFACE Memory.h)
+add_library(${CMAKE_PROJECT_NAME}::Memory ALIAS ${PEREGRINE_MEMORY_TARGET})
 
-target_compile_features(${PEREGRINE_MEM_TARGET} PUBLIC cxx_std_20)
-set_target_properties(${PEREGRINE_MEM_TARGET} PROPERTIES LINKER_LANGUAGE CXX)
-target_include_directories(${PEREGRINE_MEM_TARGET} PUBLIC ${PEREGRINE_LIB_ROOT_DIR})
+set_target_properties(${PEREGRINE_MEMORY_TARGET} PROPERTIES LINKER_LANGUAGE CXX)
+target_compile_features(${PEREGRINE_MEMORY_TARGET} INTERFACE cxx_std_20)
+set_target_properties(${PEREGRINE_MEMORY_TARGET} PROPERTIES INTERFACE_CXX_EXTENSIONS OFF)
 
-if (PGN_CURRENT_PLATFORM STREQUAL "Windows")
-    list(APPEND PGN_MEM_SOURCE_FILES WinMemory.cpp)
-    add_compile_definitions(PGN_PLATFORM_WINDOWS=1)
-    message(STATUS "[Peregrine] Configuring memory exclusively for Windows.")
-elseif (PGN_CURRENT_PLATFORM STREQUAL "Linux")
-    list(APPEND PGN_MEM_SOURCE_FILES LinuxMemory.cpp)
-    add_compile_definitions(PGN_PLATFORM_LINUX=1)
-    message(STATUS "[Peregrine] Configuring memory exclusively for Linux.")
-elseif (PGN_CURRENT_PLATFORM STREQUAL "Darwin")
-    list(APPEND PGN_MEM_SOURCE_FILES MacMemory.cpp)
-    add_compile_definitions(PGN_PLATFORM_MACOS=1)
-    message(STATUS "[Peregrine] Configuring memory exclusively for Linux.")
-    # TODO: Add Platform Specific Support (Currently uses generic allocation)
-elseif (PGN_CURRENT_PLATFORM STREQUAL "PS5")
-    #        list(APPEND PGN_MEM_SOURCE_FILES PS5Memory.cpp)
-    #        add_compile_definitions(PGN_PLATFORM_PLAYSTATION=1)
-    list(APPEND PGN_MEM_SOURCE_FILES GenericMemory.cpp)
-    add_compile_definitions(PGN_PLATFORM_GENERIC=1)
-    message(STATUS "[Peregrine] Configuring exclusively for PS5.")
-elseif (PGN_CURRENT_PLATFORM STREQUAL "Xbox")
-    #    list(APPEND PGN_MEM_SOURCE_FILES XboxMemory.cpp)
-    #    add_compile_definitions(PGN_PLATFORM_XBOX=1)
-    list(APPEND PGN_MEM_SOURCE_FILES GenericMemory.cpp)
-    add_compile_definitions(PGN_PLATFORM_GENERIC=1)
-    message(STATUS "[Peregrine] Configuring exclusively for Xbox.")
-elseif (PGN_CURRENT_PLATFORM STREQUAL "Switch")
-    #    list(APPEND PGN_MEM_SOURCE_FILES SwitchMemory.cpp)
-    #    add_compile_definitions(PGN_PLATFORM_SWITCH=1)
-    list(APPEND PGN_MEM_SOURCE_FILES GenericMemory.cpp)
-    add_compile_definitions(PGN_PLATFORM_GENERIC=1)
-    message(STATUS "[Peregrine] Configuring exclusively for Switch.")
-endif ()
+add_subdirectory(allocators)
+add_subdirectory(core)
+add_subdirectory(telemetry)
 
-target_sources(
-        ${PEREGRINE_MEM_TARGET} PRIVATE ${PGN_MEM_SOURCE_FILES}
+target_include_directories(
+        ${PEREGRINE_MEMORY_TARGET} INTERFACE
+        $<BUILD_INTERFACE:${PEREGRINE_LIB_ROOT_DIR}>
+        $<INSTALL_INTERFACE:include>
+)
+
+target_link_libraries(
+        ${PEREGRINE_MEMORY_TARGET} INTERFACE
+        ${CMAKE_PROJECT_NAME}-StrictWarnings
+        ${CMAKE_PROJECT_NAME}::Memory::Allocators
+        ${CMAKE_PROJECT_NAME}::Memory::Telemetry
+        ${CMAKE_PROJECT_NAME}::Memory::Core
+        ${CMAKE_PROJECT_NAME}::Core
+        ${CMAKE_PROJECT_NAME}::Platform
 )

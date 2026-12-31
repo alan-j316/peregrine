@@ -1,0 +1,24 @@
+set(PEREGRINE_CONTAINERS_TARGET ${CMAKE_PROJECT_NAME}_Containers)
+
+add_library(${PEREGRINE_CONTAINERS_TARGET} INTERFACE
+        PoolRegistry.h
+        Containers.h
+)
+add_library(${CMAKE_PROJECT_NAME}::Containers ALIAS ${PEREGRINE_CONTAINERS_TARGET})
+
+set_target_properties(${PEREGRINE_CONTAINERS_TARGET} PROPERTIES LINKER_LANGUAGE CXX)
+target_compile_features(${PEREGRINE_CONTAINERS_TARGET} INTERFACE cxx_std_20)
+set_target_properties(${PEREGRINE_CONTAINERS_TARGET} PROPERTIES INTERFACE_CXX_EXTENSIONS OFF)
+
+target_include_directories(
+        ${PEREGRINE_CONTAINERS_TARGET} INTERFACE
+        $<BUILD_INTERFACE:${PEREGRINE_LIB_ROOT_DIR}>
+        $<INSTALL_INTERFACE:include>
+)
+
+target_link_libraries(
+        ${PEREGRINE_CONTAINERS_TARGET} INTERFACE
+        ${CMAKE_PROJECT_NAME}-StrictWarnings
+        ${CMAKE_PROJECT_NAME}::Core
+        ${CMAKE_PROJECT_NAME}::Platform
+)

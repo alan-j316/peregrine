@@ -1,36 +1,43 @@
-add_library(
-        MemoryTests OBJECT
-        MemoryTests.cpp
-)
-target_compile_features(MemoryTests PRIVATE cxx_std_20)
+message(STATUS "[Peregrine]: Unit Tests Enabled(PGN_TESTS).")
+add_executable(PeregrineMemoryTests)
+add_executable(PeregrineMemoryDeathTests)
 
-target_include_directories(
-        MemoryTests PRIVATE
-        ${CMAKE_CURRENT_SOURCE_DIR}/include
-)
-
+add_subdirectory(allocators)
+add_subdirectory(core)
+add_subdirectory(telemetry)
 
 target_link_libraries(
-        MemoryTests PRIVATE
+        PeregrineMemoryTests PRIVATE
+
+        # Intermediates
+        PeregrineMemoryAllocatorTests
+        PeregrineMemoryCoreTests
+        PeregrineMemoryTelemetryTests
+
+        # Setup
         PeregrineTestSetup
 )
 
 
-##############################################
-##            DEATH TESTS
-add_library(
-        MemoryDeathTests OBJECT
-        death-tests/MemoryTests.cpp
-)
-target_compile_features(MemoryDeathTests PRIVATE cxx_std_20)
-
-target_include_directories(
-        MemoryDeathTests PRIVATE
-        ${PEREGRINE_TEST_ROOT_DIR}/include
-)
-
-
 target_link_libraries(
-        MemoryDeathTests PRIVATE
+        PeregrineMemoryDeathTests PRIVATE
+
+        # Intermediates
+        PeregrineMemoryAllocatorDeathTests
+        PeregrineMemoryCoreDeathTests
+
+        # Setup
         PeregrineTestSetup
+)
+
+gtest_discover_tests(PeregrineMemoryTests)
+gtest_discover_tests(PeregrineMemoryDeathTests)
+
+set_target_properties(
+        PeregrineMemoryAllocatorTests
+        PeregrineMemoryCoreTests
+        PeregrineMemoryTelemetryTests
+        PeregrineMemoryAllocatorDeathTests
+        PeregrineMemoryCoreDeathTests
+        PROPERTIES FOLDER "Test Intermediates/"
 )
