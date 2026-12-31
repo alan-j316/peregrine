@@ -20,6 +20,6 @@ target_link_libraries(
         PRIVATE
         benchmark::benchmark
         benchmark::benchmark_main
-        ${PROJECT_NAME}-StrictWarnings
+        ${CMAKE_PROJECT_NAME}-StrictWarnings
 )
 

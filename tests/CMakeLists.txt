@@ -1,5 +1,5 @@
 include(GoogleTest)
-message(STATUS "[Peregrine]: Unit Tests Enabled(PGN_TESTS).")
+message(STATUS "[Peregrine]: Unit Tests Enabled(PEREGRINE_TESTS).")
 
 set(PEREGRINE_TEST_ROOT_DIR ${CMAKE_CURRENT_SOURCE_DIR})
 
@@ -23,7 +23,7 @@ target_compile_definitions(PeregrineTestSetup INTERFACE
 
 # Enables GTest's Friend tests
 # Unless the consuming application has GTest imported, DON'T enable this!!
-target_compile_definitions(PeregrineTestSetup INTERFACE ENABLE_PGN_TESTS ENABLE_PGN_TELEMETRY)
+target_compile_definitions(PeregrineTestSetup INTERFACE ENABLE_PEREGRINE_TESTS ENABLE_PGN_TELEMETRY)
 
 target_include_directories(
         PeregrineTestSetup INTERFACE

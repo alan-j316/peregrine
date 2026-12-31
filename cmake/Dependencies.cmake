@@ -19,12 +19,12 @@ FetchContent_Declare(
 
 set(BENCHMARK_ENABLE_TESTING OFF CACHE BOOL "" FORCE) # Disables google benchmark from creating its own test suite
 
-if (PGN_TESTS)
+if (PEREGRINE_TESTS)
     FetchContent_MakeAvailable(googletest)
     set_target_properties(gtest gtest_main gmock gmock_main PROPERTIES FOLDER "Vendors/Google/GTest")
 endif ()
 
-if (PGN_BENCHMARK)
+if (PEREGRINE_BENCHMARK)
     FetchContent_MakeAvailable(google_benchmark)
     set_target_properties(benchmark benchmark_main PROPERTIES FOLDER "Vendors/Google/Benchmark")
 endif ()

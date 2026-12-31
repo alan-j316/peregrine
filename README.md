@@ -23,11 +23,11 @@ Ensure the following tools are installed and available in your system `PATH`:
 
 ### CMake Flags
 
-- **PGN_ASAN**: Enables AddressSanitizer in Debug mode.
-- **PGN_STRICT_MODE**: Enables Strict Mode, treating warnings as errors.
-- **PGN_DOCS**: Enables Peregrine Doxygen generation.
-- **PGN_BENCHMARK**: Enables Peregrine benchmarks.
-- **PGN_TESTS**: Enables Peregrine unit tests.
+- **PEREGRINE_ASAN**: Enables AddressSanitizer in Debug mode.
+- **PEREGRINE_STRICT_MODE**: Enables Strict Mode, treating warnings as errors.
+- **PEREGRINE_DOCS**: Enables Peregrine Doxygen generation.
+- **PEREGRINE_BENCHMARK**: Enables Peregrine benchmarks.
+- **PEREGRINE_TESTS**: Enables Peregrine unit tests.
 
 ### Configuration
 

@@ -2,30 +2,29 @@ cmake_minimum_required(VERSION 3.28)
 project(Peregrine LANGUAGES CXX)
 enable_testing()
 
-add_library(${PROJECT_NAME}-StrictWarnings INTERFACE) # Used for linking Warning flags
-add_library(${PROJECT_NAME}-ASan INTERFACE) # Used for linking ASan
+add_library(${CMAKE_PROJECT_NAME}-StrictWarnings INTERFACE) # Used for linking Warning flags
+add_library(${CMAKE_PROJECT_NAME}-ASan INTERFACE) # Used for linking ASan
 
 # Turn on solution folders
 set_property(GLOBAL PROPERTY USE_FOLDERS ON)
 
 set(DevToolsDir "Dev Tools")
 
-option(PGN_ASAN "Enable ASan" OFF) # Option to enable ASAN
-option(PGN_STRICT_MODE "Enable Strict Warnings" OFF) # Option to enable compiler specific "Warning as Error"
+option(PEREGRINE_ASAN "Enable ASan" OFF) # Option to enable ASAN
+option(PEREGRINE_STRICT_MODE "Enable Strict Warnings" OFF) # Option to enable compiler specific "Warning as Error"
+option(PEREGRINE_DOCS "Enables Peregrine Doxygen Generation")
+option(PEREGRINE_BENCHMARK "Enables Peregrine Benchmarks")
+option(PEREGRINE_TESTS "Enables Peregrine Tests")
 
-option(PGN_DOCS "Enables Peregrine Doxygen Generation")
-option(PGN_BENCHMARK "Enables Peregrine Benchmarks")
-option(PGN_TESTS "Enables Peregrine Tests")
-
-if (PGN_ASAN)
+if (PEREGRINE_ASAN)
     include(cmake/ASan.cmake)
 endif ()
 
-if (PGN_STRICT_MODE)
+if (PEREGRINE_STRICT_MODE)
     include(cmake/StrictMode.cmake)
 endif ()
 
-if (PGN_DOCS)
+if (PEREGRINE_DOCS)
     include(cmake/Doxygen.cmake)
 endif ()
 # Platform is auto-detected
@@ -39,11 +38,9 @@ if (IPO_SUPPORTED)
     set(CMAKE_INTERPROCEDURAL_OPTIMIZATION ${IPO_SUPPORTED})
 endif ()
 
-
 include(cmake/ClangFormat.cmake)
 include(cmake/ClangTidy.cmake)
 include(cmake/Dependencies.cmake)
-
 
 # Multi-processor compilation
 if (MSVC AND NOT CMAKE_CXX_COMPILER_ID MATCHES "Clang")
@@ -54,13 +51,11 @@ endif ()
 # Core Library
 add_subdirectory(include)
 
-if (PGN_TESTS)
-    message(STATUS "Tests are enabled")
+if (PEREGRINE_TESTS)
     add_subdirectory(tests)
 endif ()
 
-if (PGN_BENCHMARK)
-    message(STATUS "Benchmarks are enabled")
+if (PEREGRINE_BENCHMARK)
     add_subdirectory(benchmarks)
 endif ()
 

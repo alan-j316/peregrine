@@ -629,7 +629,7 @@ namespace pgn
             requires(Type == StackPolicy::Strict);
 
 
-#ifdef ENABLE_PGN_TESTS
+#ifdef ENABLE_PEREGRINE_TESTS
     // FRIEND TEST macros for verifying internal states
     #include <gtest/gtest_prod.h>
 

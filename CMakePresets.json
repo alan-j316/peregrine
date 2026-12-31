@@ -19,10 +19,10 @@
       },
       "cacheVariables": {
         "CMAKE_EXPORT_COMPILE_COMMANDS": "ON",
-        "PGN_TESTS": "ON",
-        "PGN_BENCHMARK": "ON",
-        "PGN_DOCS": "ON",
-        "PGN_STRICT_MODE": "ON"
+        "PEREGRINE_TESTS": "ON",
+        "PEREGRINE_BENCHMARK": "ON",
+        "PEREGRINE_DOCS": "ON",
+        "PEREGRINE_STRICT_MODE": "ON"
       }
     },
     {

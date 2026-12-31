@@ -1,4 +1,4 @@
-message(STATUS "[Peregrine]: Unit Tests Enabled(PGN_TESTS).")
+message(STATUS "[Peregrine]: Unit Tests Enabled(PEREGRINE_TESTS).")
 add_executable(PeregrineMemoryTests)
 add_executable(PeregrineMemoryDeathTests)
 
