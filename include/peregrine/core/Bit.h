@@ -33,8 +33,6 @@ namespace pgn::utils
      * fls(0b00000001); // 0
      * fls(0b00000000); // UB
      * @endcode
-     *
-     * @relatedalso ffs(const T)
      */
     template <typename T>
         requires std::integral<T>
@@ -73,8 +71,6 @@ namespace pgn::utils
      * ffs(0b00000001); // 0
      * ffs(0b00000000); // UB
      * @endcode
-     *
-     * @relatedalso fls(const T)
      */
     template <typename T>
         requires std::integral<T>

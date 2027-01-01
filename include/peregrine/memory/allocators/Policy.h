@@ -53,8 +53,6 @@ namespace pgn
 
 
     /// @brief Concept defining a monotonic allocator (Allocator with no free).
-    /// @relatedalso BaseAllocator
-    /// @relatedalso FullAllocator
     template <typename Alloc>
     concept MonotonicAllocator =
         requires(Alloc allocator, size_t size, size_t newSize, size_t alignment, size_t count, void* pMemory) {
@@ -68,8 +66,6 @@ namespace pgn
     /// @brief Concept defining a basic allocator.
     /// @note All allocators may not have implement all the methods.
     ///       Eg: Arena doesn't have a `mfree` or `free` methods.
-    /// @relatedalso FullAllocator
-    /// @relatedalso MonotonicAllocator
     template <typename Alloc>
     concept BaseAllocator =
         requires(Alloc allocator, size_t size, size_t newSize, size_t alignment, size_t count, void* pMemory) {
@@ -82,9 +78,7 @@ namespace pgn
 
 
     /// @brief Concept defining an allocator with all the expected features.
-    /// @note Like @ref BaseAllocator, some features or functions may be disabled in implementation.
-    /// @relatedalso BaseAllocator
-    /// @relatedalso MonotonicAllocator
+    /// @note Like @ref pgn::BaseAllocator, some features or functions may be disabled in implementation.
     template <typename Alloc, typename T, typename... Args>
     concept FullAllocator = BaseAllocator<Alloc> &&
         requires(Alloc allocator, Args... args, T* pKlass, size_t size, size_t count, std::span<T> vector) {

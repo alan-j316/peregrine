@@ -77,8 +77,8 @@ namespace pgn
         /// @warning Neither sizes should be zero.
         constexpr void updateMinUsage(size_t reqSize, size_t metadataSize) noexcept;
 
-        /// @ref Update the largest free block's size.
-        /// @note The calculations needs to be done by the allocator as this a dummy setter.
+        /// @brief Update the largest free block's size.
+        /// @note The calculations need to be done by the allocator as this a dummy setter.
         constexpr void updateLargestFreeBlockSize(size_t newSize) noexcept;
 
         /// @brief Increment the number of free blocks.

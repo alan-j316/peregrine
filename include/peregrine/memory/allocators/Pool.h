@@ -40,7 +40,6 @@ namespace pgn
      *                              acts as safety value in both mode, given *Debug Mode* is enabled. Disabled by
      *                              default to prevent any performance stalls incurred by conditional checks.
      * @tparam MultithreadingPolicy Policy hinting whether the instance can handle multithreading safety.
-     *                              Default: @ref mt::MTPolicy::NoMTPolicy.
      */
     template <MemPolicy MemoryPolicy = MemPolicy::Internal, TelPolicy TelemetryPolicy = TelPolicy::Disabled,
               SafeModePolicy SafeMode = SafeModePolicy::Unsafe, mt::MTPolicy MultithreadingPolicy = mt::MTPolicy::NoMT>
@@ -54,7 +53,7 @@ namespace pgn
          * @param[in] chuckSize      The per fragment/chunk size of the pool in bytes.
          * @param[in] chunkAlignment The base alignment for each fragment/chunk.
          *
-         * @remarks API specialized for @ref pgn::ManagedMemory.
+         * @remarks API specialized for @ref pgn::MemPolicy::Internal.
          *
          * @warning This allocator is NOT thread-safe by default.
          */
@@ -71,7 +70,7 @@ namespace pgn
          * @param[in] chuckSize      The per fragment/chunk size of the pool in bytes.
          * @param[in] chunkAlignment The base alignment for each fragment/chunk.
          *
-         * @remarks API specialized for @ref pgn::UnmanagedMemory.
+         * @remarks API specialized for @ref pgn::MemPolicy::External.
          *
          * @warning This allocator is NOT thread-safe by default.
          */
@@ -127,8 +126,6 @@ namespace pgn
          * @warning The memory block may NOT be zero-initialized.
          *
          * @return A `void pointer` to starting memory address of the allocation.
-         *
-         * @relatedalso alloc
          */
         [[nodiscard]] void* malloc() noexcept;
 
@@ -144,8 +141,6 @@ namespace pgn
          * @param[in] args      The arguments to instantiate the object.
          *
          * @return A reference to the allocated memory.
-         *
-         * @relatedalso malloc
          */
         template <typename T, typename... Args>
         [[nodiscard]] T* alloc(Args... args) noexcept;
@@ -163,9 +158,6 @@ namespace pgn
          *
          * @return A boolean status indicating whether the free was valid.
          *         **Validation is available ONLY for SafePool in Release Mode**
-         *
-         * @relatedalso free
-         * @relatedalso clear
          */
         bool mfree(void* ptr) noexcept;
 
@@ -181,9 +173,6 @@ namespace pgn
          *
          * @return A boolean status indicating whether the free was valid.
          *         **Validation is available ONLY for SafePool in Release Mode**
-         *
-         * @relatedalso mfree
-         * @relatedalso clear
          */
         template <typename T>
         bool free(T* ptr) noexcept;
@@ -192,9 +181,6 @@ namespace pgn
         /**
          * @brief Free the entire pool, resetting to a fresh state.
          * @warning Clearing in multithreaded environments is Undefined Behavior.
-         *
-         * @relatedalso  free
-         * @relatedalso  mfree
          */
         void clear();
 
@@ -204,7 +190,7 @@ namespace pgn
          *
          * @note For clearing the Stack, use @ref clear, or to move free individual frames use @ref free.
          *
-         * @remarks API specialized for @ref pgn::ManagedMemory.
+         * @remarks API specialized for @ref pgn::MemPolicy::Internal.
          */
         ~Pool() noexcept
             requires(MemoryPolicy == MemPolicy::Internal);
@@ -217,7 +203,7 @@ namespace pgn
          *
          * @warning Will not free the backing buffer since it is managed by the user.
          *
-         * @remarks API specialized for @ref pgn::UnmanagedMemory.
+         * @remarks API specialized for @ref pgn::MemPolicy::External.
          */
         ~Pool() noexcept
             requires(MemoryPolicy == MemPolicy::External)

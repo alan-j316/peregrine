@@ -44,8 +44,8 @@ namespace pgn
     template <MemPolicy MemoryPolicy, TelPolicy TelemetryPolicy, SafeModePolicy SafeMode,
               mt::MTPolicy MultithreadingPolicy>
     PGN_INLINE void* TempArena<MemoryPolicy, TelemetryPolicy, SafeMode, MultithreadingPolicy>::malloc(
-        const size_t bytes, const size_t alignment) const noexcept
-    { return targetArena->malloc(bytes, alignment); }
+        const size_t size, const size_t alignment) const noexcept
+    { return targetArena->malloc(size, alignment); }
 
 
     template <MemPolicy MemoryPolicy, TelPolicy TelemetryPolicy, SafeModePolicy SafeMode,

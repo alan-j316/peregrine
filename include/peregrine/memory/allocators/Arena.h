@@ -39,7 +39,6 @@ namespace pgn
      *                              acts as safety value in both mode, given *Debug Mode* is enabled. Disabled by
      *                              default to prevent any performance stalls incurred by conditional checks.
      * @tparam MultithreadingPolicy Policy hinting whether the instance can handle multithreading safety.
-     *                              Default: @ref mt::MTPolicy::NoMTPolicy.
      */
     template <MemPolicy MemoryPolicy = MemPolicy::Internal, TelPolicy TelemetryPolicy = TelPolicy::Disabled,
               SafeModePolicy SafeMode = SafeModePolicy::Unsafe, mt::MTPolicy MultithreadingPolicy = mt::MTPolicy::NoMT>
@@ -55,7 +54,7 @@ namespace pgn
          *
          * @warning This allocator is Linear and is NOT thread-safe by default.
          *
-         * @remarks API specialized for @ref pgn::ManagedMemory.
+         * @remarks API specialized for @ref pgn::MemPolicy::Internal.
          */
         constexpr explicit Arena(size_t arenaSize) noexcept
             requires(MemoryPolicy == MemPolicy::Internal);
@@ -72,7 +71,7 @@ namespace pgn
          *
          * @warning This allocator is Linear and is NOT thread-safe by default.
          *
-         * @remarks API specialized for @ref pgn::UnmanagedMemory.
+         * @remarks API specialized for @ref pgn::MemPolicy::External.
          */
         constexpr explicit Arena(void* pBuffer, size_t bufferSize) noexcept
             requires(MemoryPolicy == MemPolicy::External);
@@ -83,7 +82,7 @@ namespace pgn
          *
          * @note For clearing the Arena, use @ref clear.
          *
-         * @remarks API specialized for @ref pgn::ManagedMemory.
+         * @remarks API specialized for @ref pgn::MemPolicy::Internal.
          */
         constexpr ~Arena() noexcept
             requires(MemoryPolicy == MemPolicy::Internal);
@@ -93,7 +92,7 @@ namespace pgn
          * @brief Arena Destructor.
          * @note User must free the buffer they provided.
          *
-         * @remarks API specialized for @ref pgn::UnmanagedMemory.
+         * @remarks API specialized for @ref pgn::MemPolicy::External.
          */
         constexpr ~Arena() noexcept
             requires(MemoryPolicy == MemPolicy::External)
@@ -230,9 +229,6 @@ namespace pgn
          *                  Default: 8 bytes on a 64-bit machine.
          *
          * @return A reference to the new memory location in arena or nullptr if allocation fails.
-         *
-         * @relatedalso resizeFast
-         * @relatedalso resizeLast
          */
         [[nodiscard]] void* resize(void* pOldMemory, size_t oldSize, size_t newSize,
                                    size_t alignment = sizeof(void*)) noexcept;
@@ -244,8 +240,6 @@ namespace pgn
          * @note Arena will not be resized.
          * @note Passing `0` as @p newSize will not deallocate memory, and is undefined behavior in release mode.
          * @note Doesn't optimize memory footprint, as allocation always reserves new memory.
-         *       If you want optimal memory usage use @ref resize, or for resizing lastest allocations
-         *       without overheads use @ref resizeLast
          *
          * @warning In **Release Mode** safety checks for `nullptr`, and 0 sizes are disabled.
          * @warning Never use this for the latest allocations, as this method bypasses all checks and
@@ -258,9 +252,6 @@ namespace pgn
          *                       Default: 8-bytes on 64-bit machine.
          *
          * @return A reference to the new memory location in arena.
-         *
-         * @relatedalso resize
-         * @relatedalso resizeLast
          */
         [[nodiscard]] void* resizeFast(const void* pOldMemory, size_t oldSize, size_t newSize,
                                        size_t alignment = sizeof(void*));

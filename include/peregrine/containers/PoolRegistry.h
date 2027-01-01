@@ -55,7 +55,7 @@ namespace pgn
         PoolRegistry() noexcept { reset(); }
 
         /**
-         * @brief Create and initialize an instance of @ref Klass type.
+         * @brief Create and initialize an instance of @p Klass type.
          *
          * @note If PGN_REGISTRY_UNSAFE is defined then release builds won't have
          *       empty checks and user will have to do the checks manually.

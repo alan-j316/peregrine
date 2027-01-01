@@ -37,7 +37,6 @@ namespace pgn
      *                              acts as safety value in both mode, given *Debug Mode* is enabled. Disabled by
      *                              default to prevent any performance stalls incurred by conditional checks.
      * @tparam MultithreadingPolicy Policy hinting whether the instance can handle multithreading safety.
-     *                              Default: @ref mt::MTPolicy::NoMTPolicy.
      */
     template <MemPolicy MemoryPolicy = MemPolicy::Internal, TelPolicy TelemetryPolicy = TelPolicy::Disabled,
               SafeModePolicy SafeMode = SafeModePolicy::Unsafe, mt::MTPolicy MultithreadingPolicy = mt::MTPolicy::NoMT>
@@ -160,7 +159,7 @@ namespace pgn
          * @param[in] pBuffer The buffer to use for allocations.
          * @param[in] size    The size of the buffer, which will also acts as the allocator's size.
          *
-         * @remarks API specialized for @ref pgn::UnmanagedMemory.
+         * @remarks API specialized for @ref pgn::MemPolicy::External.
          */
         constexpr TLSF(void* pBuffer, size_t size) noexcept
             requires(MemoryPolicy == MemPolicy::External);
@@ -173,7 +172,7 @@ namespace pgn
          *                          Will not be the true usable size due internal paddings
          *                          for headers and alignment.
          *
-         * @remarks API specialized for @ref pgn::ManagedMemory.
+         * @remarks API specialized for @ref pgn::MemPolicy::Internal.
          */
         explicit constexpr TLSF(size_t allocatorSize) noexcept
             requires(MemoryPolicy == MemPolicy::Internal);
@@ -225,7 +224,7 @@ namespace pgn
          *
          * @warning Will not free the backing buffer since it is managed by the user.
          *
-         * @remarks API specialized for @ref pgn::UnmanagedMemory.
+         * @remarks API specialized for @ref pgn::MemPolicy::External.
          */
         constexpr ~TLSF() noexcept
             requires(MemoryPolicy == MemPolicy::External)
@@ -238,7 +237,7 @@ namespace pgn
          * @note For clearing the TLSF allocator use @ref clear or
          *       use @ref mfree / @ref free / @ref freeV to free individual allocations.
          *
-         * @remarks API specialized for @ref pgn::ManagedMemory.
+         * @remarks API specialized for @ref pgn::MemPolicy::Internal.
          */
         constexpr ~TLSF() noexcept
             requires(MemoryPolicy == MemPolicy::Internal);
@@ -259,9 +258,6 @@ namespace pgn
          * @param size      The size of memory to allocate.
          * @param alignment The alignment of the memory block.
          *                  Default: 8-bytes (sizeof(void*) on a 64-bit machine).
-         *
-         * @relatedalso alloc
-         * @relatedalso allocV
          */
         [[nodiscard]] constexpr void* malloc(size_t size, size_t alignment = sizeof(void*)) noexcept;
 
@@ -290,9 +286,6 @@ namespace pgn
          * @param[in] args The arguments to instantiate the object.
          *
          * @return A reference to the allocated memory.
-         *
-         * @relatedalso malloc
-         * @relatedalso allocV
          */
         template <typename T, typename... Args>
         [[nodiscard]] T* alloc(Args... args) noexcept;
@@ -312,9 +305,6 @@ namespace pgn
          *
          * @return A `std::span<T>` viewing the allocated memory block.
          *         Returns an empty span (`.empty() == true`) if the Stack lacks sufficient capacity.
-         *
-         * @relatedalso malloc
-         * @relatedalso alloc
          */
         template <typename T>
         [[nodiscard]] std::span<T> allocV(size_t count) noexcept;
@@ -326,9 +316,6 @@ namespace pgn
          * @note Use @ref free to free object allocated with @ref alloc.
          *
          * @param[in] pBlock The block to free.
-         *
-         * @relatedalso free
-         * @relatedalso clear
          */
         constexpr void mfree(void* pBlock) noexcept;
 
@@ -342,12 +329,6 @@ namespace pgn
          * @tparam T  The data type of the memory pointer.
          *
          * @param[in] ptr The object pointer to free.
-         *
-         * @return A boolean status indicating whether the free was valid.
-         *         **Validation is available ONLY for SafePool in Release Mode**
-         *
-         * @relatedalso mfree
-         * @relatedalso clear
          */
         template <typename T>
         void free(T* ptr) noexcept;
@@ -361,14 +342,7 @@ namespace pgn
          *
          * @tparam T  The data type of the memory pointer.
          *
-         * @return A boolean status indicating whether the free was valid.
-         *         **Validation is available ONLY for SafePool in Release Mode**
-         *
          * @param[in] vector The collection of objects to free.
-         *
-         * @relatedalso free
-         * @relatedalso mfree
-         * @relatedalso clear
          */
         template <typename T>
         void freeV(std::span<T> vector) noexcept;

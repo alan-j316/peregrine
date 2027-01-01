@@ -42,44 +42,31 @@ namespace pgn
         /**
          * @brief Get the unaligned chunk/fragment size of each pool allocation.
          * @note This is the raw values requested by the user. For chunkSize aligned with pool's default alignment
-         *       use @ref getAlignedChunkSize()
-         *
-         * @relatedalso getAlignedChunkSize()
+         *       use @ref getAlignedChunkSize
          */
         [[nodiscard]] constexpr size_t getChunkSize() const noexcept;
 
 
         /**
          * @brief Get the aligned chunk/fragment size of each pool allocation.
-         *
-         * @relatedalso getAlignedChunkSize()
          */
         [[nodiscard]] constexpr size_t getAlignedChunkSize() const noexcept;
 
 
         /**
          * @brief Get the maximum number of chunks/fragments in the pool.
-         *
-         * @relatedalso getUsedAllocationCount()
-         * @relatedalso getFreeAllocationCount()
          */
         [[nodiscard]] constexpr size_t getMaxAllocationCount() const noexcept;
 
 
         /**
          * @brief Get the number of used chunks/fragments in the pool.
-         *
-         * @relatedalso getMaxAllocationCount()
-         * @relatedalso getFreeAllocationCount()
          */
         [[nodiscard]] constexpr size_t getUsedAllocationCount() const noexcept;
 
 
         /**
          * @brief Get the number of free chunks/fragments in the pool.
-         *
-         * @relatedalso getMaxAllocationCount()
-         * @relatedalso getUsedAllocationCount()
          */
         [[nodiscard]] constexpr size_t getFreeAllocationCount() const noexcept;
 
@@ -100,27 +87,18 @@ namespace pgn
          * @brief Get the used size of the pool.
          *
          * @return The total used size with padding, for both the pool and chunks, if any.
-         *
-         * @relatedalso getWastedSize()
-         * @relatedalso getFreeSize()
          */
         [[nodiscard]] constexpr size_t getUsedSize() const noexcept;
 
 
         /**
          * @brief Get the total space wasted for padding.
-         *
-         * @relatedalso getUsedSize()
-         * @relatedalso getFreeSize()
          */
         [[nodiscard]] constexpr size_t getWastedSize() const noexcept;
 
 
         /**
          * @brief Get the total free size of the pool.
-         *
-         * @relatedalso getUsedSize()
-         * @relatedalso getWastedSize()
          */
         [[nodiscard]] constexpr size_t getFreeSize() const noexcept;
 
@@ -228,8 +206,6 @@ namespace pgn
             return PoolTelemetry(poolSize, chunkSize, alignment);
         }
     }
-
-    /** @} */
 
 } // namespace pgn
 

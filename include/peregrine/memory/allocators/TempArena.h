@@ -35,7 +35,6 @@ namespace pgn
      *                              acts as safety value in both mode, given *Debug Mode* is enabled. Disabled by
      *                              default to prevent any performance stalls incurred by conditional checks.
      * @tparam MultithreadingPolicy Policy hinting whether the instance can handle multithreading safety.
-     *                              Default: @ref mt::MTPolicy::NoMTPolicy.
      */
     template <MemPolicy MemoryPolicy = MemPolicy::Internal, TelPolicy TelemetryPolicy = TelPolicy::Disabled,
               SafeModePolicy SafeMode = SafeModePolicy::Unsafe, mt::MTPolicy MultithreadingPolicy = mt::MTPolicy::NoMT>
@@ -62,7 +61,7 @@ namespace pgn
         /**
          * @copydoc pgn::Arena::malloc(size_t, size_t)
          */
-        [[nodiscard]] void* malloc(size_t bytes, size_t alignment = sizeof(void*)) const noexcept;
+        [[nodiscard]] void* malloc(size_t size, size_t alignment = sizeof(void*)) const noexcept;
 
 
         /**
@@ -72,7 +71,7 @@ namespace pgn
 
 
         /**
-         *  @copydoc pgn::Arena::alloc(Args...)
+         *  @copydoc pgn::Arena::alloc
          */
         template <typename T, typename... Args>
         [[nodiscard]] constexpr T* alloc(Args... args) noexcept;
@@ -84,8 +83,6 @@ namespace pgn
         template <typename T>
         [[nodiscard]] constexpr std::span<T> allocV(size_t count) noexcept;
     };
-
-    /** @} */
 
 } // namespace pgn
 

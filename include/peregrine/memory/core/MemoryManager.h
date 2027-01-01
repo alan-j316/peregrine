@@ -52,8 +52,6 @@ namespace pgn
          * @param[in] size    Size in bytes.
          *
          * @note API special for MemPolicy::External.
-         * @note The pBuffer should account for the internal context's size, which can be queried with
-         *       @ref MemoryManager<...>::getContextSize() if `PGN_ALLOC_MEM_MGR_ON_STACK` is not defined.
          */
         constexpr MemoryManager(void* pBuffer, size_t size) noexcept
             requires(MemoryPolicy == MemPolicy::External);
@@ -280,6 +278,5 @@ namespace pgn
 // pgn::MemoryManager manager{};
 // static_assert(sizeof(manager) == 217328);
 
-/** @} */
 
 #include "MemoryManager.tpp"
