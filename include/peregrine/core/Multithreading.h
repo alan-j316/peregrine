@@ -25,7 +25,7 @@
 namespace pgn::mt
 {
     /**
-     * @addtogroup Peregrine_MT
+     * @addtogroup Peregrine_Core_MT
      * @{
      */
 
@@ -109,6 +109,6 @@ namespace pgn::mt
         T& _mutex;
     };
 
-    /** @} */
+    /** @} Peregrine_Core_MT */
 
 } // namespace pgn::mt

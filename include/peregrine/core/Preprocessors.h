@@ -45,7 +45,7 @@ namespace pgn::internal
 
 
 /**
- * @addtogroup Peregrine_Preprocessors
+ * @addtogroup Peregrine_Core_Preprocessors
  * @{
  */
 
@@ -166,4 +166,4 @@ namespace pgn::internal
     #define PEREGRINE_LOOP_UNROLL_N(n)
 #endif
 
-/** @} */
+/** @} Peregrine_Core_Preprocessors */

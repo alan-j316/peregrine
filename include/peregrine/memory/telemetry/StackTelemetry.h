@@ -19,7 +19,7 @@ namespace pgn
 {
 
 
-    /// @ingroup Peregrine_Telemetry
+    /// @ingroup Peregrine_Memory_Telemetry
     /// Telemetry for @ref Stack allocator.
     struct StackTelemetry
     {
@@ -163,7 +163,7 @@ namespace pgn
 
 
     /**
-     * @ingroup Peregrine_Telemetry
+     * @ingroup Peregrine_Memory_Telemetry
      * @brief Stack telemetry used when telemetry policy is set to @p pgn::TelPolicy::Disabled.
      */
     struct DummyStackTelemetry
@@ -192,7 +192,7 @@ namespace pgn
 
 
     /**
-     * @ingroup Peregrine_Telemetry
+     * @ingroup Peregrine_Memory_Telemetry
      * @brief Define the type of stack telemetry based on the current telemetry policy.
      *
      * @tparam Policy Telemetry Policy used by the stack.
@@ -203,7 +203,7 @@ namespace pgn
 
 
     /**
-     * @ingroup Peregrine_Telemetry
+     * @ingroup Peregrine_Memory_Telemetry
      * @brief Get a telemetry instance depending on the telemetry policy in use by the target stack.
      *
      * @tparam Policy The Telemetry policy in use by the target stack.

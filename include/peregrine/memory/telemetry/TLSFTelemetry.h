@@ -19,7 +19,7 @@ namespace pgn
 {
 
 
-    /// @ingroup Peregrine_Telemetry
+    /// @ingroup Peregrine_Memory_Telemetry
     /// Telemetry for @ref TLSF allocator.
     struct TLSFTelemetry
     {
@@ -155,7 +155,7 @@ namespace pgn
 
 
     /**
-     * @ingroup Peregrine_Telemetry
+     * @ingroup Peregrine_Memory_Telemetry
      * @brief TLSF telemetry used when telemetry policy is set to @p pgn::TelPolicy::Disabled.
      */
     struct DummyTLSFTelemetry
@@ -194,7 +194,7 @@ namespace pgn
     };
 
     /**
-     * @ingroup Peregrine_Telemetry
+     * @ingroup Peregrine_Memory_Telemetry
      * @brief Define the type of TLSF telemetry based on the current telemetry policy.
      *
      * @tparam Policy Telemetry Policy used by the TLSF.
@@ -205,7 +205,7 @@ namespace pgn
 
 
     /**
-     * @ingroup Peregrine_Telemetry
+     * @ingroup Peregrine_Memory_Telemetry
      * @brief Get a telemetry instance depending on the telemetry policy in use by the target tlsf.
      *
      * @tparam Policy The Telemetry policy in use by the target tlsf.

@@ -18,7 +18,7 @@ namespace pgn
 {
 
     /**
-     * @ingroup Peregrine_Allocators
+     * @ingroup Peregrine_Memory_Allocators
      *
      * @brief A lightweight, RAII-based scratch pad for temporary allocations.
      *        TempArena does NOT allocate OS memory. It acts as a bookmark for an existing

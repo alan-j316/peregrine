@@ -19,7 +19,7 @@
 namespace pgn
 {
     /**
-     * @addtogroup Peregrine_Core
+     * @addtogroup Peregrine_Containers
      * @{
      */
 

@@ -15,7 +15,7 @@ namespace pgn
 {
 
     /**
-     * @addtogroup Peregrine_Utils
+     * @addtogroup Peregrine_Core_Utils
      * @{
      */
 
@@ -39,7 +39,7 @@ namespace pgn
     constexpr size_t calcAlignmentPadding(uintptr_t address, size_t alignment);
 
 
-    /** @} */
+    /** @} Peregrine_Core_Utils */
 
 } // namespace pgn
 

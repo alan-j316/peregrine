@@ -14,7 +14,7 @@
 
 namespace pgn::utils
 {
-    /// @addtogroup Peregrine_Utils
+    /// @addtogroup Peregrine_Core_Bit
     /// @{
 
     /**
@@ -93,6 +93,6 @@ namespace pgn::utils
         }
     }
 
-    /// @} Peregrine_Utils
+    /// @} Peregrine_Core_Bit
 
 } // namespace pgn::utils

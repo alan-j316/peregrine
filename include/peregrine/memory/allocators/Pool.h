@@ -29,7 +29,7 @@ namespace pgn
 
 
     /**
-     * @ingroup Peregrine_Allocators
+     * @ingroup Peregrine_Memory_Allocators
      * @brief Pool/Chunk memory allocator.
      *
      * @tparam MemoryPolicy         Memory management type. See @ref pgn::MemPolicy.

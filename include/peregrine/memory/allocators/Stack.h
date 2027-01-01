@@ -50,7 +50,7 @@ namespace pgn
 
 
     /**
-     * @ingroup Peregrine_Allocators
+     * @ingroup Peregrine_Memory_Allocators
      *
      * @brief Linear memory allocator following LIFO principle.
      *

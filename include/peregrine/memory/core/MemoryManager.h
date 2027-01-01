@@ -23,7 +23,7 @@
 
 namespace pgn
 {
-    /// @ingroup Peregrine_Core
+    /// @ingroup Peregrine_Memory
     ///
     /// @brief Multithreadable memory manager.
     /// @tparam TelemetryPolicy Telemetry policy used by the memory manager. Enabled by default.

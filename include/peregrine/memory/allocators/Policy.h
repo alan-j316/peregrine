@@ -16,7 +16,7 @@
 namespace pgn
 {
     /**
-     * @addtogroup Peregrine_Policy
+     * @addtogroup Peregrine_Memory_Policy
      * @{
      */
 
@@ -88,6 +88,6 @@ namespace pgn
             { allocator.freeV(vector) } noexcept;
         };
 
-    /** @} */
+    /** @} Peregrine_Memory_Policy */
 
 } // namespace pgn

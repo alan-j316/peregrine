@@ -25,7 +25,7 @@
 namespace pgn
 {
     /**
-     * @ingroup Peregrine_Allocators
+     * @ingroup Peregrine_Memory_Allocators
      *
      * @brief Constant time dynamic memory allocator(Two Level Segregated Fit).
      *

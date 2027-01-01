@@ -16,7 +16,7 @@ namespace pgn::constants
 {
 
     /**
-     * @addtogroup Peregrine_Constants
+     * @addtogroup Peregrine_Core_Constants
      * @{
      */
 
@@ -70,6 +70,6 @@ namespace pgn::constants
      */
     constexpr uint64_t operator""_TB(const unsigned long long byte) noexcept { return byte * TB; }
 
-    /** @} */
+    /** @} Peregrine_Core_Constants */
 
 } // namespace pgn::constants

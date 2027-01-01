@@ -19,7 +19,7 @@
 
 namespace pgn
 {
-    /// @ingroup Peregrine_Telemetry
+    /// @ingroup Peregrine_Memory_Telemetry
     /// Telemetry for @ref Arena allocator.
     struct ArenaTelemetry
     {
@@ -128,7 +128,7 @@ namespace pgn
 
 
     /**
-     * @ingroup Peregrine_Telemetry
+     * @ingroup Peregrine_Memory_Telemetry
      * @brief Arena telemetry used when telemetry policy is set to @p pgn::TelPolicy::Disabled.
      */
     struct DummyArenaTelemetry
@@ -152,7 +152,7 @@ namespace pgn
 
 
     /**
-     * @ingroup Peregrine_Telemetry
+     * @ingroup Peregrine_Memory_Telemetry
      * @brief Define the type of arena telemetry based on the current telemetry policy.
      *
      * @tparam Policy Telemetry Policy used by the arena.
@@ -162,7 +162,7 @@ namespace pgn
 
 
     /**
-     * @ingroup Peregrine_Telemetry
+     * @ingroup Peregrine_Memory_Telemetry
      * @brief Get a telemetry instance depending on the telemetry policy in use by the target arena.
      * @tparam Policy The Telemetry policy in use by the target arena.
      *

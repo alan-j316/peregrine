@@ -17,7 +17,7 @@
 
 namespace pgn
 {
-    /// @ingroup Peregrine_Telemetry
+    /// @ingroup Peregrine_Memory_Telemetry
     /// Telemetry for @ref Pool allocator.
     struct PoolTelemetry
     {
@@ -144,7 +144,7 @@ namespace pgn
 
 
     /**
-     * @ingroup Peregrine_Telemetry
+     * @ingroup Peregrine_Memory_Telemetry
      * @brief Pool Telemetry used when telemetry policy is set to @p pgn::TelPolicy::Disabled.
      */
     struct DummyPoolTelemetry
@@ -171,7 +171,7 @@ namespace pgn
     };
 
     /**
-     * @ingroup Peregrine_Telemetry
+     * @ingroup Peregrine_Memory_Telemetry
      * @brief Define the type of pool telemetry based on the current telemetry policy.
      *
      * @tparam Policy Telemetry Policy used by the pool.
@@ -182,7 +182,7 @@ namespace pgn
 
 
     /**
-     * @ingroup Peregrine_Telemetry
+     * @ingroup Peregrine_Memory_Telemetry
      * @brief Get a telemetry instance depending on the telemetry policy in use by the target pool.
      *
      * @tparam Policy The Telemetry policy in use by the target pool.

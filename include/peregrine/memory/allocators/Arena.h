@@ -28,7 +28,7 @@ namespace pgn
 
 
     /**
-     * @ingroup Peregrine_Allocators
+     * @ingroup Peregrine_Memory_Allocators
      * @brief Linear memory allocator.
      *
      * @tparam MemoryPolicy         Memory management type. See @ref pgn::MemPolicy.

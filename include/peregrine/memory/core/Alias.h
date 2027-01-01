@@ -20,7 +20,7 @@
 
 namespace pgn
 {
-    /// @addtogroup Peregrine_Alias
+    /// @addtogroup Peregrine_Memory_Alias
     /// @{
 
     /// @brief Allocator Aliases
@@ -263,6 +263,6 @@ namespace pgn
 
     /// @} Concepts
 
-    /// @} Peregrine_Alias
+    /// @} Peregrine_Memory_Alias
 
 } // namespace pgn

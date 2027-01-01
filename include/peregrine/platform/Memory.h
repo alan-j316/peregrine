@@ -14,7 +14,7 @@
 
 namespace pgn
 {
-    /// @addtogroup Peregrine_Core
+    /// @addtogroup Peregrine_Platform
     /// @{
 
     ///@brief Structure holding all memory details of the current system, including page size, granularity, etc.
@@ -56,6 +56,6 @@ namespace pgn
      */
     MemoryDetails queryMemoryDetails() noexcept;
 
-    /// @} Peregrine_Core
+    /// @} Peregrine_Platform
 
 } // namespace pgn
